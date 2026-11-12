@@ -1,4 +1,4 @@
-# Sukoon – Odoo 19.1 Community add-ons (Pixel Petals)
+# Sukoon – Odoo 19 Community add-ons (Pixel Petals)
 
 Modules: `sukoon_core` (shared base: properties, availability, roles, settings, demo data),
 `sukoon_booking` (UC1 Book a Stay), `sukoon_compliance` (UC2 Register & Approve a Property),
@@ -6,11 +6,11 @@ Modules: `sukoon_core` (shared base: properties, availability, roles, settings, 
 Tested on Odoo 19.0 Community and 19.1: 26 automated tests pass on both, and the website pages and the custom front end were tested in a browser on 19.0.
 
 ## Install
-1. Copy the four folders into a folder, e.g. `~/sukoon_addons`, and add it to `addons_path` in odoo.conf.
-2. Create a database WITHOUT demo data, restart Odoo, enable developer mode, Apps -> Update Apps List.
+1. Copy the four folders into Odoo's addons folder for custom modules. On our Windows install this is `C:\Program Files\Odoo 19.0.20260714\server\workshop\Workshop` (already listed in `addons_path` in odoo.conf). On other setups, put them in any folder, e.g. `~/sukoon_addons`, and add it to `addons_path`.
+2. Restart Odoo (Windows: `Restart-Service odoo-server-19.0` in an admin PowerShell). Create a database WITHOUT demo data (`localhost:8069/web/database/manager`), then Apps -> Update Apps List.
 3. Install, in this order (each pulls in sukoon_core): sukoon_booking, sukoon_compliance, sukoon_maintenance.
    Command line: `odoo-bin -d sukoon -i sukoon_booking,sukoon_compliance,sukoon_maintenance`
-4. Run the tests: `odoo-bin -d sukoon -u sukoon_booking,sukoon_compliance,sukoon_maintenance --test-tags /sukoon --stop-after-init`
+4. Run the tests: `odoo-bin -d sukoon -u sukoon_booking,sukoon_compliance,sukoon_maintenance --test-tags sukoon --stop-after-init`
 5. If the property QR image fails: `pip install rlPyCairo`.
 
 ## IMPORTANT: use a fresh database for the demo
@@ -18,7 +18,7 @@ The demo data changed (your 8 Sukoon stays with their photos, prices in AED, com
 
 ## Demo logins (password `sukoon` for all)
 owner@ / sara@ (property owners, portal), guest@ (portal), manager@, reception@, compliance@,
-maintenance@, housekeeping@, staff@ -- all `@sukoon.test`. Log in at /web/login.
+maintenance@, housekeeping@, staff@ -- all `@sukoon.test`. Back-office login: `localhost:8069/odoo`.
 
 ## Optional settings (Sukoon > Configuration > Settings)
 - Stripe test secret key (sk_test_...): deposit hold uses a manual-capture PaymentIntent. Empty = built-in simulator.
