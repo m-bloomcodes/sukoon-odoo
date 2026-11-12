@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_reservation_user,sukoon.reservation user,model_sukoon_reservation,sukoon_core.group_sukoon_user,1,0,0,0
+access_reservation_reception,sukoon.reservation receptionist,model_sukoon_reservation,sukoon_core.group_receptionist,1,1,1,0
+access_reservation_manager,sukoon.reservation manager,model_sukoon_reservation,sukoon_core.group_manager,1,1,1,1
+access_booking_user,sukoon.booking user,model_sukoon_booking,sukoon_core.group_sukoon_user,1,0,0,0
+access_booking_reception,sukoon.booking receptionist,model_sukoon_booking,sukoon_core.group_receptionist,1,1,1,0
+access_booking_manager,sukoon.booking manager,model_sukoon_booking,sukoon_core.group_manager,1,1,1,1
+access_cancellation_user,sukoon.cancellation user,model_sukoon_cancellation,sukoon_core.group_sukoon_user,1,0,0,0
+access_cancellation_reception,sukoon.cancellation receptionist,model_sukoon_cancellation,sukoon_core.group_receptionist,1,1,1,0
+access_cancellation_manager,sukoon.cancellation manager,model_sukoon_cancellation,sukoon_core.group_manager,1,1,1,1

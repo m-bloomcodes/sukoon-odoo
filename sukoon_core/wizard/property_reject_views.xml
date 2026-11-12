@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sukoon_property_reject_form" model="ir.ui.view">
+        <field name="name">sukoon.property.reject.form</field>
+        <field name="model">sukoon.property.reject</field>
+        <field name="arch" type="xml">
+            <form string="Reject property">
+                <group>
+                    <field name="property_id" readonly="1"/>
+                    <field name="reason" placeholder="Why is this listing rejected? The owner will see this."/>
+                </group>
+                <footer>
+                    <button string="Reject" name="action_confirm" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

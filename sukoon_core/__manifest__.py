@@ -1,0 +1,23 @@
+{
+    'name': 'Sukoon Core',
+    'version': '1.0.0',
+    'summary': 'Sukoon by pixelPetals - shared base: properties, availability calendar, roles, settings',
+    'author': 'Pixel Petals',
+    'category': 'Services',
+    'depends': ['base', 'mail', 'portal', 'website'],
+    'data': [
+        'security/sukoon_security.xml',
+        'security/ir.model.access.csv',
+        'wizard/property_reject_views.xml',
+        'views/property_views.xml',
+        'views/availability_views.xml',
+        'views/settings_views.xml',
+        'views/website_theme.xml',
+        'views/menus.xml',
+        'data/company.xml',
+        'data/sukoon_seed.xml',
+    ],
+    'installable': True,
+    'application': True,
+    'license': 'LGPL-3',
+}

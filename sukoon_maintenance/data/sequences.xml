@@ -1,0 +1,6 @@
+<odoo noupdate="1">
+    <record id="seq_issue" model="ir.sequence">
+        <field name="name">Sukoon issue</field><field name="code">sukoon.issue</field>
+        <field name="prefix">ISS-</field><field name="padding">4</field>
+    </record>
+</odoo>

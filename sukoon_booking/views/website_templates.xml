@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- shared style -->
+    <template id="sukoon_style" name="Sukoon style">
+        <t t-call="sukoon_core.sukoon_theme"/>
+    </template>
+
+    <!-- ===================== Search Property ===================== -->
+    <template id="search_page" name="Sukoon - search">
+        <t t-call="website.layout">
+            <t t-set="pageName" t-value="'sukoon_search'"/>
+            <div id="wrap" class="sk">
+                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+                <t t-call="sukoon_booking.sukoon_style"/>
+                <div class="container py-4">
+                    <h1>Find your calm</h1>
+                    <form method="get" action="/sukoon/search" class="row g-2 sk-box mb-4">
+                        <div class="col-md-3">
+                            <label class="form-label">Destination</label>
+                            <input type="text" name="destination" class="form-control" t-att-value="destination"
+                                   placeholder="e.g. Dubai Marina"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Check-in</label>
+                            <input type="date" name="check_in" class="form-control" t-att-value="check_in" t-att-min="today"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Check-out</label>
+                            <input type="date" name="check_out" class="form-control" t-att-value="check_out" t-att-min="today"/>
+                        </div>
+                        <div class="col-md-1">
+                            <label class="form-label">Guests</label>
+                            <input type="number" name="guests" min="1" class="form-control" t-att-value="guests"/>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Type</label>
+                            <select name="property_type" class="form-select">
+                                <option value="">Any</option>
+                                <t t-foreach="types" t-as="t">
+                                    <option t-att-value="t[0]" t-att-selected="t[0] == property_type"><t t-out="t[1]"/></option>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <button type="submit" class="btn btn-sk w-100">Search</button>
+                        </div>
+                    </form>
+                    <p class="text-muted"><strong><t t-out="len(props)"/></strong> stays found</p>
+                    <div class="row">
+                        <div class="col-lg-7">
+                            <div class="row g-3">
+                                <t t-foreach="props" t-as="p">
+                                    <div class="col-md-6">
+                                        <div class="card h-100">
+                                            <img t-attf-src="/sukoon/img/#{p.id}" t-att-alt="p.name"/>
+                                            <div class="card-body">
+                                                <span class="sk-badge"><t t-out="dict(p._fields['property_type'].selection).get(p.property_type)"/></span>
+                                                <h5 class="mt-2"><t t-out="p.name"/></h5>
+                                                <div class="text-muted small"><t t-out="p.area"/> · <t t-out="p.bedrooms"/> bed · sleeps <t t-out="p.max_guests"/></div>
+                                                <div class="mt-2"><strong><t t-out="int(p.base_price)"/> <t t-out="p.currency_id.name"/></strong> / night
+                                                    <t t-if="dates_ok"><div class="small text-muted">Total for <t t-out="nights"/> nights: <t t-out="int(p.base_price * nights)"/> <t t-out="p.currency_id.name"/></div></t>
+                                                </div>
+                                                <a class="btn btn-sk btn-sm mt-2" t-attf-href="/sukoon/property/#{p.id}?check_in=#{check_in}&amp;check_out=#{check_out}&amp;guests=#{guests}">View</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </div>
+                            <t t-if="not props"><div class="alert alert-warning">No stays match those filters.</div></t>
+                        </div>
+                        <div class="col-lg-5">
+                            <div id="sukoon-map" t-att-data-markers="markers_json" style="height:520px; border-radius:14px;"></div>
+                        </div>
+                    </div>
+                </div>
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                <script>
+                    (function () {
+                        var el = document.getElementById('sukoon-map');
+                        if (!el || typeof L === 'undefined') { return; }
+                        var data = JSON.parse(el.dataset.markers || '[]');
+                        var map = L.map(el).setView([25.15, 55.22], 10);
+                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                            {maxZoom: 18, attribution: '&amp;copy; OpenStreetMap'}).addTo(map);
+                        var pts = [];
+                        data.forEach(function (m) {
+                            var mk = L.marker([m.lat, m.lng]).addTo(map);
+                            var a = document.createElement('a'); a.href = '/sukoon/property/' + m.id;
+                            a.textContent = m.name + ' - ' + m.price;
+                            mk.bindPopup(a); pts.push([m.lat, m.lng]);
+                        });
+                        if (pts.length) { map.fitBounds(pts, {padding: [30, 30], maxZoom: 13}); }
+                    })();
+                </script>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== Property details + reserve ===================== -->
+    <template id="property_page" name="Sukoon - property">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk">
+                <t t-call="sukoon_booking.sukoon_style"/>
+                <div class="container py-4">
+                    <a href="/sukoon/search">&#8592; All stays</a>
+                    <div class="row mt-3">
+                        <div class="col-lg-7">
+                            <img t-attf-src="/sukoon/img/#{prop.id}" class="img-fluid rounded" t-att-alt="prop.name"/>
+                            <h1 class="mt-3"><t t-out="prop.name"/></h1>
+                            <p class="text-muted"><t t-out="prop.address"/></p>
+                            <p><t t-out="prop.bedrooms"/> bedrooms · sleeps <t t-out="prop.max_guests"/> · <t t-out="prop.size_sqm"/> sqm</p>
+                            <p><t t-out="prop.description"/></p>
+                            <p class="small text-muted">Free cancellation request up to <t t-out="prop.cancellation_window"/> days before check-in.</p>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="sk-box">
+                                <h3><t t-out="int(prop.base_price)"/> <t t-out="prop.currency_id.name"/> <small class="text-muted fs-6">/ night</small></h3>
+                                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                                <form method="get" t-attf-action="/sukoon/property/#{prop.id}" class="row g-2 mb-3">
+                                    <div class="col-6"><label class="form-label">Check-in</label>
+                                        <input type="date" name="check_in" class="form-control" t-att-value="check_in" t-att-min="today" required="required"/></div>
+                                    <div class="col-6"><label class="form-label">Check-out</label>
+                                        <input type="date" name="check_out" class="form-control" t-att-value="check_out" t-att-min="today" required="required"/></div>
+                                    <div class="col-6"><label class="form-label">Guests</label>
+                                        <input type="number" name="guests" min="1" t-att-max="prop.max_guests" class="form-control" t-att-value="guests"/></div>
+                                    <div class="col-6 d-flex align-items-end"><button class="btn btn-outline-secondary w-100" type="submit">Check dates</button></div>
+                                </form>
+                                <t t-if="quote and free is False">
+                                    <div class="alert alert-warning">Sorry, the property is unavailable for those dates.</div>
+                                </t>
+                                <t t-if="quote and free">
+                                    <div class="alert alert-success mb-3">Available! <t t-out="quote['nights']"/> nights ·
+                                        <strong><t t-out="int(quote['total'])"/> <t t-out="prop.currency_id.name"/></strong><br/>
+                                        <span class="small">A deposit of <t t-out="quote['deposit']"/> <t t-out="prop.currency_id.name"/> is held on your card
+                                        to reserve the dates. You are not charged until you confirm.</span></div>
+                                    <form method="post" action="/sukoon/reserve" class="row g-2">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="property_id" t-att-value="prop.id"/>
+                                        <input type="hidden" name="check_in" t-att-value="check_in"/>
+                                        <input type="hidden" name="check_out" t-att-value="check_out"/>
+                                        <input type="hidden" name="guests" t-att-value="guests"/>
+                                        <div class="col-12"><input type="text" name="name" class="form-control" placeholder="Full name" required="required"/></div>
+                                        <div class="col-12"><input type="email" name="email" class="form-control" placeholder="Email" required="required"/></div>
+                                        <div class="col-12"><input type="text" name="phone" class="form-control" placeholder="Phone"/></div>
+                                        <div class="col-12 small text-muted">Card: Stripe test card 4242 4242 4242 4242 is used in this demo.</div>
+                                        <div class="col-12"><button class="btn btn-sk w-100" type="submit">Reserve &amp; hold deposit</button></div>
+                                    </form>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== Reservation page (hold, confirm, cancel) ===================== -->
+    <template id="reservation_page" name="Sukoon - reservation">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk">
+                <t t-call="sukoon_booking.sukoon_style"/>
+                <div class="container py-4" style="max-width: 780px;">
+                    <h1>Reservation <t t-out="res.name"/></h1>
+                    <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                    <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                    <div class="sk-box mb-3">
+                        <h4><t t-out="res.property_id.name"/></h4>
+                        <p class="mb-1"><t t-out="res.date_from"/> → <t t-out="res.date_to"/> (<t t-out="res.nights"/> nights, <t t-out="res.guests"/> guests)</p>
+                        <p class="mb-1">Total: <strong><t t-out="res.total_price"/> <t t-out="res.currency_id.name"/></strong></p>
+                        <p class="mb-1">Status: <span class="sk-badge"><t t-out="dict(res._fields['state'].selection).get(res.state)"/></span></p>
+                        <t t-if="is_live">
+                            <p class="mb-0">Your dates are held until <strong><t t-out="res.hold_expiry"/> UTC</strong>.
+                                A deposit of <t t-out="res.deposit_amount"/> <t t-out="res.currency_id.name"/> is held on your card, not charged.</p>
+                        </t>
+                        <p t-if="simulated" class="small text-muted mt-2 mb-0">Demo payment mode (no real card is used).</p>
+                    </div>
+                    <t t-if="is_live">
+                        <form method="post" t-attf-action="/sukoon/reservation/#{res.id}/confirm" class="sk-box mb-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="token"/>
+                            <h4>Confirm booking</h4>
+                            <div class="small border rounded p-2 mb-2 bg-white">
+                                <strong>Rental agreement.</strong> The guest agrees to respect the house rules, to leave the property in good
+                                condition, and to pay the full amount shown above. Cancellation requests are possible up to
+                                <t t-out="res.property_id.cancellation_window"/> days before check-in.
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="agree" id="agree"/>
+                                <label class="form-check-label" for="agree">I have read and agree to the rental agreement</label>
+                            </div>
+                            <input type="text" name="signature" class="form-control mb-2" placeholder="Type your full name to sign" required="required"/>
+                            <button class="btn btn-sk" type="submit">Pay <t t-out="res.total_price"/> <t t-out="res.currency_id.name"/> &amp; confirm</button>
+                        </form>
+                        <form method="post" t-attf-action="/sukoon/reservation/#{res.id}/cancel">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="token"/>
+                            <button class="btn btn-outline-danger" type="submit">Cancel reservation</button>
+                        </form>
+                    </t>
+                    <a t-if="res.booking_id" class="btn btn-sk" t-attf-href="/sukoon/booking/#{res.booking_id.id}?access_token=#{res.booking_id.access_token}">View my booking</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ===================== Booking page (modify, cancel, extra payment) ===================== -->
+    <template id="booking_page" name="Sukoon - booking">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk">
+                <t t-call="sukoon_booking.sukoon_style"/>
+                <div class="container py-4" style="max-width: 780px;">
+                    <h1>Booking <t t-out="b.name"/></h1>
+                    <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                    <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                    <div class="sk-box mb-3">
+                        <h4><t t-out="b.property_id.name"/></h4>
+                        <p class="mb-1"><t t-out="b.date_from"/> → <t t-out="b.date_to"/> · <t t-out="b.guests"/> guests</p>
+                        <p class="mb-1">Total paid: <strong><t t-out="b.total_price"/> <t t-out="b.currency_id.name"/></strong></p>
+                        <p class="mb-0">Status: <span class="sk-badge"><t t-out="dict(b._fields['state'].selection).get(b.state)"/></span></p>
+                    </div>
+                    <t t-if="b.state == 'payment_due'">
+                        <form method="post" t-attf-action="/sukoon/booking/#{b.id}/pay" class="sk-box mb-3">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="token"/>
+                            <h4>Payment due</h4>
+                            <p>Your change was approved. The new stay costs <strong><t t-out="b.amount_due"/> <t t-out="b.currency_id.name"/></strong> more.</p>
+                            <button class="btn btn-sk" type="submit">Pay the difference</button>
+                        </form>
+                    </t>
+                    <t t-if="b.state == 'confirmed'">
+                        <form method="post" t-attf-action="/sukoon/booking/#{b.id}/modify" class="sk-box mb-3 row g-2">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="token"/>
+                            <h4>Modify booking</h4>
+                            <div class="col-md-4"><input type="date" name="check_in" class="form-control" t-att-value="b.date_from" t-att-min="today" required="required"/></div>
+                            <div class="col-md-4"><input type="date" name="check_out" class="form-control" t-att-value="b.date_to" t-att-min="today" required="required"/></div>
+                            <div class="col-md-2"><input type="number" name="guests" min="1" t-att-max="b.property_id.max_guests" class="form-control" t-att-value="b.guests"/></div>
+                            <div class="col-md-2"><button class="btn btn-sk w-100" type="submit">Request</button></div>
+                        </form>
+                        <form method="post" t-attf-action="/sukoon/booking/#{b.id}/cancel" class="sk-box">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="access_token" t-att-value="token"/>
+                            <h4>Request cancellation</h4>
+                            <p class="small text-muted">You can request a cancellation until <t t-out="last_cancel"/>.</p>
+                            <textarea name="reason" class="form-control mb-2" placeholder="Reason for cancelling"></textarea>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" name="accept" id="accept"/>
+                                <label class="form-check-label" for="accept">I accept the cancellation terms and conditions</label>
+                            </div>
+                            <button class="btn btn-outline-danger" type="submit">Submit request</button>
+                        </form>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

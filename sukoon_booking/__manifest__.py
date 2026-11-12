@@ -1,0 +1,21 @@
+{
+    'name': 'Sukoon Booking (Use Case 1: Book a Stay)',
+    'version': '1.0.0',
+    'summary': 'Search, reserve (deposit hold), confirm, modify, cancel and sync calendars',
+    'author': 'Pixel Petals',
+    'category': 'Services',
+    'depends': ['sukoon_core', 'website'],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/sequences.xml',
+        'data/cron.xml',
+        'views/reservation_views.xml',
+        'views/booking_views.xml',
+        'views/menus.xml',
+        'views/website_templates.xml',
+        'views/website_menu.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'license': 'LGPL-3',
+}

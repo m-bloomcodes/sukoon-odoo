@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_property_user,sukoon.property user,model_sukoon_property,group_sukoon_user,1,0,0,0
+access_property_manager,sukoon.property manager,model_sukoon_property,group_manager,1,1,1,1
+access_property_compliance,sukoon.property compliance,model_sukoon_property,group_compliance,1,1,0,0
+access_property_portal,sukoon.property portal,model_sukoon_property,base.group_portal,1,0,0,0
+access_availability_user,sukoon.availability user,model_sukoon_availability,group_sukoon_user,1,0,0,0
+access_availability_reception,sukoon.availability receptionist,model_sukoon_availability,group_receptionist,1,1,1,1
+access_availability_manager,sukoon.availability manager,model_sukoon_availability,group_manager,1,1,1,1
+access_property_reject_manager,sukoon.property.reject manager,model_sukoon_property_reject,group_manager,1,1,1,1

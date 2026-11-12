@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_reservation" model="ir.sequence">
+        <field name="name">Sukoon reservation</field>
+        <field name="code">sukoon.reservation</field>
+        <field name="prefix">RES-</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_booking" model="ir.sequence">
+        <field name="name">Sukoon booking</field>
+        <field name="code">sukoon.booking</field>
+        <field name="prefix">BK-</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_cancellation" model="ir.sequence">
+        <field name="name">Sukoon cancellation request</field>
+        <field name="code">sukoon.cancellation</field>
+        <field name="prefix">CR-</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

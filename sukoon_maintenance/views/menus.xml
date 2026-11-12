@@ -1,0 +1,3 @@
+<odoo>
+    <menuitem id="menu_issues" name="Taskboard" parent="sukoon_core.menu_sukoon_root" sequence="40" action="action_issues"/>
+</odoo>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sukoon_settings_form" model="ir.ui.view">
+        <field name="name">sukoon.settings.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Sukoon settings" class="oe_form_configuration">
+                <header>
+                    <button string="Save" type="object" name="execute" class="oe_highlight"/>
+                    <button string="Discard" type="object" name="cancel"/>
+                </header>
+                <sheet>
+                    <group string="Reservations &amp; payments">
+                        <field name="sukoon_hold_hours"/>
+                        <field name="sukoon_deposit_percent"/>
+                        <field name="sukoon_stripe_secret_key" password="True"/>
+                    </group>
+                    <group string="AI (Claude)">
+                        <field name="sukoon_gemini_key" password="True"/>
+                        <field name="sukoon_gemini_model"/>
+                        <field name="sukoon_anthropic_key" password="True"/>
+                        <field name="sukoon_ai_model"/>
+                    </group>
+                    <group string="Telegram notifications">
+                        <field name="sukoon_telegram_token" password="True"/>
+                        <field name="sukoon_telegram_chat_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="sukoon_settings_action" model="ir.actions.act_window">
+        <field name="name">Sukoon settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="sukoon_settings_form"/>
+        <field name="target">current</field>
+        <field name="context">{'module': 'sukoon_core'}</field>
+    </record>
+</odoo>

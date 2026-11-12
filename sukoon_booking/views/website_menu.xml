@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="website_menu_stays" model="website.menu">
+        <field name="name">Stays</field>
+        <field name="url">/sukoon/search</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence">15</field>
+    </record>
+</odoo>

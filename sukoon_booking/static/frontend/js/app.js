@@ -1,0 +1,328 @@
+/* Sukoon guest front end – plain JavaScript, no framework (Dreamweaver / VS Code friendly).
+   It talks to the Odoo application layer through /sukoon/api/* (JSON).
+   To run it from another server set window.SUKOON_API = 'http://localhost:8069' before this script. */
+const API = window.SUKOON_API || '';
+const app = document.getElementById('app');
+let map = null, timer = null;
+let cfg = { types: [], today: new Date().toISOString().slice(0, 10) };
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n, cur) => `${esc(cur)} ${Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+const qs = o => Object.entries(o).filter(([, v]) => v !== '' && v != null).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const iso = d => d.toISOString().slice(0, 10);
+const parse = s => new Date(s + 'T00:00:00Z');
+const addDays = (s, n) => { const d = parse(s); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+const short = s => parse(s).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const range = (a, b) => { const x = short(a).split(' '), y = short(b).split(' '); return x[0] === y[0] ? `${x[0]} ${x[1]}–${y[1]}` : `${short(a)}–${short(b)}`; };
+const photo = p => `${API}${p.image}`;
+const alertBox = (t, m) => `<div class="alert ${t}" role="alert">${esc(m)}</div>`;
+const showError = (box, e) => { box.innerHTML = alertBox('err', e.message || e); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+const steps = n => `<div class="crumbs">${['1 · Property', '2 · Choose dates', '3 · Sign & pay', '4 · Confirmed'].map((t, i) => `<span class="${i + 1 < n ? 'done' : i + 1 === n ? 'on' : ''}">${t}</span>`).join('')}</div>`;
+
+async function api(path, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+  let r;
+  try { r = await fetch(API + '/sukoon/api' + path, opt); } catch (e) { throw new Error('Cannot reach the server. Is Odoo running?'); }
+  const data = await r.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
+  if (!data.ok) throw new Error(data.error || 'Something went wrong.');
+  if (data.booking) rememberBooking(data.booking);
+  return data;
+}
+function rememberBooking(b) {
+  try {
+    const k = 'sk_trips', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== b.id);
+    l.unshift({ id: b.id, token: b.token, name: b.name, property: b.property, property_id: b.property_id, check_in: b.check_in, check_out: b.check_out, total: b.total, currency: b.currency, state_label: b.state_label });
+    localStorage.setItem(k, JSON.stringify(l.slice(0, 20)));
+  } catch (e) { /* storage unavailable – fine */ }
+}
+
+/* search state, kept for the session */
+const defaults = () => ({ destination: '', check_in: addDays(cfg.today, 14), nights: 3, guests: 2, types: [], only: false, sort: 'rec' });
+let S = (() => { try { return { ...defaults(), ...JSON.parse(sessionStorage.getItem('sk_state') || '{}') }; } catch (e) { return defaults(); } })();
+const saveState = () => { try { sessionStorage.setItem('sk_state', JSON.stringify(S)); } catch (e) { /* ignore */ } };
+const checkOut = () => addDays(S.check_in, S.nights);
+
+/* ---------- splash ---------- */
+(function splash() {
+  const el = $('#splash'); let seen = false;
+  try { seen = sessionStorage.getItem('sk_splash'); sessionStorage.setItem('sk_splash', '1'); } catch (e) { /* ignore */ }
+  if (seen) { el.remove(); return; }
+  setTimeout(() => { el.classList.add('gone'); setTimeout(() => el.remove(), 700); }, 1500);
+})();
+
+/* ---------- router ---------- */
+async function route() {
+  clearInterval(timer);
+  if (map) { map.remove(); map = null; }
+  const [, page, a, b] = location.hash.split('/');
+  $$('.top nav a').forEach(x => x.classList.toggle('on', (x.dataset.nav === 'stays' && (!page || page === 'property')) || (x.dataset.nav === 'trips' && page === 'trips')));
+  window.scrollTo(0, 0);
+  app.innerHTML = '<div class="loading">Preparing your stay…</div>';
+  try {
+    if (!cfg.loaded) { cfg = { ...(await api('/config')), loaded: true }; if (!sessionStorage.getItem('sk_state')) S = defaults(); }
+    if (!page) return await viewStays();
+    if (page === 'property') return await viewProperty(+a);
+    if (page === 'reservation') return await viewReservation(+a, b);
+    if (page === 'booking') return await viewBooking(+a, b);
+    if (page === 'trips') return viewTrips();
+    app.innerHTML = '<div class="wrap empty">Page not found.</div>';
+  } catch (e) { app.innerHTML = `<div class="wrap center">${alertBox('err', e.message)}<a class="btn ghost" href="#/">Back to stays</a></div>`; }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- Stays: search + results ---------- */
+async function viewStays() {
+  app.innerHTML = `
+  <div class="wrap"><div class="stays">
+    <aside class="filters" aria-label="Filters">
+      <div><label for="dest">Destination or stay</label><input id="dest" placeholder="City, region or hotel" value="${esc(S.destination)}"></div>
+      <div><span class="lbl">Dates</span><div class="stack">
+        <div class="stepper"><span class="name">Check-in</span><div class="ctl"><button data-s="ci-" aria-label="Earlier">−</button><input class="val" type="date" id="ci" min="${cfg.today}" value="${S.check_in}" aria-label="Check-in date"><button data-s="ci+" aria-label="Later">+</button></div></div>
+        <div class="stepper"><span class="name">Nights</span><div class="ctl"><button data-s="n-" aria-label="Fewer nights">−</button><span class="val" id="nv">${S.nights}</span><button data-s="n+" aria-label="More nights">+</button></div></div>
+      </div></div>
+      <div><span class="lbl">Guests</span><div class="stepper"><span></span><div class="ctl"><button data-s="g-" aria-label="Fewer guests">−</button><span class="val" id="gv">${S.guests} guest${S.guests > 1 ? 's' : ''}</span><button data-s="g+" aria-label="More guests">+</button></div></div></div>
+      <div><span class="lbl">Property type</span><div class="chips" id="types">${cfg.types.map(([v, l]) => `<button class="chip-btn ${S.types.includes(v) ? 'on' : ''}" data-t="${v}">${esc(l)}s</button>`).join('')}</div></div>
+      <label class="check"><input type="checkbox" id="only" ${S.only ? 'checked' : ''}> Available for my dates only</label>
+      <button class="linkbtn" id="clear">Clear filters</button>
+    </aside>
+    <section>
+      <div class="results-head">
+        <div><p class="px">Search results</p><h1 id="count">…</h1></div>
+        <div class="sort"><button class="btn ghost sm" id="maptoggle">Show map</button><label for="sort" style="margin:0">Sort by</label>
+          <select id="sort">${[['rec', 'Recommended'], ['pl', 'Price: low to high'], ['ph', 'Price: high to low'], ['rt', 'Guest rating']].map(([v, l]) => `<option value="${v}" ${S.sort === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <div id="msg"></div><div id="mapbox" hidden></div><div id="results" class="grid"></div>
+    </section></div></div>`;
+
+  const rerun = () => { saveState(); load(); };
+  $('#dest').addEventListener('input', debounce(() => { S.destination = $('#dest').value; rerun(); }, 350));
+  $('#ci').addEventListener('change', e => { if (e.target.value) { S.check_in = e.target.value < cfg.today ? cfg.today : e.target.value; sync(); rerun(); } });
+  $$('.filters [data-s]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.s;
+    if (k === 'ci-') S.check_in = addDays(S.check_in, -1) < cfg.today ? cfg.today : addDays(S.check_in, -1);
+    if (k === 'ci+') S.check_in = addDays(S.check_in, 1);
+    if (k === 'n-') S.nights = Math.max(1, S.nights - 1);
+    if (k === 'n+') S.nights = Math.min(30, S.nights + 1);
+    if (k === 'g-') S.guests = Math.max(1, S.guests - 1);
+    if (k === 'g+') S.guests = Math.min(20, S.guests + 1);
+    sync(); rerun();
+  }));
+  $$('#types .chip-btn').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.t; S.types = S.types.includes(t) ? S.types.filter(x => x !== t) : [...S.types, t]; b.classList.toggle('on'); rerun();
+  }));
+  $('#only').addEventListener('change', e => { S.only = e.target.checked; rerun(); });
+  $('#sort').addEventListener('change', e => { S.sort = e.target.value; rerun(); });
+  $('#clear').addEventListener('click', () => { S = defaults(); saveState(); viewStays(); });
+  $('#maptoggle').addEventListener('click', () => {
+    const box = $('#mapbox'); box.hidden = !box.hidden; $('#maptoggle').textContent = box.hidden ? 'Show map' : 'Hide map';
+    if (!box.hidden) drawMap(lastList); else if (map) { map.remove(); map = null; }
+  });
+  function sync() { $('#ci').value = S.check_in; $('#nv').textContent = S.nights; $('#gv').textContent = `${S.guests} guest${S.guests > 1 ? 's' : ''}`; }
+  await load();
+}
+let lastList = [];
+async function load() {
+  const box = $('#results'); if (!box) return;
+  try {
+    const { properties } = await api('/properties?' + qs({ destination: S.destination, check_in: S.check_in, check_out: checkOut(), guests: S.guests, include_unavailable: 1 }));
+    let list = properties;
+    if (S.types.length) list = list.filter(p => S.types.includes(p.type));
+    if (S.only) list = list.filter(p => p.available !== false);
+    const cmp = { rec: (a, b) => (b.available === true) - (a.available === true) || b.rating - a.rating, pl: (a, b) => a.price - b.price, ph: (a, b) => b.price - a.price, rt: (a, b) => b.rating - a.rating }[S.sort];
+    list = [...list].sort(cmp); lastList = list;
+    $('#count').textContent = `${list.length} stay${list.length === 1 ? '' : 's'} found`;
+    $('#msg').innerHTML = '';
+    box.innerHTML = list.length ? list.map(p => card(p)).join('') : '<div class="empty" style="grid-column:1/-1">No stays match yet. Try other dates or clear a filter.</div>';
+    $$('.pcard', box).forEach(c => { const go = () => { location.hash = `#/property/${c.dataset.id}`; }; c.addEventListener('click', go); c.addEventListener('keydown', e => e.key === 'Enter' && go()); });
+    if (!$('#mapbox').hidden) drawMap(list);
+  } catch (e) { showError($('#msg'), e); }
+}
+function card(p) {
+  const av = p.available === true ? `<div class="avail yes">Available ${range(S.check_in, checkOut())}</div>`
+    : p.available === false ? '<div class="avail no">Unavailable for your dates</div>' : '<div class="avail"></div>';
+  return `<article class="pcard ${p.available === false ? 'dim' : ''}" data-id="${p.id}" tabindex="0" aria-label="${esc(p.name)}">
+    <div class="ph"><img src="${photo(p)}" alt="${esc(p.name)}" loading="lazy"></div>
+    <p class="px tag">${esc(p.type_label)}s · ${esc(p.area)}</p>
+    <h3>${esc(p.name)}</h3>
+    <div class="meta">★ ${p.rating ? p.rating.toFixed(1) : 'New'} · ${p.bedrooms} bedroom${p.bedrooms > 1 ? 's' : ''} · sleeps ${p.max_guests}</div>
+    ${av}
+    <div class="foot2"><span class="price"><b>${money(p.price, p.currency)}</b> / night</span><span class="btn sm">View</span></div></article>`;
+}
+function drawMap(list) {
+  const box = $('#mapbox'); if (!box) return;
+  if (typeof L === 'undefined') { box.innerHTML = '<div class="empty">Map unavailable offline.</div>'; return; }
+  if (map) { map.remove(); map = null; }
+  map = L.map('mapbox').setView([25.1972, 55.2744], 10);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
+  const pts = [];
+  list.filter(p => p.lat && p.lng).forEach(p => {
+    L.marker([p.lat, p.lng]).addTo(map).bindPopup(`<b>${esc(p.name)}</b><br>${money(p.price, p.currency)} / night<br><a href="#/property/${p.id}">View stay</a>`);
+    pts.push([p.lat, p.lng]);
+  });
+  if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 12 });
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+/* ---------- Property: details, availability calendar, reserve ---------- */
+async function viewProperty(id) {
+  let p = (await api(`/property/${id}?` + qs({ check_in: S.check_in, check_out: checkOut() }))).property;
+  const booked = new Set(p.booked);
+  let month = S.check_in.slice(0, 7) + '-01';
+  app.innerHTML = `${steps(2)}<div class="wrap"><a class="back" href="#/">← Back to stays</a>
+    <div class="prop">
+      <div>
+        <img class="hero" src="${photo(p)}" alt="${esc(p.name)}">
+        <p class="px">${esc(p.type_label)} · ${esc(p.area)}</p>
+        <h1>${esc(p.name)}</h1>
+        <p class="sub">★ ${p.rating ? p.rating.toFixed(1) : 'New'} guest rating · ${p.bedrooms} bedroom${p.bedrooms > 1 ? 's' : ''} · sleeps ${p.max_guests}${p.size_sqm ? ' · ' + p.size_sqm + ' sqm' : ''}</p>
+        <p>${esc(p.description)}</p>
+        <div class="amen"><span class="pill">Free Wi-Fi</span><span class="pill">Air conditioning</span><span class="pill">Self check-in</span><span class="pill">Free cancellation request up to ${p.cancellation_window} days before</span></div>
+        <div class="cal"><div class="cal-head"><h2 id="mt"></h2><div class="nav"><button id="pm" aria-label="Previous month">‹</button><button id="nm" aria-label="Next month">›</button></div></div>
+          <p class="meta" style="margin:0;color:var(--muted)">Pick your check-in day</p><div class="cal-grid" id="cg"></div>
+          <div class="legend"><span><i style="background:var(--plum)"></i>Your stay</span><span><i style="background:#fff"></i>Available</span><span><i style="background:var(--pink)"></i>Booked</span></div></div>
+      </div>
+      <aside class="reserve"><form id="rf" class="stack" novalidate>
+        <div class="big">${money(p.price, p.currency)} <small>/ night</small></div>
+        <div class="two-col"><div><span class="lbl">Check-in</span><div class="v" id="vci"></div></div><div><span class="lbl">Check-out</span><div class="v" id="vco"></div></div></div>
+        <div class="stepper"><b>Nights</b><div class="ctl"><button type="button" data-p="n-" aria-label="Fewer nights">−</button><span class="val" id="vn"></span><button type="button" data-p="n+" aria-label="More nights">+</button></div></div>
+        <div class="stepper"><b>Guests</b><div class="ctl"><button type="button" data-p="g-" aria-label="Fewer guests">−</button><span class="val" id="vg"></span><button type="button" data-p="g+" aria-label="More guests">+</button></div></div>
+        <hr class="sep"><div id="quote"></div><hr class="sep">
+        <div><label for="fn">Full name</label><input id="fn" name="name" autocomplete="name"></div>
+        <div><label for="fe">Email</label><input id="fe" name="email" type="email" autocomplete="email"></div>
+        <div><label for="fp">Phone</label><input id="fp" name="phone" autocomplete="tel"></div>
+        <button class="btn block" id="rbtn">Reserve</button><div id="rmsg"></div>
+        <p class="finep">A refundable deposit is held on your card – you are not charged until you confirm.</p>
+      </form></aside>
+    </div></div>`;
+
+  const free = () => { for (let i = 0; i < S.nights; i++) if (booked.has(addDays(S.check_in, i))) return false; return true; };
+  const guests = () => { S.guests = Math.min(Math.max(1, S.guests), p.max_guests); return S.guests; };
+  function paint() {
+    saveState(); guests();
+    $('#vci').textContent = short(S.check_in); $('#vco').textContent = short(checkOut());
+    $('#vn').textContent = S.nights; $('#vg').textContent = S.guests;
+    const nights = S.nights, total = p.price * nights, dep = Math.round(total * 0.2 * 100) / 100, ok = free();
+    $('#quote').innerHTML = ok ? `<div class="row"><span>${money(p.price, p.currency)} × ${nights} night${nights > 1 ? 's' : ''}</span><span>${money(total, p.currency)}</span></div>
+      <div class="row total"><span>Total</span><span>${money(total, p.currency)}</span></div>
+      <div class="row good"><span>Deposit held now (not charged)</span><span>${money(dep, p.currency)}</span></div>` : alertBox('err', 'Sorry, some of these nights are already booked.');
+    $('#rbtn').disabled = !ok; calendar();
+  }
+  function calendar() {
+    const d = parse(month), y = d.getUTCFullYear(), m = d.getUTCMonth();
+    $('#mt').textContent = d.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const first = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    let h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(x => `<div class="dow">${x}</div>`).join('') + '<span class="blank"></span>'.repeat(first);
+    for (let i = 1; i <= days; i++) {
+      const s = iso(new Date(Date.UTC(y, m, i))), sel = s >= S.check_in && s < checkOut(), past = s < cfg.today, bk = booked.has(s);
+      h += `<button type="button" class="d ${sel ? 'sel' : bk ? 'bk' : past ? 'off' : ''}" data-d="${s}" ${past || bk ? 'disabled' : ''} aria-label="${s}${bk ? ' booked' : ''}">${i}</button>`;
+    }
+    $('#cg').innerHTML = h;
+    $$('#cg .d').forEach(b => b.addEventListener('click', () => { S.check_in = b.dataset.d; paint(); }));
+  }
+  $('#pm').onclick = () => { const d = parse(month); d.setUTCMonth(d.getUTCMonth() - 1); if (iso(d) >= cfg.today.slice(0, 7) + '-01') { month = iso(d); calendar(); } };
+  $('#nm').onclick = () => { const d = parse(month); d.setUTCMonth(d.getUTCMonth() + 1); month = iso(d); calendar(); };
+  $$('[data-p]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.p; if (k === 'n-') S.nights = Math.max(1, S.nights - 1); if (k === 'n+') S.nights = Math.min(30, S.nights + 1);
+    if (k === 'g-') S.guests = Math.max(1, S.guests - 1); if (k === 'g+') S.guests = Math.min(p.max_guests, S.guests + 1); paint();
+  }));
+  $('#rf').addEventListener('submit', async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    if (!f.name.trim() || !/\S+@\S+/.test(f.email)) return showError($('#rmsg'), 'Please enter your name and a valid email.');
+    $('#rbtn').disabled = true; $('#rbtn').textContent = 'Holding deposit…';
+    try {
+      const { reservation: r } = await api('/reserve', { property_id: id, check_in: S.check_in, check_out: checkOut(), guests: S.guests, ...f });
+      location.hash = `#/reservation/${r.id}/${r.token}`;
+    } catch (err) { showError($('#rmsg'), err); $('#rbtn').disabled = false; $('#rbtn').textContent = 'Reserve'; }
+  });
+  paint();
+}
+
+/* ---------- Reservation: sign agreement + pay ---------- */
+async function viewReservation(id, token) {
+  const { reservation: r } = await api(`/reservation/${id}?token=${encodeURIComponent(token)}`);
+  const held = r.state === 'held' && r.live;
+  app.innerHTML = `${steps(3)}<div class="wrap center"><p class="px">Reservation ${esc(r.name)}</p><h1>Sign &amp; pay</h1>
+    <div class="panel kv"><h3>${esc(r.property)}</h3>
+      <div class="row"><span>Dates</span><b>${short(r.check_in)} → ${short(r.check_out)} (${r.nights} nights)</b></div>
+      <div class="row"><span>Guests</span><b>${r.guests}</b></div>
+      <div class="row"><span>Total</span><b>${money(r.total, r.currency)}</b></div>
+      <div class="row"><span>Deposit on hold</span><b>${money(r.deposit, r.currency)}</b></div>
+      <div class="row"><span>Status</span><span class="status ${held ? 'ok' : 'bad'}">${esc(r.state_label)}</span></div></div>
+    <div id="msg"></div>
+    ${held ? `<div class="panel"><span class="lbl">Your dates are held for</span><div class="timer" id="timer"></div></div>
+    <form id="cf" class="panel stack"><h3>Rental agreement</h3>
+      <p style="color:var(--muted);margin:0">The guest agrees to respect the house rules, to leave the property in good condition, and to pay the full amount shown above. Cancellation requests are possible until the date shown on your booking.</p>
+      <label class="check"><input type="checkbox" name="agree"> I have read and agree to the rental agreement</label>
+      <div><label for="sg">Type your full name to sign</label><input id="sg" name="signature" autocomplete="name"></div>
+      <h3 style="margin-top:22px">Payment</h3>
+      ${r.simulated ? '<div class="alert info">Demo payment mode – no real card is used.</div>' : '<div class="alert info">Stripe test mode – use card 4242 4242 4242 4242, any future date, any CVC.</div>'}
+      <div class="cardfake"><input value="4242 4242 4242 4242" aria-label="Card number"><input value="12/30" aria-label="Expiry"><input value="123" aria-label="CVC"></div>
+      <button class="btn block" id="pay">Pay ${money(r.total, r.currency)} &amp; confirm</button>
+      <button class="btn ghost block" type="button" id="cancel">Cancel reservation</button></form>` : `<div class="alert err">This reservation is ${esc(r.state_label).toLowerCase()}. <a href="#/">Start a new search</a>.</div>`}
+  </div>`;
+  if (!held) return;
+  const end = new Date(r.hold_expiry.replace(' ', 'T') + 'Z');
+  const tick = () => { const ms = end - Date.now(), t = $('#timer'); if (!t) return clearInterval(timer); if (ms <= 0) { t.textContent = 'expired'; return clearInterval(timer); }
+    t.textContent = `${Math.floor(ms / 36e5)}h ${String(Math.floor(ms % 36e5 / 6e4)).padStart(2, '0')}m ${String(Math.floor(ms % 6e4 / 1e3)).padStart(2, '0')}s`; };
+  tick(); timer = setInterval(tick, 1000);
+  $('#cf').addEventListener('submit', async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    if (!f.agree) return showError($('#msg'), 'Please tick the box to agree to the rental agreement.');
+    if (!f.signature.trim()) return showError($('#msg'), 'Please type your full name to sign.');
+    $('#pay').disabled = true; $('#pay').textContent = 'Processing…';
+    try { const { booking } = await api(`/reservation/${id}/confirm`, { token, agree: true, signature: f.signature }); location.hash = `#/booking/${booking.id}/${booking.token}`; }
+    catch (err) { showError($('#msg'), err); $('#pay').disabled = false; $('#pay').textContent = 'Pay & confirm'; }
+  });
+  $('#cancel').addEventListener('click', async () => {
+    if (!confirm('Cancel this reservation and release your hold?')) return;
+    try { await api(`/reservation/${id}/cancel`, { token }); viewReservation(id, token); } catch (err) { showError($('#msg'), err); }
+  });
+}
+
+/* ---------- Booking: confirmed, modify, cancel, pay ---------- */
+async function viewBooking(id, token, flash) {
+  const { booking: b } = await api(`/booking/${id}?token=${encodeURIComponent(token)}`);
+  const cls = { confirmed: 'ok', cancelled: 'bad', payment_due: 'warn', modification_requested: 'warn', cancellation_requested: 'warn' }[b.state] || 'mauve';
+  app.innerHTML = `${steps(b.state === 'confirmed' ? 5 : 4)}<div class="wrap center"><p class="px">Booking ${esc(b.name)}</p><h1>${b.state === 'confirmed' ? 'You’re all set.' : 'Your booking'}</h1>
+    <div id="msg">${flash ? alertBox('ok', flash) : ''}</div>
+    <div class="panel kv"><h3>${esc(b.property)}</h3>
+      <div class="row"><span>Dates</span><b>${short(b.check_in)} → ${short(b.check_out)}</b></div>
+      <div class="row"><span>Guests</span><b>${b.guests}</b></div>
+      <div class="row"><span>Total paid</span><b>${money(b.total, b.currency)}</b></div>
+      <div class="row"><span>Payment reference</span><span>${esc(b.payment_ref)}</span></div>
+      <div class="row"><span>Signed by</span><span>${esc(b.signed_by)}</span></div>
+      <div class="row"><span>Status</span><span class="status ${cls}">${esc(b.state_label)}</span></div>
+      ${b.state === 'modification_requested' ? `<div class="alert info">Requested change: ${short(b.mod_check_in)} → ${short(b.mod_check_out)}. The receptionist is reviewing it.</div>` : ''}
+      ${b.state === 'payment_due' ? `<div class="alert info">Your change was approved. Additional amount due: <b>${money(b.amount_due, b.currency)}</b></div><button class="btn" id="payextra">Pay additional amount</button>` : ''}
+      ${b.refund_amount ? `<div class="alert ok">A refund of ${money(b.refund_amount, b.currency)} will be sent to you.</div>` : ''}</div>
+    ${b.can_modify ? `<form id="mf" class="panel stack"><h3>Modify booking</h3>
+      <div class="cardfake" style="grid-template-columns:1fr 1fr 1fr"><div><label>Check-in</label><input type="date" name="check_in" value="${esc(b.check_in)}" min="${cfg.today}"></div>
+        <div><label>Check-out</label><input type="date" name="check_out" value="${esc(b.check_out)}" min="${cfg.today}"></div>
+        <div><label>Guests</label><input type="number" name="guests" value="${b.guests}" min="1"></div></div>
+      <button class="btn">Request modification</button></form>` : ''}
+    ${b.can_cancel ? `<form id="xf" class="panel stack"><h3>Request cancellation</h3>
+      <p style="color:var(--muted);margin:0">You can request a cancellation until ${short(b.last_cancellation_date)}.</p>
+      <div><label for="rs">Reason</label><textarea id="rs" name="reason" rows="2"></textarea></div>
+      <label class="check"><input type="checkbox" name="accept"> I accept the cancellation terms and conditions</label>
+      <button class="btn danger">Submit request</button></form>` : ''}
+    <p><a class="btn ghost" href="#/">Book another stay</a></p></div>`;
+  const post = async (path, body) => { try { await api(`/booking/${id}/${path}`, { token, ...body }); await viewBooking(id, token, 'Done – your booking has been updated.'); } catch (e) { showError($('#msg'), e); } };
+  $('#mf')?.addEventListener('submit', e => { e.preventDefault(); post('modify', Object.fromEntries(new FormData(e.target))); });
+  $('#xf')?.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); post('cancel', { reason: f.reason, accept: !!f.accept }); });
+  $('#payextra')?.addEventListener('click', () => post('pay', {}));
+}
+
+/* ---------- My trips (bookings made on this device) ---------- */
+function viewTrips() {
+  let trips = []; try { trips = JSON.parse(localStorage.getItem('sk_trips') || '[]'); } catch (e) { /* ignore */ }
+  app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>
+    ${trips.length ? trips.map(t => `<a class="panel trip" href="#/booking/${t.id}/${t.token}">
+      <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)}</p><h3 style="margin:0">${esc(t.property)}</h3>
+      <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status ok">${esc(t.state_label)}</span></a>`).join('')
+      : '<div class="empty">Bookings you make on this device appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}</div>`;
+}
+route();

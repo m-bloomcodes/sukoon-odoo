@@ -1,0 +1,12 @@
+<odoo>
+    <!-- Brand the database: company name + logo (used by the Odoo website header, emails and PDFs) -->
+    <record id="base.main_company" model="res.company">
+        <field name="name">Sukoon</field>
+        <field name="logo" type="base64" file="sukoon_core/static/img/logo.png"/>
+        <field name="email">hello@sukoon.test</field>
+    </record>
+    <record id="website.default_website" model="website">
+        <field name="name">Sukoon</field>
+        <field name="logo" type="base64" file="sukoon_core/static/img/logo.png"/>
+    </record>
+</odoo>

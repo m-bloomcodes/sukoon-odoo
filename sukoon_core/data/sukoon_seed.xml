@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="base.AED" model="res.currency"><field name="active" eval="True"/></record>
+
+
+    <!-- Demo logins: every password is "sukoon" -->
+    <record id="partner_owner_khalid" model="res.partner"><field name="name">Khalid Al Mansoori</field><field name="email">owner@sukoon.test</field></record>
+    <record id="user_owner_khalid" model="res.users">
+        <field name="partner_id" ref="partner_owner_khalid"/>
+        <field name="login">owner@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+    <record id="partner_owner_sara" model="res.partner"><field name="name">Sara Hassan</field><field name="email">sara@sukoon.test</field></record>
+    <record id="user_owner_sara" model="res.users">
+        <field name="partner_id" ref="partner_owner_sara"/>
+        <field name="login">sara@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+    <record id="partner_guest_layla" model="res.partner"><field name="name">Layla Ahmed</field><field name="email">guest@sukoon.test</field></record>
+    <record id="user_guest_layla" model="res.users">
+        <field name="partner_id" ref="partner_guest_layla"/>
+        <field name="login">guest@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('base.group_portal')])]"/>
+    </record>
+    <record id="partner_u_manager" model="res.partner"><field name="name">Business Manager (Demo)</field><field name="email">manager@sukoon.test</field></record>
+    <record id="user_u_manager" model="res.users">
+        <field name="partner_id" ref="partner_u_manager"/>
+        <field name="login">manager@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_manager')])]"/>
+    </record>
+    <record id="partner_u_reception" model="res.partner"><field name="name">Receptionist (Demo)</field><field name="email">reception@sukoon.test</field></record>
+    <record id="user_u_reception" model="res.users">
+        <field name="partner_id" ref="partner_u_reception"/>
+        <field name="login">reception@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_receptionist')])]"/>
+    </record>
+    <record id="partner_u_compliance" model="res.partner"><field name="name">Compliance Admin (Demo)</field><field name="email">compliance@sukoon.test</field></record>
+    <record id="user_u_compliance" model="res.users">
+        <field name="partner_id" ref="partner_u_compliance"/>
+        <field name="login">compliance@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_compliance')])]"/>
+    </record>
+    <record id="partner_u_maint_sup" model="res.partner"><field name="name">Maintenance Supervisor (Demo)</field><field name="email">maintenance@sukoon.test</field></record>
+    <record id="user_u_maint_sup" model="res.users">
+        <field name="partner_id" ref="partner_u_maint_sup"/>
+        <field name="login">maintenance@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_maintenance_supervisor')])]"/>
+    </record>
+    <record id="partner_u_hk_sup" model="res.partner"><field name="name">Housekeeping Supervisor (Demo)</field><field name="email">housekeeping@sukoon.test</field></record>
+    <record id="user_u_hk_sup" model="res.users">
+        <field name="partner_id" ref="partner_u_hk_sup"/>
+        <field name="login">housekeeping@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_housekeeping_supervisor')])]"/>
+    </record>
+    <record id="partner_u_staff" model="res.partner"><field name="name">Maintenance Staff (Demo)</field><field name="email">staff@sukoon.test</field></record>
+    <record id="user_u_staff" model="res.users">
+        <field name="partner_id" ref="partner_u_staff"/>
+        <field name="login">staff@sukoon.test</field>
+        <field name="password">sukoon</field>
+        <field name="group_ids" eval="[(6, 0, [ref('sukoon_core.group_staff')])]"/>
+    </record>
+
+    <record id="p_lily" model="sukoon.property">
+        <field name="name">Lily Garden Suites</field>
+        <field name="owner_id" ref="partner_owner_khalid"/>
+        <field name="property_type">hotel_apartment</field>
+        <field name="area">Al Barsha</field>
+        <field name="address">Al Barsha 1, Dubai</field>
+        <field name="latitude">25.1066</field>
+        <field name="longitude">55.2033</field>
+        <field name="bedrooms">2</field>
+        <field name="max_guests">4</field>
+        <field name="size_sqm">95</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">180</field>
+        <field name="rating">4.8</field>
+        <field name="state">active</field>
+        <field name="description">Quiet suites opening onto a walled flower garden, with breakfast on the terrace.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/lily.jpg"/>
+    </record>
+    <record id="p_orchid" model="sukoon.property">
+        <field name="name">Orchid Bay Resort</field>
+        <field name="owner_id" ref="partner_owner_khalid"/>
+        <field name="property_type">villa</field>
+        <field name="area">Jumeirah Beach Residence</field>
+        <field name="address">Bluewaters Road, JBR</field>
+        <field name="latitude">25.0786</field>
+        <field name="longitude">55.133</field>
+        <field name="bedrooms">3</field>
+        <field name="max_guests">6</field>
+        <field name="size_sqm">260</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">240</field>
+        <field name="rating">4.7</field>
+        <field name="state">active</field>
+        <field name="description">A pink-sand cove, a swing over turquoise water and a villa a few steps from the beach.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/orchid.jpg"/>
+    </record>
+    <record id="p_sakura" model="sukoon.property">
+        <field name="name">Sakura Hill Lodge</field>
+        <field name="owner_id" ref="partner_owner_sara"/>
+        <field name="property_type">cabin</field>
+        <field name="area">Hatta</field>
+        <field name="address">Hatta Hill Road, Hatta</field>
+        <field name="latitude">24.8012</field>
+        <field name="longitude">56.1177</field>
+        <field name="bedrooms">2</field>
+        <field name="max_guests">4</field>
+        <field name="size_sqm">120</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">150</field>
+        <field name="rating">4.9</field>
+        <field name="state">active</field>
+        <field name="description">A lodge under blossoming trees on a green hillside, with mountain air and a lake view.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/sakura.jpg"/>
+    </record>
+    <record id="p_peony" model="sukoon.property">
+        <field name="name">Peony Row House</field>
+        <field name="owner_id" ref="partner_owner_khalid"/>
+        <field name="property_type">townhouse</field>
+        <field name="area">Al Fahidi</field>
+        <field name="address">Al Fahidi Historical Neighbourhood</field>
+        <field name="latitude">25.2637</field>
+        <field name="longitude">55.2972</field>
+        <field name="bedrooms">2</field>
+        <field name="max_guests">4</field>
+        <field name="size_sqm">140</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">130</field>
+        <field name="rating">4.6</field>
+        <field name="state">pending_review</field>
+        <field name="description">A pastel row of townhouses on a cobbled lane lined with flowers.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/peony.jpg"/>
+    </record>
+    <record id="p_wisteria" model="sukoon.property">
+        <field name="name">Wisteria Cottage</field>
+        <field name="owner_id" ref="partner_owner_sara"/>
+        <field name="property_type">cottage</field>
+        <field name="area">Al Barari</field>
+        <field name="address">Al Barari Gardens, Dubai</field>
+        <field name="latitude">25.0988</field>
+        <field name="longitude">55.3086</field>
+        <field name="bedrooms">1</field>
+        <field name="max_guests">2</field>
+        <field name="size_sqm">70</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">110</field>
+        <field name="rating">4.8</field>
+        <field name="state">active</field>
+        <field name="description">A lilac cottage wrapped in wisteria with a lantern-lit garden terrace for two.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/wisteria.jpg"/>
+    </record>
+    <record id="p_camellia" model="sukoon.property">
+        <field name="name">Camellia Guesthouse</field>
+        <field name="owner_id" ref="partner_owner_sara"/>
+        <field name="property_type">guesthouse</field>
+        <field name="area">Al Karama</field>
+        <field name="address">Karama Gardens, Dubai</field>
+        <field name="latitude">25.24</field>
+        <field name="longitude">55.3048</field>
+        <field name="bedrooms">1</field>
+        <field name="max_guests">2</field>
+        <field name="size_sqm">65</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">90</field>
+        <field name="rating">4.5</field>
+        <field name="state">active</field>
+        <field name="description">A grand white guesthouse behind a reflecting pool and rose beds.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/camellia.jpg"/>
+    </record>
+    <record id="p_cabin" model="sukoon.property">
+        <field name="name">Jasmine Lantern Cabin</field>
+        <field name="owner_id" ref="partner_owner_khalid"/>
+        <field name="property_type">cabin</field>
+        <field name="area">Hatta</field>
+        <field name="address">Hatta Heritage Road, Hatta</field>
+        <field name="latitude">24.81</field>
+        <field name="longitude">56.13</field>
+        <field name="bedrooms">2</field>
+        <field name="max_guests">4</field>
+        <field name="size_sqm">100</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">160</field>
+        <field name="rating">4.7</field>
+        <field name="state">active</field>
+        <field name="description">A timber cabin with glowing windows, a curved garden path and string lights at dusk.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/cabin.jpg"/>
+    </record>
+    <record id="p_magnolia" model="sukoon.property">
+        <field name="name">Magnolia Holiday Home</field>
+        <field name="owner_id" ref="partner_owner_khalid"/>
+        <field name="property_type">holiday_home</field>
+        <field name="area">Dubai Hills</field>
+        <field name="address">Park Avenue, Dubai Hills</field>
+        <field name="latitude">25.102</field>
+        <field name="longitude">55.244</field>
+        <field name="bedrooms">3</field>
+        <field name="max_guests">6</field>
+        <field name="size_sqm">210</field>
+        <field name="currency_id" ref="base.AED"/>
+        <field name="base_price">210</field>
+        <field name="rating">4.6</field>
+        <field name="state">active</field>
+        <field name="description">A pale-blue holiday home with a flower-framed porch, perfect for families.</field>
+        <field name="image" type="base64" file="sukoon_core/static/img/magnolia.jpg"/>
+    </record>
+</odoo>

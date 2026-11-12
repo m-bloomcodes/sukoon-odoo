@@ -1,0 +1,76 @@
+<odoo>
+    <template id="report_page" name="Sukoon - report issue">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:680px">
+                <h1>Report an issue</h1>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                <form action="/sukoon/report/submit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <label>Property</label>
+                    <select name="property_id" class="form-select mb-2" required="required">
+                        <option t-foreach="props" t-as="p" t-att-value="p.id" t-att-selected="p.id == selected"><t t-out="p.name"/></option>
+                    </select>
+                    <label>What is wrong?</label><input name="title" class="form-control mb-2" required="required" placeholder="e.g. Air conditioner not cooling"/>
+                    <label>Details</label><textarea name="description" class="form-control mb-2" rows="4"/>
+                    <label>Photo (optional)</label><input type="file" name="photo" accept="image/*" class="form-control mb-2"/>
+                    <div class="row g-2 mb-2">
+                        <div class="col"><label>Your name</label><input name="name" class="form-control" t-att-value="name"/></div>
+                        <div class="col"><label>Your email</label><input name="email" type="email" class="form-control" t-att-value="email"/></div>
+                    </div>
+                    <button class="btn btn-primary">Send report</button>
+                </form>
+            </div></div>
+        </t>
+    </template>
+    <template id="issue_page" name="Sukoon - issue status">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:680px">
+                <h1><t t-out="issue.name"/> – <t t-out="issue.title"/></h1>
+                <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                <p>Property: <b><t t-out="issue.property_id.name"/></b></p>
+                <p>Status: <span class="badge text-bg-primary"><t t-out="dict(issue._fields['state'].selection).get(issue.state)"/></span>
+                   · Priority: <t t-out="issue.priority"/></p>
+                <p t-if="issue.assignee_id">Assigned to: <t t-out="issue.assignee_id.name"/></p>
+                <p t-if="issue.resolution_notes">Resolution: <t t-out="issue.resolution_notes"/></p>
+                <form t-if="issue.state == 'resolved'" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="access_token" t-att-value="token"/>
+                    <h4>How did we do?</h4>
+                    <select name="rating" class="form-select mb-2"><option value="5">★★★★★</option><option value="4">★★★★</option>
+                        <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
+                    <textarea name="comment" class="form-control mb-2" placeholder="Comments"/>
+                    <button class="btn btn-primary">Submit feedback</button>
+                </form>
+                <p t-if="issue.state == 'closed'">Your rating: <t t-out="'★' * int(issue.rating or 0)"/></p>
+            </div></div>
+        </t>
+    </template>
+    <template id="owner_page" name="Sukoon - owner approval">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:680px">
+                <h1>Repair approval – <t t-out="issue.name"/></h1>
+                <p><b><t t-out="issue.title"/></b> at <t t-out="issue.property_id.name"/></p>
+                <p><t t-out="issue.description"/></p>
+                <p>Estimated cost: <b><t t-out="issue.estimated_cost"/> <t t-out="issue.currency_id.name"/></b></p>
+                <form t-if="issue.state == 'awaiting_owner'" t-attf-action="/sukoon/issue/#{issue.id}/owner/decide" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="token" t-att-value="token"/>
+                    <textarea name="note" class="form-control mb-2" placeholder="Note (optional)"/>
+                    <button name="decision" value="approve" class="btn btn-success">Approve cost</button>
+                    <button name="decision" value="reject" class="btn btn-outline-danger">Reject</button>
+                </form>
+                <p t-else="">Status: <b><t t-out="dict(issue._fields['state'].selection).get(issue.state)"/></b></p>
+            </div></div>
+        </t>
+    </template>
+    <template id="qr_page" name="Sukoon - property QR">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-5 text-center">
+                <h2><t t-out="prop.name"/></h2>
+                <p>Scan to report an issue</p>
+                <img t-attf-src="/sukoon/property/#{prop.id}/qr.png" width="300" height="300" alt="QR"/>
+                <p class="text-muted small"><t t-out="prop.report_url"/></p>
+            </div></div>
+        </t>
+    </template>
+</odoo>

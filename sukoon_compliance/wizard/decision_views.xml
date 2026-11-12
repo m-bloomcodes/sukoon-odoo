@@ -1,0 +1,27 @@
+<odoo>
+    <record id="view_decision_form" model="ir.ui.view">
+        <field name="name">sukoon.permit.decision.form</field>
+        <field name="model">sukoon.permit.decision</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="permit_id" invisible="1"/>
+                    <field name="decision" widget="radio"/>
+                    <field name="permit_number" invisible="decision != 'approve'"/>
+                    <field name="expiry_date" invisible="decision != 'approve'"/>
+                    <field name="note" placeholder="Reason / remarks"/>
+                </group>
+                <footer>
+                    <button string="Record decision" name="action_confirm" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_decision_wizard" model="ir.actions.act_window">
+        <field name="name">Record DTCM decision</field>
+        <field name="res_model">sukoon.permit.decision</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

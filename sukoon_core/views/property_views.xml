@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sukoon_property_list" model="ir.ui.view">
+        <field name="name">sukoon.property.list</field>
+        <field name="model">sukoon.property</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_flagged" decoration-muted="state in ('deactivated','rejected')">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="property_type"/>
+                <field name="area"/>
+                <field name="bedrooms"/>
+                <field name="max_guests"/>
+                <field name="base_price"/>
+                <field name="is_flagged" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'" decoration-warning="state == 'pending_review'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="sukoon_property_form" model="ir.ui.view">
+        <field name="name">sukoon.property.form</field>
+        <field name="model">sukoon.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve &amp; activate" type="object" class="btn-primary"
+                            invisible="state != 'pending_review'" groups="sukoon_core.group_manager"/>
+                    <button name="action_open_reject_wizard" string="Reject" type="object"
+                            invisible="state != 'pending_review'" groups="sukoon_core.group_manager"/>
+                    <button name="action_activate" string="Reactivate" type="object" class="btn-primary"
+                            invisible="state != 'deactivated'" groups="sukoon_core.group_manager"/>
+                    <button name="action_deactivate" string="Deactivate" type="object"
+                            invisible="state != 'active'" groups="sukoon_core.group_manager"/>
+                    <button name="action_flag" string="Flag" type="object" invisible="is_flagged"
+                            groups="sukoon_core.group_compliance"/>
+                    <button name="action_unflag" string="Unflag" type="object" invisible="not is_flagged"
+                            groups="sukoon_core.group_compliance"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending_review,active,deactivated"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_calendar" type="object" class="oe_stat_button" icon="fa-calendar">
+                            <field name="availability_count" widget="statinfo" string="Calendar"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Flagged" bg_color="text-bg-danger" invisible="not is_flagged"/>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Property name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Details">
+                            <field name="owner_id"/>
+                            <field name="property_type"/>
+                            <field name="area"/>
+                            <field name="address"/>
+                            <field name="bedrooms"/>
+                            <field name="max_guests"/>
+                            <field name="size_sqm"/>
+                        </group>
+                        <group string="Pricing &amp; policy">
+                            <field name="currency_id" invisible="1"/>
+                            <field name="base_price"/>
+                            <field name="rating"/>
+                            <field name="cancellation_window"/>
+                            <field name="is_flagged"/>
+                            <field name="rejection_reason" invisible="state != 'rejected'"/>
+                        </group>
+                        <group string="Location (shown on the map)">
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                        </group>
+                        <group string="Calendar sync (iCal)">
+                            <field name="ical_token" groups="sukoon_core.group_receptionist"/>
+                            <field name="ical_import_url" groups="sukoon_core.group_receptionist"/>
+                            <field name="last_sync"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Description" name="description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="sukoon_property_search" model="ir.ui.view">
+        <field name="name">sukoon.property.search</field>
+        <field name="model">sukoon.property</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="area"/>
+                <filter name="f_active" string="Active" domain="[('state','=','active')]"/>
+                <filter name="f_pending" string="Pending review" domain="[('state','=','pending_review')]"/>
+                <filter name="f_flagged" string="Flagged" domain="[('is_flagged','=',True)]"/>
+                <group>
+                    <filter name="g_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="g_type" string="Type" context="{'group_by': 'property_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="sukoon_property_action" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">sukoon.property</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

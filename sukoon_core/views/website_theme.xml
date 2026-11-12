@@ -1,0 +1,30 @@
+<odoo>
+    <!-- Shared Sukoon look (plum / cream / petal pink) for every Odoo website page of the three use cases -->
+    <template id="sukoon_theme" name="Sukoon theme">
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Karla:wght@400;500;700&amp;display=swap"/>
+        <style>
+            .sk { background:#fffaf0; color:#3a1530; font-family:'Karla',system-ui,sans-serif; padding-bottom:40px; }
+            .sk h1, .sk h2, .sk h3, .sk h4 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; color:#3a1530; }
+            .sk h1 { font-size:clamp(2.2rem,5vw,3.2rem); }
+            .sk a { color:#93346a; }
+            .sk .btn-primary, .sk .btn-sk { background:#93346a; border:2px solid #93346a; color:#fff; border-radius:0;
+                text-transform:uppercase; letter-spacing:.12em; font-weight:700; font-size:.75rem; padding:.7rem 1.3rem; }
+            .sk .btn-primary:hover, .sk .btn-sk:hover { background:#7a2858; border-color:#7a2858; color:#fff; }
+            .sk .btn-success { background:#2f5d34; border-color:#2f5d34; border-radius:0; text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:700; }
+            .sk .btn-outline-danger, .sk .btn-danger { border-radius:0; text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:700; }
+            .sk .btn-outline-secondary { border-radius:0; color:#3a1530; border-color:#3a1530; }
+            .sk .form-control, .sk .form-select, .sk input, .sk select, .sk textarea { border:1.5px solid #f2c9dc; border-radius:0; background:#fff; }
+            .sk .form-control:focus, .sk .form-select:focus { border-color:#93346a; box-shadow:0 0 0 .15rem rgba(147,52,106,.15); }
+            .sk label, .sk .form-label { font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:#93346a; font-weight:700; }
+            .sk .card { border:0; border-radius:0; box-shadow:0 8px 28px rgba(58,21,48,.08); overflow:hidden; }
+            .sk .card img { height:190px; object-fit:cover; width:100%; }
+            .sk .sk-box { background:#fff; border:0; box-shadow:0 8px 28px rgba(58,21,48,.08); padding:20px; border-radius:0; }
+            .sk .sk-badge, .sk .badge { background:#ffe3ef !important; color:#7a2858 !important; border-radius:0; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.68rem; padding:5px 10px; }
+            .sk .alert { border-radius:0; border:0; border-left:4px solid; }
+            .sk .alert-success { background:#dfe8da; color:#2f5d34; border-color:#2f5d34; }
+            .sk .alert-danger { background:#ffdcec; color:#9d2155; border-color:#9d2155; }
+            .sk .alert-info { background:#fff0f6; color:#4a1c3d; border-color:#ffb9d8; }
+            .sk .table th { font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:#93346a; }
+        </style>
+    </template>
+</odoo>

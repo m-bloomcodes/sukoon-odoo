@@ -1,0 +1,20 @@
+{
+    'name': 'Sukoon Compliance (Use Case 2: Register & Approve a Property)',
+    'version': '1.0.0',
+    'summary': 'Property registration, DTCM permits, inspections, renewal reminders, AI permit scanning',
+    'author': 'Pixel Petals',
+    'category': 'Services',
+    'depends': ['sukoon_core', 'website'],
+    'data': [
+        'security/ir.model.access.csv',
+        'data/cron.xml',
+        'wizard/decision_views.xml',
+        'views/permit_views.xml',
+        'views/property_views.xml',
+        'views/menus.xml',
+        'views/website_templates.xml',
+    ],
+    'installable': True,
+    'application': False,
+    'license': 'LGPL-3',
+}

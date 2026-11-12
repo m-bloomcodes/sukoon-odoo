@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sukoon – Stay where the petals fall</title>
+  <meta name="description" content="Holiday homes in Dubai, by Pixel Petals.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Karla:wght@400;500;700&family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="splash" class="splash" aria-hidden="true">
+    <img src="img/logo_by_pink.png" alt="Sukoon by Pixel Petals">
+    <div class="bar"><i></i></div>
+    <p class="px">Preparing your stay</p>
+  </div>
+
+  <header class="top">
+    <a class="brand" href="#/" aria-label="Sukoon home"><img src="img/logo_plum.png" alt="Sukoon"></a>
+    <nav aria-label="Main">
+      <a href="#/" data-nav="stays">Stays</a>
+      <a href="#/trips" data-nav="trips">My trips</a>
+      <a href="/sukoon/register-property">List your home</a>
+      <a href="/sukoon/report">Report an issue</a>
+    </nav>
+    <a class="btn ghost sm" href="/web/login">Sign in</a>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <footer class="foot">
+    <img src="img/logo_plum.png" alt="">
+    <p class="px">Sukoon · by Pixel Petals</p>
+    <p class="note">Front end: HTML · CSS · JavaScript &nbsp;|&nbsp; Application layer: Odoo (Python) &nbsp;|&nbsp; Database: PostgreSQL</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

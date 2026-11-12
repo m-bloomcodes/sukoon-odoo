@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_permit_user,permit user,model_sukoon_permit,sukoon_core.group_sukoon_user,1,0,0,0
+access_permit_compliance,permit compliance,model_sukoon_permit,sukoon_core.group_compliance,1,1,1,1
+access_permit_manager,permit manager,model_sukoon_permit,sukoon_core.group_manager,1,1,1,1
+access_permit_portal,permit portal,model_sukoon_permit,base.group_portal,1,0,0,0
+access_insp_user,inspection user,model_sukoon_inspection,sukoon_core.group_sukoon_user,1,0,0,0
+access_insp_compliance,inspection compliance,model_sukoon_inspection,sukoon_core.group_compliance,1,1,1,1
+access_insp_manager,inspection manager,model_sukoon_inspection,sukoon_core.group_manager,1,1,1,1
+access_insp_portal,inspection portal,model_sukoon_inspection,base.group_portal,1,0,0,0
+access_decision_compliance,decision wizard,model_sukoon_permit_decision,sukoon_core.group_compliance,1,1,1,1

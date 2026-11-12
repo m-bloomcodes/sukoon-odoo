@@ -1,0 +1,16 @@
+<odoo>
+    <record id="view_property_form_issues" model="ir.ui.view">
+        <field name="name">sukoon.property.form.issues</field>
+        <field name="model">sukoon.property</field>
+        <field name="inherit_id" ref="sukoon_core.sukoon_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Issues &amp; QR">
+                    <button name="action_print_qr" type="object" string="Show QR code for this property"/>
+                    <button name="action_view_issues" type="object" string="View issues"/>
+                    <group><field name="report_url"/><field name="issue_count"/></group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

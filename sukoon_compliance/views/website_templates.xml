@@ -1,0 +1,42 @@
+<odoo>
+    <template id="register_page" name="Sukoon - register property">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:760px">
+                <h1>Register your property</h1>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                <form action="/sukoon/register-property/submit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="row g-2">
+                        <div class="col-12"><label>Property name</label><input name="name" class="form-control" required="required"/></div>
+                        <div class="col-6"><label>Area</label><input name="area" class="form-control"/></div>
+                        <div class="col-6"><label>Address</label><input name="address" class="form-control"/></div>
+                        <div class="col-4"><label>Bedrooms</label><input name="bedrooms" type="number" value="1" class="form-control"/></div>
+                        <div class="col-4"><label>Max guests</label><input name="max_guests" type="number" value="2" class="form-control"/></div>
+                        <div class="col-4"><label>Price / night</label><input name="base_price" type="number" class="form-control"/></div>
+                        <div class="col-6"><label>Latitude</label><input name="latitude" class="form-control"/></div>
+                        <div class="col-6"><label>Longitude</label><input name="longitude" class="form-control"/></div>
+                        <div class="col-12"><label>Description</label><textarea name="description" class="form-control"/></div>
+                        <div class="col-12"><label>DTCM permit document (PDF or image) – we read the number and expiry automatically</label>
+                            <input name="permit_doc" type="file" class="form-control" required="required"/></div>
+                    </div>
+                    <button class="btn btn-primary mt-3">Submit for review</button>
+                </form>
+            </div></div>
+        </t>
+    </template>
+    <template id="my_properties_page" name="Sukoon - my properties">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4">
+                <h1>My properties</h1>
+                <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                <a href="/sukoon/register-property" class="btn btn-primary mb-3">Register a property</a>
+                <table class="table"><tr><th>Name</th><th>Status</th><th>Permit</th><th>Expiry</th></tr>
+                    <tr t-foreach="props" t-as="p">
+                        <td><t t-out="p.name"/></td><td><t t-out="p.state"/></td>
+                        <td><t t-out="p.permit_id.name"/> (<t t-out="p.permit_id.state"/>)</td>
+                        <td><t t-out="p.permit_id.expiry_date"/></td></tr>
+                </table>
+            </div></div>
+        </t>
+    </template>
+</odoo>

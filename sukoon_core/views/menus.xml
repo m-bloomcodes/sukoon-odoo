@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sukoon_root" name="Sukoon" sequence="10" groups="group_sukoon_user"/>
+    <menuitem id="menu_sukoon_properties" name="Properties" parent="menu_sukoon_root" sequence="10"
+              action="sukoon_property_action"/>
+    <menuitem id="menu_sukoon_calendar" name="Availability calendar" parent="menu_sukoon_root" sequence="20"
+              action="sukoon_availability_action" groups="group_receptionist"/>
+    <menuitem id="menu_sukoon_config" name="Configuration" parent="menu_sukoon_root" sequence="100"
+              groups="group_manager"/>
+    <menuitem id="menu_sukoon_settings" name="Settings" parent="menu_sukoon_config" sequence="10"
+              action="sukoon_settings_action"/>
+</odoo>

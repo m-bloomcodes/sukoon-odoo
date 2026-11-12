@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sukoon_booking_list" model="ir.ui.view">
+        <field name="name">sukoon.booking.list</field>
+        <field name="model">sukoon.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state in ('modification_requested','cancellation_requested','payment_due')"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="property_id"/>
+                <field name="guest_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_price"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="sukoon_booking_form" model="ir.ui.view">
+        <field name="name">sukoon.booking.form</field>
+        <field name="model">sukoon.booking</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve_modification" string="Approve modification" type="object"
+                            class="btn-primary" invisible="state != 'modification_requested'"
+                            groups="sukoon_core.group_receptionist"/>
+                    <button name="action_reject_modification" string="Reject modification" type="object"
+                            invisible="state != 'modification_requested'" groups="sukoon_core.group_receptionist"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="confirmed,modification_requested,payment_due,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="property_id"/>
+                            <field name="guest_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="guests"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="total_price"/>
+                            <field name="payment_id"/>
+                            <field name="signed_by"/>
+                            <field name="signed_on"/>
+                            <field name="refund_amount" invisible="refund_amount == 0"/>
+                        </group>
+                    </group>
+                    <group string="Modification request" invisible="state not in ('modification_requested','payment_due')">
+                        <field name="mod_date_from"/>
+                        <field name="mod_date_to"/>
+                        <field name="mod_guests"/>
+                        <field name="amount_due"/>
+                    </group>
+                    <notebook>
+                        <page string="Cancellation requests">
+                            <field name="cancellation_ids" readonly="1">
+                                <list><field name="name"/><field name="reason"/><field name="state"/></list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="sukoon_booking_action" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">sukoon.booking</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="sukoon_cancellation_list" model="ir.ui.view">
+        <field name="name">sukoon.cancellation.list</field>
+        <field name="model">sukoon.cancellation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="guest_id"/>
+                <field name="reason"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="sukoon_cancellation_form" model="ir.ui.view">
+        <field name="name">sukoon.cancellation.form</field>
+        <field name="model">sukoon.cancellation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'pending'" groups="sukoon_core.group_receptionist"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'pending'" groups="sukoon_core.group_receptionist"/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <field name="booking_id"/>
+                        <field name="guest_id"/>
+                        <field name="reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="sukoon_cancellation_action" model="ir.actions.act_window">
+        <field name="name">Cancellation requests</field>
+        <field name="res_model">sukoon.cancellation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- iCal fields on the property form -->
+    <record id="sukoon_property_form_ical" model="ir.ui.view">
+        <field name="name">sukoon.property.form.ical</field>
+        <field name="model">sukoon.property</field>
+        <field name="inherit_id" ref="sukoon_core.sukoon_property_form"/>
+        <field name="arch" type="xml">
+            <field name="last_sync" position="after">
+                <field name="ical_export_url" widget="CopyClipboardChar" groups="sukoon_core.group_receptionist"/>
+            </field>
+            <xpath expr="//header" position="inside">
+                <button name="action_sync_now" string="Sync external calendar" type="object"
+                        invisible="not ical_import_url" groups="sukoon_core.group_receptionist"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

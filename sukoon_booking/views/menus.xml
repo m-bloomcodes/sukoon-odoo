@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_sukoon_bookings" name="Bookings" parent="sukoon_core.menu_sukoon_root" sequence="15"
+              groups="sukoon_core.group_receptionist"/>
+    <menuitem id="menu_sukoon_reservations" name="Reservations" parent="menu_sukoon_bookings" sequence="10"
+              action="sukoon_reservation_action"/>
+    <menuitem id="menu_sukoon_bookings_list" name="Bookings" parent="menu_sukoon_bookings" sequence="20"
+              action="sukoon_booking_action"/>
+    <menuitem id="menu_sukoon_cancellations" name="Cancellation requests" parent="menu_sukoon_bookings" sequence="30"
+              action="sukoon_cancellation_action"/>
+</odoo>

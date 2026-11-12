@@ -1,0 +1,70 @@
+<odoo>
+    <record id="view_permit_list" model="ir.ui.view">
+        <field name="name">sukoon.permit.list</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state in ('expired','revoked','rejected')" decoration-warning="state == 'approved' and days_left &lt; 30">
+                <field name="name"/><field name="property_id"/><field name="expiry_date"/>
+                <field name="days_left"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_permit_form" model="ir.ui.view">
+        <field name="name">sukoon.permit.form</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="%(action_decision_wizard)d" type="action" string="Record DTCM decision"
+                            class="btn-primary" context="{'default_permit_id': id}"
+                            invisible="state in ('rejected', 'expired') and False"/>
+                    <button name="action_scan_document" type="object" string="AI scan document"
+                            invisible="not document"/>
+                    <field name="state" widget="statusbar" statusbar_visible="submitted,approved"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group><field name="property_id"/><field name="name"/>
+                            <field name="issue_date"/><field name="expiry_date"/><field name="days_left"/></group>
+                        <group><field name="document" filename="document_name"/><field name="document_name" invisible="1"/>
+                            <field name="reminder_days"/><field name="decision_note"/></group>
+                    </group>
+                    <field name="ai_summary" invisible="not ai_summary"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_permit_search" model="ir.ui.view">
+        <field name="name">sukoon.permit.search</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="property_id"/>
+                <filter name="submitted" string="Awaiting DTCM" domain="[('state','=','submitted')]"/>
+                <filter name="expiring" string="Expiring in 60 days"
+                        domain="[('state','=','approved'),('expiry_date','&lt;=', (context_today()+relativedelta(days=60)).strftime('%Y-%m-%d'))]"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_permits" model="ir.actions.act_window">
+        <field name="name">DTCM Permits</field>
+        <field name="res_model">sukoon.permit</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_inspection_list" model="ir.ui.view">
+        <field name="name">sukoon.inspection.list</field>
+        <field name="model">sukoon.inspection</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="property_id"/><field name="date"/><field name="inspector_id"/>
+                <field name="result"/><field name="notes"/>
+                <button name="action_pass" type="object" string="Pass" icon="fa-check" invisible="result != 'pending'"/>
+                <button name="action_fail" type="object" string="Fail" icon="fa-times" invisible="result != 'pending'"/></list>
+        </field>
+    </record>
+    <record id="action_inspections" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">sukoon.inspection</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sukoon_availability_list" model="ir.ui.view">
+        <field name="name">sukoon.availability.list</field>
+        <field name="model">sukoon.availability</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="property_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="source"/>
+            </list>
+        </field>
+    </record>
+    <record id="sukoon_availability_form" model="ir.ui.view">
+        <field name="name">sukoon.availability.form</field>
+        <field name="model">sukoon.availability</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="property_id"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="source"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="sukoon_availability_calendar" model="ir.ui.view">
+        <field name="name">sukoon.availability.calendar</field>
+        <field name="model">sukoon.availability</field>
+        <field name="arch" type="xml">
+            <calendar date_start="date_from" date_stop="date_to" string="Availability" mode="month" color="source">
+                <field name="label"/>
+                <field name="source"/>
+            </calendar>
+        </field>
+    </record>
+    <record id="sukoon_availability_action" model="ir.actions.act_window">
+        <field name="name">Availability calendar</field>
+        <field name="res_model">sukoon.availability</field>
+        <field name="view_mode">calendar,list,form</field>
+    </record>
+</odoo>
