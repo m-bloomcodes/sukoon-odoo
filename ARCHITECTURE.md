@@ -48,3 +48,23 @@ Sukoon has two kinds of screens. The **Sukoon-themed site** is for guests, owner
 
 - **The person is a customer** (guest, owner, someone reporting an issue): they use the Sukoon-themed site and never see Odoo's menus.
 - **The person is staff** (receptionist, DTCM officer, maintenance, manager): they log in at `/odoo` and use the **Sukoon** app.
+
+## Demo logins
+
+All demo accounts use the password **`sukoon`**. They exist only in a database created without demo data after installing the Sukoon modules. They are test accounts for the demo and the report.
+
+| Role | Name | Login | Where they work |
+|---|---|---|---|
+| Guest | Layla Ahmed | `guest@sukoon.test` | Guest site and portal |
+| Property owner | Khalid Al Mansoori | `owner@sukoon.test` | `/sukoon/register-property`, `/sukoon/my-properties` |
+| Property owner | Sara Hassan | `sara@sukoon.test` | `/sukoon/register-property`, `/sukoon/my-properties` |
+| Business manager | Business Manager (Demo) | `manager@sukoon.test` | Odoo back office, all Sukoon menus and Settings |
+| Receptionist | Receptionist (Demo) | `reception@sukoon.test` | Back office: Bookings, Reservations, Availability calendar |
+| DTCM officer (Compliance admin) | Compliance Admin (Demo) | `compliance@sukoon.test` | Back office: DTCM Permits, Inspections |
+| Maintenance supervisor | Maintenance Supervisor (Demo) | `maintenance@sukoon.test` | Back office: Taskboard |
+| Housekeeping supervisor | Housekeeping Supervisor (Demo) | `housekeeping@sukoon.test` | Back office: Taskboard |
+| Maintenance / housekeeping staff | Maintenance Staff (Demo) | `staff@sukoon.test` | Back office: Taskboard |
+
+Log in at `localhost:8069/web/login`. Staff roles then open `localhost:8069/odoo` and the **Sukoon** app.
+
+Tip: use a private browser window for a second role, because a normal window shares one login across all tabs.
