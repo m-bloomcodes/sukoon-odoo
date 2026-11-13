@@ -16,7 +16,7 @@
                         <field name="sukoon_deposit_percent"/>
                         <field name="sukoon_stripe_secret_key" password="True"/>
                     </group>
-                    <group string="AI (Claude)">
+                    <group string="AI (Gemini)">
                         <field name="sukoon_gemini_key" password="True"/>
                         <field name="sukoon_gemini_model"/>
                         <field name="sukoon_anthropic_key" password="True"/>
