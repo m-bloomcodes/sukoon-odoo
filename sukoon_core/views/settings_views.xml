@@ -19,8 +19,6 @@
                     <group string="AI (Gemini)">
                         <field name="sukoon_gemini_key" password="True"/>
                         <field name="sukoon_gemini_model"/>
-                        <field name="sukoon_anthropic_key" password="True"/>
-                        <field name="sukoon_ai_model"/>
                     </group>
                     <group string="Telegram notifications">
                         <field name="sukoon_telegram_token" password="True"/>
