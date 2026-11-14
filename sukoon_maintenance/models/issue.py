@@ -71,10 +71,10 @@ class SukoonIssue(models.Model):
 
     # ---- AI triage -------------------------------------------------------
     def triage(self):
-        """Suggest category + priority from the text (Claude if configured, keyword rules otherwise)."""
+        """Suggest category + priority from the text (Gemini if configured, keyword rules otherwise)."""
         for rec in self:
             text = ('%s. %s' % (rec.title or '', rec.description or '')).lower() + ' '
-            data = rec._triage_claude(text)
+            data = rec._triage_ai(text)
             if not data:
                 data = {'category': 'maintenance', 'priority': 'medium', 'reason': 'keyword rules'}
                 if any(k in text for k in KEYWORDS['housekeeping']):
@@ -88,7 +88,7 @@ class SukoonIssue(models.Model):
                            'ai_summary': '%s / %s – %s' % (data['category'], data['priority'], data.get('reason', ''))})
         return True
 
-    def _triage_claude(self, text):
+    def _triage_ai(self, text):
         prompt = ('Triage this holiday-home issue report. Return ONLY JSON '
                   '{"category":"maintenance|housekeeping","priority":"low|medium|high|urgent","reason":"<8 words"}.\n\n' + text)
         return self.env['sukoon.ai'].ask_json(prompt)
