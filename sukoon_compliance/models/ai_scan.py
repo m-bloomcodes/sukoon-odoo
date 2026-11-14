@@ -5,7 +5,7 @@ import re
 
 import requests
 
-from odoo import _, api, models
+from odoo import api, models
 
 _logger = logging.getLogger(__name__)
 PROMPT = ('This is a Dubai DTCM holiday home permit. Return ONLY JSON: '
@@ -14,7 +14,7 @@ PROMPT = ('This is a Dubai DTCM holiday home permit. Return ONLY JSON: '
 
 class SukoonAiScan(models.AbstractModel):
     _name = 'sukoon.ai.scan'
-    _description = 'AI permit scanning (Claude vision, with offline fallback)'
+    _description = 'AI permit scanning (Gemini, with offline fallback)'
 
     @api.model
     def scan_permit(self, permit):
@@ -49,4 +49,4 @@ class SukoonAiScan(models.AbstractModel):
         return {'permit_number': num.group(1) if num else None,
                 'issue_date': dates[0] if dates else None,
                 'expiry_date': dates[1] if len(dates) > 1 else None,
-                'note': 'offline fallback (no Claude API key configured)'}
+                'note': 'offline fallback (no Gemini API key configured)'}
