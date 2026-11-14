@@ -16,11 +16,6 @@ class ResConfigSettings(models.TransientModel):
         help='Used for AI permit scanning and issue triage. Leave empty to use the offline fallback.')
     sukoon_gemini_model = fields.Char(
         string='Gemini model', config_parameter='sukoon.gemini_model', default='gemini-2.5-flash')
-    sukoon_anthropic_key = fields.Char(
-        string='Claude API key (optional alternative)', config_parameter='sukoon.anthropic_api_key',
-        help='Used for AI permit scanning and issue triage. Leave empty to use the offline fallback.')
-    sukoon_ai_model = fields.Char(
-        string='Claude model', config_parameter='sukoon.ai_model', default='claude-sonnet-5-5')
     sukoon_telegram_token = fields.Char(
         string='Telegram bot token', config_parameter='sukoon.telegram_token')
     sukoon_telegram_chat_id = fields.Char(
