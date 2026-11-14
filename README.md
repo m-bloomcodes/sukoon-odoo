@@ -22,7 +22,7 @@ maintenance@, housekeeping@, staff@ -- all `@sukoon.test`. Back-office login: `l
 
 ## Optional settings (Sukoon > Configuration > Settings)
 - Stripe test secret key (sk_test_...): deposit hold uses a manual-capture PaymentIntent. Empty = built-in simulator.
-- Gemini API key + model (default gemini-2.5-flash): AI permit scanning (UC2) and issue triage (UC3). Stored as the system parameter `sukoon.gemini_api_key`, never in the code. Empty = offline fallback. (A Claude key also works if no Gemini key is set.)
+- Gemini API key + model (default gemini-2.5-flash): AI permit scanning (UC2) and issue triage (UC3). Stored as the system parameter `sukoon.gemini_api_key`, never in the code. Empty = offline fallback. 
 - Telegram bot token + chat id: live notifications to a team chat.
 
 ## Pages
