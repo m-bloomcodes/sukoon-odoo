@@ -12,14 +12,14 @@ _logger = logging.getLogger(__name__)
 class SukoonAi(models.AbstractModel):
     """One place for every LLM call. Gemini is the default provider (key stored in
     Settings -> Sukoon -> system parameter `sukoon.gemini_api_key`, never in the code).
-    If only a Claude key is set it is used instead. No key -> returns None and callers use an offline fallback."""
+    No key -> returns None and callers use an offline fallback."""
     _name = 'sukoon.ai'
     _description = 'Sukoon AI helper'
 
     @api.model
     def is_configured(self):
         util = self.env['sukoon.util']
-        return bool(util.param('sukoon.gemini_api_key') or util.param('sukoon.anthropic_api_key'))
+        return bool(util.param('sukoon.gemini_api_key'))
 
     @api.model
     def ask_json(self, prompt, file_b64=None, mime=None):
@@ -28,8 +28,6 @@ class SukoonAi(models.AbstractModel):
         try:
             if util.param('sukoon.gemini_api_key'):
                 text = self._gemini(prompt, file_b64, mime, util)
-            elif util.param('sukoon.anthropic_api_key'):
-                text = self._claude(prompt, file_b64, mime, util)
             else:
                 return None
             return json.loads(re.search(r'\{.*\}', text, re.S).group(0))
@@ -50,18 +48,3 @@ class SukoonAi(models.AbstractModel):
             timeout=60)
         r.raise_for_status()
         return r.json()['candidates'][0]['content']['parts'][0]['text']
-
-    def _claude(self, prompt, file_b64, mime, util):
-        content = []
-        if file_b64:
-            is_pdf = (mime or '') == 'application/pdf'
-            content.append({'type': 'document' if is_pdf else 'image',
-                            'source': {'type': 'base64', 'media_type': mime, 'data': file_b64}})
-        content.append({'type': 'text', 'text': prompt})
-        r = requests.post('https://api.anthropic.com/v1/messages', timeout=60, headers={
-            'x-api-key': util.param('sukoon.anthropic_api_key'), 'anthropic-version': '2023-06-01',
-            'content-type': 'application/json'},
-            json={'model': util.param('sukoon.ai_model') or 'claude-sonnet-5-5', 'max_tokens': 300,
-                  'messages': [{'role': 'user', 'content': content}]})
-        r.raise_for_status()
-        return r.json()['content'][0]['text']
