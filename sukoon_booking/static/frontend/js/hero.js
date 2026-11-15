@@ -364,7 +364,7 @@
   const PETAL_SETS = [['#ffe6f2', '#fdb0d6', '#f08fc0'], ['#fff0f7', '#fecbe4', '#f4a6cd'], ['#ffd9ec', '#f8a0cb', '#e883b5'], ['#fff6fa', '#ffe3f1', '#f6bad8']];
   function newPetal(st, anywhere) {
     const z = .3 + Math.random() * .7, c = PETAL_SETS[Math.floor(Math.random() * 4)];  // z = how close (0.3 far … 1 near)
-    return { x: Math.random() * st.w, y: anywhere ? Math.random() * st.h : -30 - Math.random() * 120, size: 5 + z * z * 17,
+    return { x: Math.random() * st.w, y: anywhere === 'top' ? -20 - Math.random() * 520 : anywhere ? Math.random() * st.h : -30 - Math.random() * 120, size: 5 + z * z * 17,
              vy: 70 + z * 150, vx: 20 + z * 45, drift: 20 + Math.random() * 30, phase: Math.random() * 6.3, flut: 1.8 + Math.random() * 2.2, spin: (Math.random() - .5) * 4,
              rot: Math.random() * 6.3, hi: c[0], color: c[1], lo: c[2], alpha: .55 + z * .4 };
   }
@@ -487,7 +487,9 @@ void main() {
   /* ---------- reveal mode: walk through the arches, the gate opens onto the sea, then we stay there ---------- */
   const HERO_VIDEO = 'img/hero_reveal.mp4';     // about 4 s, plays once
   const HERO_END = 'img/hero_end.jpg';          // the last frame of the video
-  const REVEAL_AT = 2.3;                        // seconds into the video when the gate opens: the text fades in then
+  const REVEAL_AT = 2.9;                        // seconds into the video when the gate opens: the text fades in then
+  const PETAL_AT = 2.6;                         // petals start to fall as the gate opens: a surprise near the end
+  const SEA_AT = 3.9;                           // the sea starts to sparkle
 
   function reveal(st) { st.hero.classList.add('revealed'); }
 
@@ -512,10 +514,10 @@ void main() {
       if (started || cur !== st) return; started = finished = true;
       v.remove(); hero.classList.remove('intro'); showEnd(st);
     };
-    const onTime = () => { if (v.currentTime >= REVEAL_AT) reveal(st); if (v.currentTime >= 3.1) st.sea = true; };
+    const onTime = () => { const c = v.currentTime; if (c >= PETAL_AT) startPetals(st, 36, true); if (c >= REVEAL_AT) reveal(st); if (c >= SEA_AT) st.sea = true; };
     const onEnd = () => {
       if (finished) return; finished = true;
-      reveal(st); st.sea = true;
+      reveal(st); st.sea = true; startPetals(st, 36, true);
                                                                                // the video stays on its last frame; the petals are already falling
     };
     v.addEventListener('error', fail);
@@ -523,15 +525,14 @@ void main() {
     v.addEventListener('timeupdate', onTime);
     v.addEventListener('ended', onEnd);
     const timer = setTimeout(() => { if (!started) fail(); }, 5000);           // too slow or blocked
-    const safety = setTimeout(() => reveal(st), 9000);                          // never leave the text hidden
+    const safety = setTimeout(() => { reveal(st); startPetals(st, 36, true); }, 9000);                          // never leave the text hidden
     st.cleanups.push(() => { clearTimeout(timer); clearTimeout(safety); started = finished = true; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); });
     scene.appendChild(v);
-    startPetals(st, 36);                                                         // petals fall over the whole walk and carry on over the sea view
     const pr = v.play(); if (pr && pr.catch) pr.catch(fail);
   }
 
   // falling petals on their own canvas (used over the final sea view)
-  function startPetals(st, count) {
+  function startPetals(st, count, fromTop) {
     if (st.petalCv) return;
     const pc = document.createElement('canvas'); pc.setAttribute('aria-hidden', 'true'); st.scene.appendChild(pc);
     pc.style.opacity = '0'; pc.style.transition = 'opacity 1.2s ease'; requestAnimationFrame(() => { pc.style.opacity = '1'; });   // fade the petals in gently
@@ -541,7 +542,7 @@ void main() {
       st.w = st.scene.clientWidth; st.h = st.scene.clientHeight;
       if (!st.w || !st.h) return;
       pc.width = Math.ceil(st.w * st.dpr); pc.height = Math.ceil(st.h * st.dpr); pctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
-      if (!st.petals.length) for (let i = 0; i < count; i++) st.petals.push(newPetal(st, true));
+      if (!st.petals.length) for (let i = 0; i < count; i++) st.petals.push(newPetal(st, fromTop ? 'top' : true));   // 'top': they stream in from above
       if (!st.moving || !st.running) { pctx.clearRect(0, 0, st.w, st.h); sparkPass(st, pctx); petalPass(st, pctx, 0); }
     };
     resize();
