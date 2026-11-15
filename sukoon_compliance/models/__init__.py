@@ -1,1 +1,1 @@
-from . import permit, inspection, property, ai_scan
+from . import document, permit, inspection, property, ai_scan, reminder_log
