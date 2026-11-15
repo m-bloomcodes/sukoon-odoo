@@ -6,7 +6,7 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                     <page string="DTCM permits">
-                        <field name="permit_ids" context="{'default_property_id': id}"/>
+                        <field name="permit_ids" readonly="1"/>
                     </page>
                     <page string="Inspections">
                         <button name="action_request_inspection" type="object" string="Request inspection"/>

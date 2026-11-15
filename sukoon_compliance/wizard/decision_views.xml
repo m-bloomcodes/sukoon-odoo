@@ -1,15 +1,54 @@
 <odoo>
+    <!-- Mark as submitted / Resubmit / Renew -->
+    <record id="view_submit_form" model="ir.ui.view">
+        <field name="name">sukoon.permit.submit.form</field>
+        <field name="model">sukoon.permit.submit</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="permit_id" invisible="1"/>
+                <field name="permit_state" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="permit_state not in ('expiring', 'expired', 'approved')">
+                    Renewal: the current permit details stay until DTCM approves the renewal.
+                </div>
+                <group>
+                    <field name="application_ref" placeholder="Reference number from the DTCM portal"/>
+                    <field name="submitted_date"/>
+                </group>
+                <footer>
+                    <button string="Confirm" name="action_confirm" type="object" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_submit_wizard" model="ir.actions.act_window">
+        <field name="name">Submit to DTCM</field>
+        <field name="res_model">sukoon.permit.submit</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Record DTCM decision -->
     <record id="view_decision_form" model="ir.ui.view">
         <field name="name">sukoon.permit.decision.form</field>
         <field name="model">sukoon.permit.decision</field>
         <field name="arch" type="xml">
             <form>
+                <field name="permit_id" invisible="1"/>
                 <group>
-                    <field name="permit_id" invisible="1"/>
-                    <field name="decision" widget="radio"/>
-                    <field name="permit_number" invisible="decision != 'approve'"/>
-                    <field name="expiry_date" invisible="decision != 'approve'"/>
-                    <field name="note" placeholder="Reason / remarks"/>
+                    <field name="decision" widget="radio" options="{'horizontal': true}"/>
+                </group>
+                <group invisible="decision != 'approve'">
+                    <field name="document" filename="document_name" required="decision == 'approve'"/>
+                    <field name="document_name" invisible="1"/>
+                    <field name="ai_note" invisible="not ai_note"/>
+                    <field name="permit_number" required="decision == 'approve'"/>
+                    <field name="issue_date"/>
+                    <field name="expiry_date" required="decision == 'approve'"/>
+                </group>
+                <group>
+                    <field name="note" string="Reason / remarks" required="decision == 'reject'"
+                           placeholder="If rejected: why? The owner will see this."/>
                 </group>
                 <footer>
                     <button string="Record decision" name="action_confirm" type="object" class="btn-primary"/>
@@ -21,6 +60,36 @@
     <record id="action_decision_wizard" model="ir.actions.act_window">
         <field name="name">Record DTCM decision</field>
         <field name="res_model">sukoon.permit.decision</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Revoke -->
+    <record id="view_revoke_form" model="ir.ui.view">
+        <field name="name">sukoon.permit.revoke.form</field>
+        <field name="model">sukoon.permit.revoke</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="permit_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert">
+                    The property will be flagged and taken offline, renewal reminders stop and the owner is notified.
+                </div>
+                <group>
+                    <field name="reason" placeholder="Why is the permit revoked?"/>
+                    <field name="revoke_date"/>
+                    <field name="document" filename="document_name"/>
+                    <field name="document_name" invisible="1"/>
+                </group>
+                <footer>
+                    <button string="Revoke permit" name="action_confirm" type="object" class="btn-danger"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_revoke_wizard" model="ir.actions.act_window">
+        <field name="name">Revoke permit</field>
+        <field name="res_model">sukoon.permit.revoke</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>
     </record>

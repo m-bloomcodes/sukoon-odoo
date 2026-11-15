@@ -1,0 +1,9 @@
+<odoo>
+    <!-- Owners (portal users) only see their own notices -->
+    <record id="rule_owner_notice_portal" model="ir.rule">
+        <field name="name">Sukoon: owners see their own notices</field>
+        <field name="model_id" ref="model_sukoon_owner_notice"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+</odoo>

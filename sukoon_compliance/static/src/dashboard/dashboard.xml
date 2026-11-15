@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- ============================== DTCM Permits ============================== -->
+    <t t-name="sukoon_compliance.PermitsDashboard">
+        <div class="o_sk_dash">
+            <div class="sk-wrap" t-if="state.data">
+                <header class="sk-head">
+                    <div>
+                        <div class="sk-eyebrow">Compliance</div>
+                        <h1>DTCM Permits</h1>
+                        <p class="sk-sub">Every property appears here as <b>New</b> the moment it is registered.</p>
+                    </div>
+                    <div class="sk-user">
+                        <span class="sk-avatar" t-esc="initials"/>
+                        <div><b t-esc="state.data.user"/><small>Compliance admin</small></div>
+                    </div>
+                </header>
+
+                <!-- Red banner when something new arrived -->
+                <div class="sk-banner" t-if="state.data.counts.new or state.data.failed_reminders or state.data.docs_updated">
+                    <span class="sk-pulse"/>
+                    <div class="sk-banner-text">
+                        <t t-if="state.data.counts.new">
+                            <b><t t-esc="state.data.counts.new"/> new
+                                <t t-if="state.data.counts.new == 1">property needs</t><t t-else="">properties need</t></b>
+                            a DTCM application.
+                        </t>
+                        <t t-if="state.data.docs_updated">
+                            <b><t t-esc="state.data.docs_updated"/> owner<t t-if="state.data.docs_updated != 1">s</t> uploaded new documents.</b>
+                        </t>
+                        <t t-if="state.data.failed_reminders">
+                            <b><t t-esc="state.data.failed_reminders"/> renewal reminder<t t-if="state.data.failed_reminders != 1">s</t> failed.</b>
+                        </t>
+                    </div>
+                    <button class="sk-btn sk-btn--light" t-if="state.data.counts.new" t-on-click="() => this.setFilter('new')">Show new</button>
+                </div>
+
+                <!-- Number cards (click = filter) -->
+                <section class="sk-stats">
+                    <t t-foreach="statFilters" t-as="f" t-key="f.key">
+                        <button t-attf-class="sk-stat sk-stat--{{f.key}} {{state.filter == f.key ? 'is-active' : ''}}"
+                                t-on-click="() => this.setFilter(state.filter == f.key ? 'all' : f.key)">
+                            <span class="sk-stat-label" t-esc="f.label"/>
+                            <span class="sk-stat-num" t-esc="state.data.counts[f.key]"/>
+                            <span class="sk-stat-dot" t-if="f.key == 'new' and state.data.counts.new"/>
+                        </button>
+                    </t>
+                </section>
+
+                <section class="sk-panel">
+                    <div class="sk-toolbar">
+                        <div class="sk-search">
+                            <i class="fa fa-search"/>
+                            <input type="text" placeholder="Search property, owner, permit no…"
+                                   t-att-value="state.search" t-on-input="(ev) => state.search = ev.target.value"/>
+                        </div>
+                        <div class="sk-chips">
+                            <t t-foreach="filters" t-as="f" t-key="f.key">
+                                <button t-attf-class="sk-chip {{state.filter == f.key ? 'is-active' : ''}} sk-chip--{{f.key}}"
+                                        t-on-click="() => this.setFilter(f.key)">
+                                    <t t-esc="f.label"/> <span class="sk-chip-n" t-esc="state.data.counts[f.key]"/>
+                                </button>
+                            </t>
+                        </div>
+                        <select class="sk-sort" t-on-change="(ev) => state.sort = ev.target.value">
+                            <option value="attention" t-att-selected="state.sort == 'attention'">Needs attention first</option>
+                            <option value="expiry" t-att-selected="state.sort == 'expiry'">Expiry date</option>
+                            <option value="name" t-att-selected="state.sort == 'name'">Property A–Z</option>
+                        </select>
+                    </div>
+
+                    <div class="sk-table">
+                        <div class="sk-tr sk-th">
+                            <div>Property</div><div>Owner</div><div>Permit</div><div>Expiry</div><div>Status</div><div/>
+                        </div>
+                        <t t-foreach="rows" t-as="row" t-key="row.id">
+                            <div t-attf-class="sk-tr sk-row {{row.is_new or row.docs_updated ? 'is-new' : ''}} {{row.state == 'expired' ? 'is-alert' : ''}}"
+                                 t-on-click="() => this.open(row)">
+                                <div>
+                                    <div class="sk-prop">
+                                        <t t-esc="row.property"/>
+                                        <span class="sk-new-tag" t-if="row.is_new">New</span>
+                                        <span class="sk-new-tag" t-if="row.docs_updated">Documents updated</span>
+                                    </div>
+                                    <div class="sk-muted" t-esc="row.area"/>
+                                    <div class="sk-warn-tag" t-if="row.doc_warnings" t-att-title="row.doc_warnings">
+                                        <i class="fa fa-exclamation-triangle"/> Check documents
+                                    </div>
+                                    <div class="sk-warn-tag" t-if="row.missing_docs and ['new', 'rejected'].includes(row.state)">
+                                        <i class="fa fa-exclamation-circle"/> Missing: <t t-esc="row.missing_docs"/>
+                                    </div>
+                                </div>
+                                <div t-esc="row.owner"/>
+                                <div>
+                                    <t t-if="row.permit_no"><span class="sk-mono" t-esc="row.permit_no"/></t>
+                                    <t t-elif="row.application_ref"><span class="sk-muted">App. </span><span class="sk-mono" t-esc="row.application_ref"/></t>
+                                    <t t-else=""><span class="sk-muted">—</span></t>
+                                </div>
+                                <div>
+                                    <t t-if="row.expiry">
+                                        <div t-esc="row.expiry"/>
+                                        <div t-attf-class="sk-due {{dueClass(row)}}" t-esc="dueText(row.days_left)"/>
+                                    </t>
+                                    <span t-else="" class="sk-muted">—</span>
+                                </div>
+                                <div>
+                                    <span t-attf-class="sk-pill sk-pill--{{row.state}}" t-esc="row.state_label"/>
+                                    <div class="sk-warn-tag" t-if="row.failed_reminder"><i class="fa fa-exclamation-circle"/> Reminder failed</div>
+                                </div>
+                                <div class="sk-actions">
+                                    <button t-if="row.doc_count" class="sk-btn sk-btn--icon" title="Download documents (zip)"
+                                            t-on-click.stop="() => this.downloadDocs(row)">
+                                        <i class="fa fa-download"/> <t t-esc="row.doc_count"/>
+                                    </button>
+                                    <button t-if="row.step" class="sk-btn" t-on-click.stop="() => this.runStep(row, row.step)" t-esc="row.step_label"/>
+                                    <button t-if="row.can_revoke" class="sk-btn sk-btn--ghost-danger" t-on-click.stop="() => this.runStep(row, 'revoke')">Revoke</button>
+                                </div>
+                            </div>
+                        </t>
+                        <div class="sk-empty" t-if="!rows.length">
+                            <div class="sk-empty-title">Nothing here</div>
+                            <div class="sk-muted">No permits match this filter.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+
+    <!-- ============================== Reminder log ============================== -->
+    <t t-name="sukoon_compliance.ReminderLog">
+        <div class="o_sk_dash">
+            <div class="sk-wrap" t-if="state.data">
+                <header class="sk-head">
+                    <div>
+                        <div class="sk-eyebrow">Automation</div>
+                        <h1>Reminder log</h1>
+                        <p class="sk-sub">Renewal reminders sent automatically. The reminder days are set on each permit.</p>
+                    </div>
+                    <div class="sk-user">
+                        <span class="sk-avatar" t-esc="initials"/>
+                        <div><b t-esc="state.data.user"/><small>Compliance admin</small></div>
+                    </div>
+                </header>
+
+                <div class="sk-banner" t-if="state.data.counts.failed">
+                    <span class="sk-pulse"/>
+                    <div class="sk-banner-text">
+                        <b><t t-esc="state.data.counts.failed"/> reminder<t t-if="state.data.counts.failed != 1">s</t> failed.</b>
+                        Check the owner's contact details, then resend.
+                    </div>
+                    <button class="sk-btn sk-btn--light" t-on-click="() => state.filter = 'failed'">Show failed</button>
+                </div>
+
+                <section class="sk-stats sk-stats--3">
+                    <t t-foreach="filters" t-as="f" t-key="f.key">
+                        <button t-attf-class="sk-stat sk-stat--log-{{f.key}} {{state.filter == f.key ? 'is-active' : ''}}"
+                                t-on-click="() => state.filter = f.key">
+                            <span class="sk-stat-label" t-esc="f.label"/>
+                            <span class="sk-stat-num" t-esc="state.data.counts[f.key]"/>
+                            <span class="sk-stat-dot" t-if="f.key == 'failed' and state.data.counts.failed"/>
+                        </button>
+                    </t>
+                </section>
+
+                <section class="sk-panel">
+                    <div class="sk-toolbar">
+                        <div class="sk-search">
+                            <i class="fa fa-search"/>
+                            <input type="text" placeholder="Search property, owner, permit no…"
+                                   t-att-value="state.search" t-on-input="(ev) => state.search = ev.target.value"/>
+                        </div>
+                        <div class="sk-chips">
+                            <t t-foreach="filters" t-as="f" t-key="f.key">
+                                <button t-attf-class="sk-chip {{state.filter == f.key ? 'is-active' : ''}}"
+                                        t-on-click="() => state.filter = f.key">
+                                    <t t-esc="f.label"/> <span class="sk-chip-n" t-esc="state.data.counts[f.key]"/>
+                                </button>
+                            </t>
+                        </div>
+                    </div>
+
+                    <div class="sk-table sk-table--log">
+                        <div class="sk-tr sk-th">
+                            <div>Document</div><div>Property</div><div>Due</div><div>Sent</div><div>Sent to</div><div>Status</div><div/>
+                        </div>
+                        <t t-foreach="rows" t-as="row" t-key="row.id">
+                            <div t-attf-class="sk-tr sk-row {{row.status == 'failed' ? 'is-new' : ''}}" t-on-click="() => this.openPermit(row)">
+                                <div>
+                                    <div class="sk-prop">DTCM holiday home permit</div>
+                                    <div class="sk-muted sk-mono" t-esc="row.permit_no"/>
+                                </div>
+                                <div>
+                                    <div t-esc="row.property"/>
+                                    <div class="sk-muted" t-esc="row.owner"/>
+                                </div>
+                                <div>
+                                    <div t-esc="row.due"/>
+                                    <div class="sk-muted" t-esc="row.reminder"/>
+                                    <div class="sk-ok-tag" t-if="row.renewed"><i class="fa fa-check-circle"/> Renewed since · now expires <t t-esc="row.new_expiry"/></div>
+                                </div>
+                                <div>
+                                    <div t-esc="row.sent_on"/>
+                                    <div class="sk-muted" t-esc="row.channel"/>
+                                </div>
+                                <div class="sk-small" t-esc="row.recipients"/>
+                                <div>
+                                    <span t-attf-class="sk-pill sk-pill--log-{{row.status}}" t-esc="row.status == 'sent' ? 'Sent' : 'Failed'"/>
+                                    <div class="sk-warn-tag" t-if="row.error" t-esc="row.error"/>
+                                </div>
+                                <div class="sk-actions">
+                                    <button t-if="row.status == 'failed'" class="sk-btn" t-att-disabled="state.busy"
+                                            t-on-click.stop="() => this.resend(row)">Resend</button>
+                                </div>
+                            </div>
+                        </t>
+                        <div class="sk-empty" t-if="!rows.length">
+                            <div class="sk-empty-title">No reminders yet</div>
+                            <div class="sk-muted">Reminders are sent automatically before a permit expires.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>
