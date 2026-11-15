@@ -276,31 +276,99 @@
   /* falling petals, blown a little by the same wind.  Used by both the coded scene and the photo scene. */
   function petalPass(st, ctx, wind) {
     const { w, h, dt } = st;
+    const k = Math.min(1.5, Math.max(.8, w / 1440));                                // petals scale with the screen
     st.petals.forEach((p, i) => {
       if (st.moving) {
-        p.phase += dt * .9;
-        p.x += (Math.sin(p.phase) * p.drift + 8 + wind * 26) * dt;
-        p.y += p.vy * dt; p.rot += p.spin * dt;
-        if (p.y > h + 20 || p.x > w + 30) st.petals[i] = newPetal(st, false);
+        p.phase += dt * p.flut;
+        p.x += (p.vx + Math.sin(p.phase * .6) * p.drift + wind * 60) * dt * k;      // blown along, swaying
+        p.y += (p.vy + Math.cos(p.phase) * 18) * dt * k; p.rot += p.spin * dt;
+        if (p.y > h + 30 || p.x > w + 40) st.petals[i] = newPetal(st, false);
       }
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.scale(1, .55 + .45 * Math.abs(Math.cos(p.rot * .7 + p.phase)));
-      ctx.globalAlpha = p.alpha; ctx.fillStyle = p.color;
-      const q = p.size;
-      ctx.beginPath(); ctx.moveTo(0, -q); ctx.bezierCurveTo(q * .95, -q * .55, q * .8, q * .55, 0, q); ctx.bezierCurveTo(-q * .8, q * .55, -q * .95, -q * .55, 0, -q); ctx.fill();
+      const q = p.size * k, flip = Math.cos(p.phase * 1.3 + p.rot);                  // petal turns over as it falls
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.scale(.45 + .55 * Math.abs(flip), 1);
+      const g = ctx.createLinearGradient(0, -q, 0, q);
+      g.addColorStop(0, p.hi); g.addColorStop(.55, p.color); g.addColorStop(1, p.lo);
+      ctx.globalAlpha = p.alpha; ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(0, -q);                                            // teardrop petal, tip at the bottom, soft notch at the top
+      ctx.bezierCurveTo(q * .75, -q * 1.05, q * 1.0, q * .25, q * .08, q);
+      ctx.lineTo(-q * .08, q);
+      ctx.bezierCurveTo(-q * 1.0, q * .25, -q * .75, -q * 1.05, 0, -q);
+      ctx.fill();
       ctx.restore();
     });
     ctx.globalAlpha = 1;
   }
+
+  /* sunlight glitter on the sea: small warm glints that flash and fade, strongest toward the sun (left), finer near the horizon.
+     Positions live in the picture's own coordinates (0–1), so they stay on the water at any screen size. */
+  function sparkOK(u, v) {
+    if (v < .545 || v > .9 || u < .005 || u > .94) return false;
+    if (u < .2 && v > .72) return false;                                           // left flower pot
+    if (u > .78 && v > .72) return false;                                          // right flower pot
+    if (u > .56 && u < .68 && v < .56) return false;                               // Burj Al Arab base
+    return true;
+  }
+  function newSpark(st, anywhere) {
+    let u, v, n = 0;
+    do {
+      u = Math.min(.94, -Math.log(1 - Math.random() * .93) * .38);               // more glints on the sun side
+      if (Math.random() < .22) u = Math.random() * .94;                           // plus some everywhere
+      const k = Math.pow(Math.random(), 1.35);                                    // more near the horizon
+      v = .548 + k * .34;
+    } while (!sparkOK(u, v) && ++n < 12);
+    const depth = (v - .548) / .34;                                               // 0 far … 1 near
+    const life = .5 + Math.random() * 1.1;
+    return { u, v, life, age: anywhere ? Math.random() * life : 0, size: 1.6 + depth * 2.8 + Math.random() * 1.2,
+             star: depth > .3 && Math.random() < .32, hue: Math.random(), rate: 9 + Math.random() * 10, ph: Math.random() * 6.28, rot: Math.random() < .5 ? 0 : Math.PI / 4 };
+  }
+  function sparkPass(st, ctx) {
+    const { w, h, dt } = st;
+    if (!w || !h) return;
+    const on = st.moving ? (st.sea ? 1 : 0) : 1;
+    st.seaA += (on - st.seaA) * Math.min(1, dt * 1.4 || 1);
+    if (st.seaA < .01) return;
+    const sc = Math.max(w / 1920, h / 1080), dw = 1920 * sc, dh = 1080 * sc;
+    const ox = (w - dw) * st.px, oy = (h - dh) * .5;
+    if (!st.sparks.length) for (let i = 0; i < (st.moving ? 150 : 90); i++) st.sparks.push(newSpark(st, true));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    st.sparks.forEach((s, i) => {
+      if (st.moving) { s.age += dt; if (s.age >= s.life) { st.sparks[i] = newSpark(st, false); return; } }
+      const k = s.age / s.life, env = Math.pow(Math.sin(Math.PI * k), 2);
+      const tw = .55 + .45 * Math.sin(s.age * s.rate + s.ph);                      // quick shimmer inside each flash
+      const a = env * tw * st.seaA;
+      if (a < .03) return;
+      const x = ox + s.u * dw, y = oy + s.v * dh, r = s.size * Math.max(.8, sc * 1.1);
+      const rgb = s.hue < .7 ? '255,248,232' : '255,236,205';
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 3);                   // soft round glow
+      g.addColorStop(0, 'rgba(' + rgb + ',' + (.95 * a).toFixed(3) + ')'); g.addColorStop(.25, 'rgba(' + rgb + ',' + (.35 * a).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 3, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,' + Math.min(1, 1.1 * a).toFixed(3) + ')';   // tiny hot core
+      ctx.beginPath(); ctx.arc(x, y, Math.max(.7, r * .38), 0, 6.2832); ctx.fill();
+      if (s.star) {                                                                 // bigger ones get soft tapered rays, like a camera glint
+        const L = r * 7 * (.5 + .5 * env), rot = s.rot;
+        for (let j = 0; j < 4; j++) {
+          const ang = rot + j * Math.PI / 2, len = j % 2 ? L * .6 : L;
+          const ex = x + Math.cos(ang) * len, ey = y + Math.sin(ang) * len;
+          const lg = ctx.createLinearGradient(x, y, ex, ey);
+          lg.addColorStop(0, 'rgba(' + rgb + ',' + (.8 * a).toFixed(3) + ')'); lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+          ctx.strokeStyle = lg; ctx.lineWidth = Math.max(.7, r * .2); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+        }
+      }
+    });
+    ctx.restore();
+  }
   const windAt = t => .6 * Math.sin(t * .8) + .4 * Math.sin(t * 2.1 + 1.3);      // -1 … 1, changes smoothly
 
-  const PETAL_COLORS = ['#fbd5e2', '#f7bcd0', '#fde8ef', '#f2a6c1'];
+  const PETAL_COLORS = ['#fdb0d6', '#fecbe4', '#ffe3f1', '#f8a0cb'];
+  const PETAL_SETS = [['#ffe6f2', '#fdb0d6', '#f08fc0'], ['#fff0f7', '#fecbe4', '#f4a6cd'], ['#ffd9ec', '#f8a0cb', '#e883b5'], ['#fff6fa', '#ffe3f1', '#f6bad8']];
   function newPetal(st, anywhere) {
-    const z = .3 + Math.random() * .7;                                              // z = how close (0.3 far … 1 near)
-    return { x: Math.random() * st.w, y: anywhere ? Math.random() * st.h : -20 - Math.random() * 60, size: 4 + z * 11,
-             vy: 20 + z * 40, drift: 14 + Math.random() * 22, phase: Math.random() * 6.3, spin: (Math.random() - .5) * 2.2,
-             rot: Math.random() * 6.3, color: PETAL_COLORS[Math.floor(Math.random() * 4)], alpha: .5 + z * .45 };
+    const z = .3 + Math.random() * .7, c = PETAL_SETS[Math.floor(Math.random() * 4)];  // z = how close (0.3 far … 1 near)
+    return { x: Math.random() * st.w, y: anywhere ? Math.random() * st.h : -30 - Math.random() * 120, size: 5 + z * z * 17,
+             vy: 70 + z * 150, vx: 20 + z * 45, drift: 20 + Math.random() * 30, phase: Math.random() * 6.3, flut: 1.8 + Math.random() * 2.2, spin: (Math.random() - .5) * 4,
+             rot: Math.random() * 6.3, hi: c[0], color: c[1], lo: c[2], alpha: .55 + z * .4 };
   }
+
 
   /* ---------- photo mode: a still picture brought to life with a small WebGL shader ---------- */
   const HERO_IMAGE = 'img/hero.jpg';            // 1920 px wide; relative to index.html
@@ -403,7 +471,7 @@ void main() {
     const scene = hero && hero.querySelector('.hero-scene');
     if (!scene) return;
     const moving = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    const st = { hero, scene, moving, running: false, raf: 0, t: 6, dt: 0, last: 0, w: 0, h: 0, dpr: 1, petals: [], cleanups: [], mode: '' };
+    const st = { hero, scene, moving, running: false, raf: 0, t: 6, dt: 0, last: 0, w: 0, h: 0, dpr: 1, petals: [], sparks: [], seaA: 0, sea: false, px: .5, cleanups: [], mode: '' };
     cur = st;
     const cta = hero.querySelector('[data-hero-cta]');
     if (cta) cta.addEventListener('click', () => { const t = document.querySelector('.stays'); if (t) t.scrollIntoView({ behavior: moving ? 'smooth' : 'auto', block: 'start' }); });
@@ -419,13 +487,14 @@ void main() {
   /* ---------- reveal mode: walk through the arches, the gate opens onto the sea, then we stay there ---------- */
   const HERO_VIDEO = 'img/hero_reveal.mp4';     // about 4 s, plays once
   const HERO_END = 'img/hero_end.jpg';          // the last frame of the video
-  const REVEAL_AT = 3.2;                        // seconds into the video when the gate opens: the text fades in then
+  const REVEAL_AT = 2.3;                        // seconds into the video when the gate opens: the text fades in then
 
   function reveal(st) { st.hero.classList.add('revealed'); }
 
   // the final sea view, with a few petals drifting down from the arch we just walked through
   function showEnd(st) {
     st.scene.classList.add('has-end');
+    st.px = .66; st.sea = true;                                                 // end image is positioned at 66%
     reveal(st);
     startPetals(st, 14);
   }
@@ -443,11 +512,11 @@ void main() {
       if (started || cur !== st) return; started = finished = true;
       v.remove(); hero.classList.remove('intro'); showEnd(st);
     };
-    const onTime = () => { if (v.currentTime >= REVEAL_AT) reveal(st); };
+    const onTime = () => { if (v.currentTime >= REVEAL_AT) reveal(st); if (v.currentTime >= 3.1) st.sea = true; };
     const onEnd = () => {
       if (finished) return; finished = true;
-      reveal(st);
-      startPetals(st, 14);                                                     // the video stays on its last frame
+      reveal(st); st.sea = true;
+                                                                               // the video stays on its last frame; the petals are already falling
     };
     v.addEventListener('error', fail);
     v.addEventListener('playing', () => { started = true; v.classList.add('on'); st.mode = 'reveal'; });
@@ -457,6 +526,7 @@ void main() {
     const safety = setTimeout(() => reveal(st), 9000);                          // never leave the text hidden
     st.cleanups.push(() => { clearTimeout(timer); clearTimeout(safety); started = finished = true; v.pause(); v.removeAttribute('src'); v.load(); v.remove(); });
     scene.appendChild(v);
+    startPetals(st, 36);                                                         // petals fall over the whole walk and carry on over the sea view
     const pr = v.play(); if (pr && pr.catch) pr.catch(fail);
   }
 
@@ -464,6 +534,7 @@ void main() {
   function startPetals(st, count) {
     if (st.petalCv) return;
     const pc = document.createElement('canvas'); pc.setAttribute('aria-hidden', 'true'); st.scene.appendChild(pc);
+    pc.style.opacity = '0'; pc.style.transition = 'opacity 1.2s ease'; requestAnimationFrame(() => { pc.style.opacity = '1'; });   // fade the petals in gently
     const pctx = pc.getContext('2d'); st.petalCv = pc;
     const resize = () => {
       st.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -471,13 +542,13 @@ void main() {
       if (!st.w || !st.h) return;
       pc.width = Math.ceil(st.w * st.dpr); pc.height = Math.ceil(st.h * st.dpr); pctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
       if (!st.petals.length) for (let i = 0; i < count; i++) st.petals.push(newPetal(st, true));
-      if (!st.moving || !st.running) { pctx.clearRect(0, 0, st.w, st.h); petalPass(st, pctx, 0); }
+      if (!st.moving || !st.running) { pctx.clearRect(0, 0, st.w, st.h); sparkPass(st, pctx); petalPass(st, pctx, 0); }
     };
     resize();
     window.addEventListener('resize', resize);
     st.cleanups.push(() => window.removeEventListener('resize', resize));
     if (!st.moving) return;
-    runLoop(st, t => { pctx.clearRect(0, 0, st.w, st.h); petalPass(st, pctx, windAt(t) * .6); });
+    runLoop(st, t => { pctx.clearRect(0, 0, st.w, st.h); sparkPass(st, pctx); petalPass(st, pctx, windAt(t) * .6); });
   }
 
   /* the loop shared by both modes: runs only while the hero is visible and the tab is active */
