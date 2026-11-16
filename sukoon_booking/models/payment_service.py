@@ -44,15 +44,25 @@ class SukoonPaymentService(models.AbstractModel):
         return payload
 
     @api.model
+    def _intent_params(self, amount, currency, description):
+        """Stripe no longer accepts `payment_method_types`; payment methods come from
+        the Dashboard. We confirm server-side with no return_url, so redirects are off."""
+        return {
+            'amount': int(round(amount * 100)), 'currency': currency.lower(),
+            'payment_method': TEST_CARD,
+            'automatic_payment_methods[enabled]': 'true',
+            'automatic_payment_methods[allow_redirects]': 'never',
+            'confirm': 'true', 'description': description,
+        }
+
+    @api.model
     def authorize(self, amount, currency, description=''):
         """Hold `amount` on the card. Returns the PaymentIntent id."""
         if self.is_simulated():
             return {'id': 'sim_hold_%s' % uuid.uuid4().hex[:12], 'status': 'requires_capture', 'simulated': True}
-        res = self._call('/payment_intents', {
-            'amount': int(round(amount * 100)), 'currency': currency.lower(),
-            'payment_method': TEST_CARD, 'payment_method_types[]': 'card',
-            'capture_method': 'manual', 'confirm': 'true', 'description': description,
-        })
+        res = self._call('/payment_intents', dict(
+            self._intent_params(amount, currency, description), capture_method='manual'))
+
         return {'id': res['id'], 'status': res['status'], 'simulated': False}
 
     @api.model
@@ -70,9 +80,6 @@ class SukoonPaymentService(models.AbstractModel):
         """Take a normal payment now."""
         if self.is_simulated():
             return {'id': 'sim_pay_%s' % uuid.uuid4().hex[:12], 'status': 'succeeded', 'simulated': True}
-        res = self._call('/payment_intents', {
-            'amount': int(round(amount * 100)), 'currency': currency.lower(),
-            'payment_method': TEST_CARD, 'payment_method_types[]': 'card',
-            'confirm': 'true', 'description': description,
-        })
+        res = self._call('/payment_intents', self._intent_params(amount, currency, description))
+
         return {'id': res['id'], 'status': res['status'], 'simulated': False}
