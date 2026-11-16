@@ -50,7 +50,8 @@ class SukoonPaymentService(models.AbstractModel):
             return {'id': 'sim_hold_%s' % uuid.uuid4().hex[:12], 'status': 'requires_capture', 'simulated': True}
         res = self._call('/payment_intents', {
             'amount': int(round(amount * 100)), 'currency': currency.lower(),
-            'payment_method': TEST_CARD, 'payment_method_types[]': 'card',
+            'payment_method': TEST_CARD,
+            'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',   # Stripe no longer accepts payment_method_types
             'capture_method': 'manual', 'confirm': 'true', 'description': description,
         })
         return {'id': res['id'], 'status': res['status'], 'simulated': False}
@@ -72,7 +73,8 @@ class SukoonPaymentService(models.AbstractModel):
             return {'id': 'sim_pay_%s' % uuid.uuid4().hex[:12], 'status': 'succeeded', 'simulated': True}
         res = self._call('/payment_intents', {
             'amount': int(round(amount * 100)), 'currency': currency.lower(),
-            'payment_method': TEST_CARD, 'payment_method_types[]': 'card',
+            'payment_method': TEST_CARD,
+            'automatic_payment_methods[enabled]': 'true', 'automatic_payment_methods[allow_redirects]': 'never',   # Stripe no longer accepts payment_method_types
             'confirm': 'true', 'description': description,
         })
         return {'id': res['id'], 'status': res['status'], 'simulated': False}
