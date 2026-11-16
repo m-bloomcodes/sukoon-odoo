@@ -54,6 +54,22 @@ const checkOut = () => addDays(S.check_in, S.nights);
   setTimeout(() => { el.classList.add('gone'); setTimeout(() => el.remove(), 700); }, 1500);
 })();
 
+/* ---------- header: show the signed-in name and a Sign out link (stays "Sign in" if nobody is logged in) ---------- */
+(async function authLink() {
+  const a = $('#auth'); if (!a) return;
+  try {
+    const r = await fetch(API + '/web/session/get_session_info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: {} }) });
+    const u = (await r.json()).result;
+    if (!u || !u.uid || u.is_public) return;
+    const who = document.createElement('span');
+    who.textContent = String(u.name || u.username || 'Signed in').split(' ')[0];
+    who.style.cssText = 'margin-right:12px;font-weight:600;color:var(--plum-900)';
+    a.before(who);
+    a.textContent = 'Sign out';
+    a.href = '/web/session/logout?redirect=' + encodeURIComponent(location.pathname);
+  } catch (e) { /* not signed in or unreachable: keep the Sign in button */ }
+})();
+
 /* ---------- router ---------- */
 async function route() {
   clearInterval(timer);
