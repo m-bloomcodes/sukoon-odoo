@@ -57,6 +57,7 @@ const checkOut = () => addDays(S.check_in, S.nights);
 /* ---------- router ---------- */
 async function route() {
   clearInterval(timer);
+  if (window.SukoonHero) SukoonHero.unmount();
   if (map) { map.remove(); map = null; }
   const [, page, a, b] = location.hash.split('/');
   $$('.top nav a').forEach(x => x.classList.toggle('on', (x.dataset.nav === 'stays' && (!page || page === 'property')) || (x.dataset.nav === 'trips' && page === 'trips')));
@@ -77,6 +78,15 @@ window.addEventListener('hashchange', route);
 /* ---------- Stays: search + results ---------- */
 async function viewStays() {
   app.innerHTML = `
+  <section class="hero" id="hero" aria-label="Welcome to Sukoon">
+    <div class="hero-scene" aria-hidden="true"></div>
+    <div class="hero-content">
+      <p class="px">Holiday homes in Dubai</p>
+      <h1>Stay where the petals fall</h1>
+      <p class="hero-sub">Calm, beautifully kept homes across Dubai, booked in minutes.</p>
+      <button class="btn hero-cta" type="button" data-hero-cta>Find your stay</button>
+    </div>
+  </section>
   <div class="wrap"><div class="stays">
     <aside class="filters" aria-label="Filters">
       <div><label for="dest">Destination or stay</label><input id="dest" placeholder="City, region or hotel" value="${esc(S.destination)}"></div>
@@ -97,6 +107,7 @@ async function viewStays() {
       </div>
       <div id="msg"></div><div id="mapbox" hidden></div><div id="results" class="grid"></div>
     </section></div></div>`;
+  if (window.SukoonHero) SukoonHero.mount($('#hero'));
 
   const rerun = () => { saveState(); load(); };
   $('#dest').addEventListener('input', debounce(() => { S.destination = $('#dest').value; rerun(); }, 350));
