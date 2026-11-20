@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="sukoon_maintenance.TaskBoard">
+        <div class="o_sk_task">
+            <div class="sk-wrap" t-if="state.data">
+                <header class="sk-head">
+                    <div>
+                        <div class="sk-eyebrow">Maintenance</div>
+                        <h1>Taskboard</h1>
+                        <p class="sk-sub">Approved repairs wait here to be assigned. Once resolved, an issue closes when the guest leaves feedback.</p>
+                    </div>
+                    <div class="sk-user">
+                        <span class="sk-avatar" t-esc="initials"/>
+                        <div><b t-esc="state.data.user"/><small t-esc="state.data.role"/></div>
+                    </div>
+                </header>
+
+                <div class="sk-banner" t-if="state.data.counts.approved and state.data.staff.length">
+                    <span class="sk-pulse"/>
+                    <div class="sk-banner-text">
+                        <b><t t-esc="state.data.counts.approved"/> task<t t-if="state.data.counts.approved != 1">s</t> waiting to be assigned.</b>
+                    </div>
+                    <button class="sk-btn sk-btn--light" t-on-click="() => this.setFilter('approved')">Show them</button>
+                </div>
+
+                <!-- Number cards (click = filter) -->
+                <section class="sk-stats">
+                    <t t-foreach="statFilters" t-as="f" t-key="f.key">
+                        <button t-attf-class="sk-stat sk-stat--{{f.key}} {{state.filter == f.key ? 'is-active' : ''}}"
+                                t-on-click="() => this.setFilter(state.filter == f.key ? 'all' : f.key)">
+                            <span class="sk-stat-label" t-esc="f.label"/>
+                            <span class="sk-stat-num" t-esc="state.data.counts[f.key]"/>
+                            <span class="sk-stat-dot" t-if="f.key == 'approved' and state.data.counts.approved and state.data.staff.length"/>
+                        </button>
+                    </t>
+                </section>
+
+                <section class="sk-panel">
+                    <div class="sk-toolbar">
+                        <div class="sk-search">
+                            <i class="fa fa-search"/>
+                            <input type="text" placeholder="Search issue, property, assignee…"
+                                   t-att-value="state.search" t-on-input="(ev) => state.search = ev.target.value"/>
+                        </div>
+                        <div class="sk-chips">
+                            <t t-foreach="filters" t-as="f" t-key="f.key">
+                                <button t-attf-class="sk-chip {{state.filter == f.key ? 'is-active' : ''}}"
+                                        t-on-click="() => this.setFilter(f.key)">
+                                    <t t-esc="f.label"/> <span class="sk-chip-n" t-esc="state.data.counts[f.key]"/>
+                                </button>
+                            </t>
+                        </div>
+                        <select class="sk-sort" t-on-change="(ev) => state.sort = ev.target.value">
+                            <option value="attention" t-att-selected="state.sort == 'attention'">Needs attention first</option>
+                            <option value="priority" t-att-selected="state.sort == 'priority'">Priority</option>
+                            <option value="property" t-att-selected="state.sort == 'property'">Property A–Z</option>
+                        </select>
+                    </div>
+
+                    <div class="sk-table">
+                        <div class="sk-tr sk-th">
+                            <div>Issue</div><div>Property</div><div>Priority</div><div>Assignee</div><div>Status</div><div/>
+                        </div>
+                        <t t-foreach="rows" t-as="row" t-key="row.id">
+                            <div t-attf-class="sk-tr sk-row {{row.state == 'approved' ? 'is-new' : ''}} {{row.priority == 'urgent' and row.state != 'closed' ? 'is-alert' : ''}}"
+                                 t-on-click="() => this.open(row)">
+                                <div>
+                                    <div class="sk-prop"><t t-esc="row.title"/></div>
+                                    <div class="sk-muted"><span class="sk-mono" t-esc="row.name"/> · <t t-esc="row.category"/> · reported <t t-esc="row.reported"/></div>
+                                </div>
+                                <div t-esc="row.property"/>
+                                <div><span t-attf-class="sk-pill sk-pill--prio-{{row.priority}}" t-esc="row.priority_label"/></div>
+                                <div>
+                                    <t t-if="row.assignee"><span t-esc="row.assignee"/></t>
+                                    <span t-else="" class="sk-muted">Not assigned</span>
+                                </div>
+                                <div>
+                                    <span t-attf-class="sk-pill sk-pill--{{row.state}}" t-esc="row.state_label"/>
+                                    <div class="sk-ok-tag" t-if="row.state == 'closed' and row.rating"><t t-esc="stars(row.rating)"/> guest rating</div>
+                                    <div class="sk-muted" t-if="row.state == 'resolved'">Waiting for guest feedback</div>
+                                </div>
+                                <div class="sk-actions">
+                                    <button t-if="row.can_assign" class="sk-btn" t-on-click.stop="() => this.openAssign(row)">Assign</button>
+                                    <button t-if="row.can_resolve" class="sk-btn" t-on-click.stop="() => this.openResolve(row)">Resolve</button>
+                                </div>
+                            </div>
+                        </t>
+                        <div class="sk-empty" t-if="!rows.length">
+                            <div class="sk-empty-title">Nothing here</div>
+                            <div class="sk-muted">No tasks match this filter.</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Assign / Resolve dialog -->
+            <div class="sk-overlay" t-if="state.dialog" t-on-click="closeDialog">
+                <div class="sk-dialog" t-on-click.stop="">
+                    <div class="sk-eyebrow"><t t-esc="state.dialog.row.name"/></div>
+                    <h2 t-if="state.dialog.kind == 'assign'">Assign task</h2>
+                    <h2 t-else="">Resolve task</h2>
+                    <p class="sk-muted"><b t-esc="state.dialog.row.title"/> at <t t-esc="state.dialog.row.property"/></p>
+
+                    <t t-if="state.dialog.kind == 'assign'">
+                        <label class="sk-label">Maintenance staff</label>
+                        <select class="sk-field" t-on-change="(ev) => state.dialog.userId = ev.target.value">
+                            <option value="">Choose a staff member…</option>
+                            <t t-foreach="state.data.staff" t-as="s" t-key="s.id">
+                                <option t-att-value="s.id" t-att-selected="state.dialog.userId == s.id" t-esc="s.name"/>
+                            </t>
+                        </select>
+                    </t>
+                    <t t-else="">
+                        <label class="sk-label">What was done? (required)</label>
+                        <textarea class="sk-field" rows="4" placeholder="e.g. Replaced the AC capacitor and tested cooling."
+                                  t-att-value="state.dialog.notes" t-on-input="(ev) => state.dialog.notes = ev.target.value"/>
+                        <p class="sk-muted">The guest will be sent a link to rate the fix.</p>
+                    </t>
+
+                    <div class="sk-dialog-actions">
+                        <button class="sk-btn sk-btn--ghost-danger" t-on-click="closeDialog">Cancel</button>
+                        <button class="sk-btn" t-att-disabled="!canConfirm" t-on-click="confirm">
+                            <t t-if="state.dialog.kind == 'assign'">Assign</t><t t-else="">Mark resolved</t>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
