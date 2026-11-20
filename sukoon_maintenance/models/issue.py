@@ -16,6 +16,8 @@ KEYWORDS = {
     'high': ['ac ', 'a/c', 'air condition', 'no water', 'broken lock', 'heater', 'fridge', 'door'],
 }
 
+BOARD_STATES = ['approved', 'assigned', 'resolved', 'closed']
+PRIORITY_RANK = {'urgent': 0, 'high': 1, 'medium': 2, 'low': 3}
 
 class SukoonIssue(models.Model):
     _name = 'sukoon.issue'
@@ -183,3 +185,74 @@ class SukoonIssue(models.Model):
 
     def action_owner_reject_btn(self):
         self.owner_decide(False, self.owner_note or _('Rejected'))
+
+        # ---- taskboard (back-office client action) ---------------------------
+    def _is_board_supervisor(self):
+        user = self.env.user
+        return (self.env.is_admin()
+                or user.has_group('sukoon_core.group_maintenance_supervisor')
+                or user.has_group('sukoon_core.group_housekeeping_supervisor')
+                or user.has_group('sukoon_core.group_manager'))
+
+    @api.model
+    def get_taskboard_data(self):
+        """Everything the Taskboard page needs, in one call."""
+        user = self.env.user
+        is_sup = self._is_board_supervisor()
+        domain = [('state', 'in', BOARD_STATES)]
+        if not is_sup:
+            domain.append(('assignee_id', '=', user.id))   # staff only see their own tasks
+        labels = dict(self._fields['state'].selection)
+        prio_labels = dict(self._fields['priority'].selection)
+        rows = []
+        for r in self.search(domain):
+            rows.append({
+                'id': r.id,
+                'name': r.name,
+                'title': r.title,
+                'property': r.property_id.name,
+                'category': dict(self._fields['category'].selection).get(r.category),
+                'priority': r.priority,
+                'priority_label': prio_labels.get(r.priority, ''),
+                'priority_rank': PRIORITY_RANK.get(r.priority, 2),
+                'assignee': r.assignee_id.name or '',
+                'assignee_id': r.assignee_id.id or False,
+                'state': r.state,
+                'state_label': labels.get(r.state),
+                'cost': r.estimated_cost or 0.0,
+                'currency': r.currency_id.name or '',
+                'reported': r.create_date.strftime('%Y-%m-%d') if r.create_date else '',
+                'rating': int(r.rating) if r.rating else 0,
+                'can_assign': is_sup and r.state == 'approved',
+                'can_resolve': r.state == 'assigned' and (is_sup or r.assignee_id == user),
+            })
+        counts = {k: 0 for k in BOARD_STATES}
+        for row in rows:
+            counts[row['state']] += 1
+        counts['all'] = len(rows)
+        staff = []
+        if is_sup:
+            group = self.env.ref('sukoon_core.group_staff')
+            staff = [{'id': u.id, 'name': u.name}
+                     for u in self.env['res.users'].sudo().search([('group_ids', 'in', group.id)])]
+        role = 'Maintenance supervisor' if is_sup else 'Maintenance staff'
+        return {'rows': rows, 'counts': counts, 'staff': staff, 'user': user.name, 'role': role}
+
+    def taskboard_assign(self, user_id):
+        """Board 'Assign' button: only supervisors; reuses the real workflow method."""
+        if not self._is_board_supervisor():
+            raise UserError(_('Only a supervisor can assign tasks.'))
+        staff = self.env['res.users'].browse(user_id).exists()
+        if not staff:
+            raise UserError(_('Choose a staff member.'))
+        self.action_assign(staff)
+        return True
+
+    def taskboard_resolve(self, notes):
+        """Board 'Resolve' button: supervisors, or the staff member the task is assigned to."""
+        if not self._is_board_supervisor():
+            for rec in self:
+                if rec.assignee_id != self.env.user:
+                    raise UserError(_('You can only resolve tasks assigned to you.'))
+        self.resolve((notes or '').strip())
+        return True
