@@ -52,6 +52,12 @@
         <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
     </record>
 
+    <!-- Website owners: portal users who own at least one property (kept in sync by property_owner.py),
+         so the website shows owners "List your property" and "My properties", and plain guests do not. -->
+    <record id="group_owner" model="res.groups">
+        <field name="name">Sukoon: Property Owner</field>
+    </record>
+
     <!-- Property owners (portal users) only see their own properties -->
     <record id="rule_property_owner_portal" model="ir.rule">
         <field name="name">Sukoon: owners see their own properties</field>
