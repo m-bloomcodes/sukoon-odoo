@@ -16,8 +16,11 @@
             <form>
                 <header>
                     <button name="action_start_review" type="object" string="Start review" invisible="state != 'reported'"/>
+                    <button name="action_mark_valid_btn" type="object" string="Valid issue" invisible="state != 'in_review' or is_issue_valid"/>
+                    <button name="action_mark_invalid_btn" type="object" string="Not valid" invisible="state != 'in_review' or is_issue_valid"/>
+                    <button name="action_dismiss_btn" type="object" string="Dismiss issue" invisible="state != 'in_review' or is_issue_valid != 'invalid'"/>
                     <button name="action_approve_btn" type="object" string="Approve / send estimate to owner" class="btn-primary"
-                            invisible="state not in ('reported','in_review','owner_rejected')"/>
+                            invisible="not ((state == 'in_review' and is_issue_valid == 'valid') or state == 'owner_rejected')"/>
                     <button name="action_owner_approve_btn" type="object" string="Owner approves (manual)" invisible="state != 'awaiting_owner'"/>
                     <button name="action_owner_reject_btn" type="object" string="Owner rejects (manual)" invisible="state != 'awaiting_owner'"/>
                     <button name="action_assign_btn" type="object" string="Assign" class="btn-primary" invisible="state != 'approved'"/>
@@ -30,7 +33,8 @@
                         <group><field name="title"/><field name="property_id"/><field name="category"/><field name="priority"/>
                             <field name="ai_summary"/></group>
                         <group><field name="reporter_name"/><field name="reporter_email"/><field name="estimated_cost"/>
-                            <field name="assignee_id"/><field name="owner_note"/></group>
+                            <field name="assignee_id"/><field name="owner_note"/><field name="approved_budget"/><field name="is_issue_valid" readonly="1"/>
+                            <field name="dismiss_reason" invisible="state not in ('reported','in_review','dismissed')" readonly="state == 'dismissed'"/></group>
                     </group>
                     <group><field name="description"/><field name="photo" widget="image" options="{'size': [200, 200]}"/>
                         <field name="resolution_notes"/><field name="rating"/><field name="feedback"/></group>
