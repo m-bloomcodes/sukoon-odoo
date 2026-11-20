@@ -38,7 +38,7 @@ class SukoonIssueController(http.Controller):
         issue = request.env['sukoon.issue'].sudo().create(vals)
         token = issue._portal_ensure_token()
         return request.redirect('/sukoon/issue/%s?access_token=%s&msg=%s' % (
-            issue.id, token, _q('Thanks! Your issue was reported.')))
+            issue.id, token, _q('Report sent. The right team has been notified.')))
 
     def _issue(self, issue_id, token, field='access_token'):
         issue = request.env['sukoon.issue'].sudo().browse(issue_id).exists()
@@ -63,11 +63,11 @@ class SukoonIssueController(http.Controller):
         return request.redirect('/sukoon/issue/%s?access_token=%s&msg=%s' % (issue.id, access_token, _q('Thank you for your feedback!')))
 
     @http.route('/sukoon/issue/<int:issue_id>/owner', type='http', auth='public', website=True)
-    def owner_page(self, issue_id, token=None, **kw):
+    def owner_page(self, issue_id, token=None, msg=None, **kw):
         issue = self._issue(issue_id, token, 'owner_token')
         if not issue:
             return request.not_found()
-        return request.render('sukoon_maintenance.owner_page', {'issue': issue, 'token': token})
+        return request.render('sukoon_maintenance.owner_page', {'issue': issue, 'token': token, 'msg': msg})
 
     @http.route('/sukoon/issue/<int:issue_id>/owner/decide', type='http', auth='public', website=True,
                 methods=['POST'], csrf=True)
@@ -77,7 +77,9 @@ class SukoonIssueController(http.Controller):
             return request.not_found()
         if issue.state == 'awaiting_owner':
             issue.owner_decide(decision == 'approve', note)
-        return request.redirect('/sukoon/issue/%s/owner?token=%s' % (issue.id, token))
+        msg = _q('%s approved. The maintenance supervisor has been notified.' % issue.name) if decision == 'approve' \
+            else _q('%s declined.' % issue.name)
+        return request.redirect('/sukoon/issue/%s/owner?token=%s&msg=%s' % (issue.id, token, msg))
 
     @http.route('/sukoon/property/<int:prop_id>/qr', type='http', auth='public', website=True)
     def property_qr(self, prop_id, **kw):
@@ -93,3 +95,10 @@ class SukoonIssueController(http.Controller):
             return request.not_found()
         png = request.env['ir.actions.report'].sudo().barcode('QR', prop.report_url, width=360, height=360)
         return request.make_response(png, headers=[('Content-Type', 'image/png')])
+
+    @http.route('/my/issues', type='http', auth='user', website=True)
+    def my_issues(self, **kw):
+        """Guest dashboard: the issues this guest reported, with their latest status."""
+        partner = request.env.user.partner_id
+        issues = request.env['sukoon.issue'].sudo().search([('reporter_partner_id', '=', partner.id)])
+        return request.render('sukoon_maintenance.my_issues_page', {'issues': issues})

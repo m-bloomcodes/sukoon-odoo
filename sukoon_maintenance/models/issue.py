@@ -44,9 +44,12 @@ class SukoonIssue(models.Model):
         ('approved', 'Approved'), ('assigned', 'Assigned'), ('resolved', 'Resolved'), ('closed', 'Closed'),
     ], default='reported', tracking=True)
     estimated_cost = fields.Monetary(currency_field='currency_id', tracking=True)
+    approved_budget = fields.Monetary(currency_field='currency_id', readonly=True, tracking=True)
     currency_id = fields.Many2one('res.currency', default=lambda s: s.env.company.currency_id)
     owner_note = fields.Text()
     dismiss_reason = fields.Text()
+    is_issue_valid = fields.Selection([('valid', 'Valid'), ('invalid', 'Not valid')],
+                                    string='Issue check', tracking=True)
     assignee_id = fields.Many2one('res.users', string='Assigned to', tracking=True,
                                   domain=lambda s: [('group_ids', 'in', s.env.ref('sukoon_core.group_staff').id)])
     resolution_notes = fields.Text()
@@ -114,11 +117,32 @@ class SukoonIssue(models.Model):
         self._check(['reported'])
         self.state = 'in_review'
 
+    def check_issue_valid(self, is_valid):
+        """checkIssueValid(): the supervisor records whether the reported issue is real."""
+        self._check(['in_review'])
+        self.write({'is_issue_valid': 'valid' if is_valid else 'invalid'})
+
+    def action_mark_valid_btn(self):
+        self.check_issue_valid(True)
+
+    def action_mark_invalid_btn(self):
+        self.check_issue_valid(False)
+
     def dismiss(self, reason):
         self._check(['reported', 'in_review'])
         if not reason:
             raise UserError(_('A reason is required to dismiss an issue.'))
         self.write({'state': 'dismissed', 'dismiss_reason': reason})
+        for rec in self:
+            if rec.reporter_partner_id:
+                self.env['sukoon.notify'].send(
+                    rec.reporter_partner_id,
+                    _('Your issue %s was dismissed', rec.name),
+                    _('Reason: %s', reason), record=rec)
+
+    def action_dismiss_btn(self):
+        """Dismiss button on the issue form: uses the reason typed in the form."""
+        self.dismiss(self.dismiss_reason)
 
     def submit_estimate(self, cost):
         """Approve the issue + cost estimate. Housekeeping needs no owner approval."""
@@ -139,6 +163,9 @@ class SukoonIssue(models.Model):
     def owner_decide(self, approve, note=None):
         self._check(['awaiting_owner'])
         self.write({'state': 'approved' if approve else 'owner_rejected', 'owner_note': note})
+        if approve:
+            for rec in self:
+                rec.approved_budget = rec.estimated_cost
 
     def action_assign(self, user=None):
         self._check(['approved'])
