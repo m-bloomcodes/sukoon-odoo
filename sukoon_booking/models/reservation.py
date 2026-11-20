@@ -22,7 +22,7 @@ class SukoonReservation(models.Model):
     total_price = fields.Monetary()
     deposit_amount = fields.Monetary(help='Amount held on the guest card. It is not charged.')
     state = fields.Selection([
-        ('held', 'Held'), ('confirmed', 'Confirmed'),
+        ('held', 'Placed on hold'), ('confirmed', 'Confirmed'),
         ('expired', 'Expired'), ('cancelled', 'Cancelled'),
     ], default='held', tracking=True)
     hold_expiry = fields.Datetime()
@@ -77,9 +77,17 @@ class SukoonReservation(models.Model):
             raise UserError(_('Sorry, the property is unavailable for those dates.'))
         q = self.quote(prop, date_from, date_to)
         hours = int(self.env['sukoon.util'].param('sukoon.hold_hours') or 24)
-        hold = self.env['sukoon.payment.service'].authorize(
-            q['deposit'], prop.currency_id.name or 'AED',
-            'Deposit hold - %s (%s to %s)' % (prop.name, date_from, date_to))
+        try:
+            hold = self.env['sukoon.payment.service'].authorize(
+                q['deposit'], prop.currency_id.name or 'AED',
+                'Deposit hold - %s (%s to %s)' % (prop.name, date_from, date_to))
+        except UserError as exc:
+            # statechart: AuthorizingDeposit --[deposit declined]--> Cancelled (no dates are blocked)
+            declined = self.sudo().create({
+                'property_id': prop.id, 'guest_id': guest.id, 'date_from': date_from, 'date_to': date_to,
+                'guests': guests, 'total_price': q['total'], 'deposit_amount': q['deposit'], 'state': 'cancelled'})
+            declined.message_post(body=_('Deposit declined: %s', exc))
+            raise UserError(_('The deposit could not be placed on your card, so the dates were not held.'))
         res = self.sudo().create({
             'property_id': prop.id, 'guest_id': guest.id,
             'date_from': date_from, 'date_to': date_to, 'guests': guests,
@@ -138,6 +146,9 @@ class SukoonReservation(models.Model):
         if self.state != 'held':
             raise UserError(_('This reservation can no longer be confirmed.'))
         if not self.is_before_expiry():
+            # statechart: PlacedOnHold --confirmReservation [isBeforeExpiry == false]--> Expired
+            self._release_hold()
+            self.state = 'expired'
             raise UserError(_('Reservation has expired and cannot be confirmed'))
         if not (signed_by or '').strip():
             raise UserError(_('Please agree to and sign the rental agreement first.'))

@@ -100,6 +100,9 @@ class TestBookingFlow(TransactionCase):
         b.action_approve_modification()
         self.assertEqual(b.state, 'confirmed')
         self.assertEqual(b.refund_amount, 1000)
+        self.assertEqual(b.refund_ids.state, 'requested')
+        b.refund_ids.action_mark_sent()
+        self.assertEqual(b.refund_ids.state, 'sent')
         self.assertTrue(self.prop.is_available(self.d(82), self.d(84)), 'released dates are free again')
         b.request_modification(self.d(90), self.d(92), 2)
         b.action_reject_modification()
@@ -118,9 +121,13 @@ class TestBookingFlow(TransactionCase):
         far = self._booking(120, 122)
         req = far.request_cancellation('Plans changed', True)
         self.assertEqual(req.state, 'pending')
-        self.assertEqual(far.state, 'cancellation_requested')
+        self.assertEqual(far.state, 'confirmed', 'the booking stays Confirmed while the request is pending')
+        self.assertTrue(far.cancellation_pending)
+        with self.assertRaises(UserError):
+            far.request_modification(self.d(124), self.d(126), 2)
         req.action_approve()
         self.assertEqual(far.state, 'cancelled')
+        self.assertEqual(far.refund_ids.amount, far.total_price, 'a refund is requested for the finance officer')
         self.assertTrue(self.prop.is_available(self.d(120), self.d(122)))
         near = self.env['sukoon.booking'].create({
             'property_id': self.prop.id, 'guest_id': self.guest.id, 'date_from': self.d(3),
@@ -164,3 +171,16 @@ class TestBookingFlow(TransactionCase):
         self.prop.block_dates(self.d(160), self.d(163), 'manual')
         with self.assertRaises(ValidationError):
             self.prop.block_dates(self.d(162), self.d(165), 'manual')
+
+    # --- Statechart additions ------------------------------------------------
+    def test_20_check_in_and_completed_by_date(self):
+        b = self.env['sukoon.booking'].create({
+            'property_id': self.prop.id, 'guest_id': self.guest.id, 'date_from': self.d(0),
+            'date_to': self.d(2), 'total_price': 1000})
+        self.env['sukoon.booking']._cron_update_stay_status()
+        self.assertEqual(b.state, 'checked_in')
+        with self.assertRaises(UserError):
+            b.request_cancellation('x', True)
+        b.date_to = self.d(0)
+        self.env['sukoon.booking']._cron_update_stay_status()
+        self.assertEqual(b.state, 'completed')

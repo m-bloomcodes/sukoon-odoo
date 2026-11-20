@@ -18,4 +18,10 @@
         <field name="prefix">CR-</field>
         <field name="padding">4</field>
     </record>
+    <record id="seq_refund" model="ir.sequence">
+        <field name="name">Sukoon refund</field>
+        <field name="code">sukoon.refund</field>
+        <field name="prefix">RF-</field>
+        <field name="padding">4</field>
+    </record>
 </odoo>

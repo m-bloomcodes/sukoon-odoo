@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sukoon Home page, at /sukoon/welcome. Point the "Home" menu here (Website editor: Edit menu > Home > URL).
+         Top: the flowery arch (first frame of the walk video). "I'm a guest" grows it to full screen and the Guest site
+         plays the walk from that same frame. The public cards (guest, and owner for visitors/owners) hang over the garden; below them, live numbers. -->
+    <template id="home_page" name="Sukoon - Home">
+        <t t-call="website.layout">
+            <t t-set="pageName" t-value="'sukoon_home'"/>
+            <div id="wrap" class="sk-welcome">
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&amp;family=Instrument+Serif&amp;family=Jost:wght@400;500;600&amp;family=Tenor+Sans&amp;display=swap"/>
+                <link rel="stylesheet" href="/sukoon_booking/static/frontend/css/hero.css?v=16"/>
+                <link rel="stylesheet" href="/sukoon_booking/static/frontend/css/home.css?v=16"/>
+
+                <!-- the arch: the walk video, held on its first frame -->
+                <section class="sk-arch" aria-labelledby="sk-welcome-title">
+                    <div class="walk-frame sk-home-frame" aria-hidden="true">
+                        <video muted="muted" playsinline="playsinline" preload="auto"
+                               poster="/sukoon_booking/static/frontend/img/hero_start.jpg?v=10"
+                               src="/sukoon_booking/static/frontend/img/hero_reveal.mp4?v=10"></video>
+                        <img class="walk-last" src="/sukoon_booking/static/frontend/img/hero_last.webp?v=10" alt=""/>
+                        <!-- the rose garden you see first; on "I'm a guest" we step through its arch into the walk video (the gates) -->
+                        <img class="sk-garden" src="/sukoon_booking/static/frontend/img/garden.jpg?v=7" alt=""/>
+                    </div>
+                    <div class="sk-arch-shade" aria-hidden="true"></div>
+                    <div class="sk-arch-top">
+                        <h1 id="sk-welcome-title">Welcome to Sukoon</h1>
+                        <p class="sk-sub">More than a booking platform: one calm home for the guests who stay,
+                            the owners who host, and the team who care for every stay.</p>
+                        <p class="sk-label" id="roles-title">Who are you today?</p>
+                    </div>
+                    <!-- the public-facing cards (guests and owners), hanging from the garland by vines over the garden. Each card is a link.
+                         Staff (reception, compliance, maintenance) sign in from the back office instead, so they are not shown here. -->
+                    <div class="sk-roles" id="roles" role="group" aria-labelledby="roles-title">
+                        <div class="sk-ceiling" aria-hidden="true"></div>
+                        <div class="sk-stage-wrap">
+                            <t t-set="sk_user" t-value="request.env.user"/>
+                            <t t-set="sk_show_owner" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner') or sk_user.has_group('base.group_user')"/>
+                            <div class="sk-stage">
+                                <a class="hang h-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=12" t-att-style="'--x:%s;--drop:52px;--tilt:-2.6deg;--sw:6.2s;--dl:-1.2s' % (230 if sk_show_owner else 430)">
+                                    <span class="vine v1" aria-hidden="true"></span><span class="vine v2" aria-hidden="true"></span>
+                                    <span class="paper">
+                                        <img src="/sukoon_booking/static/frontend/img/cards/card_guest.webp?v=3" alt="" width="640" height="520"/>
+                                        <span class="t">I'm a guest</span>
+                                    </span>
+                                </a>
+                                <a t-if="sk_show_owner" class="hang h-owner" href="/sukoon/register-property" style="--x:630;--drop:96px;--tilt:2deg;--sw:6.8s;--dl:-2.4s">
+                                    <span class="vine v1" aria-hidden="true"></span><span class="vine v2" aria-hidden="true"></span>
+                                    <span class="paper">
+                                        <img src="/sukoon_booking/static/frontend/img/cards/card_owner.webp?v=3" alt="" width="640" height="520"/>
+                                        <span class="t">I own a property</span>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- live numbers: filled in by welcome.js from /sukoon/api/home_stats (stays hidden if they can't load) -->
+                <section class="sk-stats" aria-label="Sukoon today" hidden="hidden">
+                    <div class="sk-inner sk-stat-row">
+                        <div class="stat"><b data-stat="homes">0</b><span>homes ready to book</span></div>
+                        <div class="stat"><b data-stat="stays">0</b><span>stays this week</span></div>
+                        <div class="stat"><b data-stat="issues">0</b><span>issues being fixed</span></div>
+                        <div class="stat"><b data-stat="permits">0</b><span>permits under review</span></div>
+                    </div>
+                </section>
+
+                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=23"></script>
+            </div>
+        </t>
+    </template>
+
+    <record id="home_page_record" model="website.page">
+        <field name="url">/sukoon/welcome</field>
+        <field name="is_published">True</field>
+        <field name="view_id" ref="home_page"/>
+        <field name="website_indexed" eval="True"/>
+    </record>
+
+    <!-- Make this page the website's Home: localhost:8069/ and the "Home" menu now open it (on every laptop, after an upgrade) -->
+    <function model="website" name="write" eval="[[ref('website.default_website')], {'homepage_url': '/sukoon/welcome'}]"/>
+
+    <!-- Tidy Odoo's default header: hide the demo "Contact Us" button and the placeholder phone number -->
+    <function model="ir.ui.view" name="write" eval="[[ref('website.header_call_to_action'), ref('website.header_text_element')], {'active': False}]"/>
+</odoo>

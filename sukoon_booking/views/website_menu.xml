@@ -1,27 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <record id="website_menu_stays" model="website.menu">
-        <field name="name">Stays</field>
-        <field name="url">/sukoon/search</field>
-        <field name="parent_id" ref="website.main_menu"/>
-        <field name="sequence">15</field>
-    </record>
-    <record id="website_menu_guest_site" model="website.menu">
-        <field name="name">Guest site</field>
-        <field name="url">/sukoon_booking/static/frontend/index.html</field>
-        <field name="parent_id" ref="website.main_menu"/>
-        <field name="sequence">16</field>
-    </record>
-    <record id="website_menu_list_property" model="website.menu">
-        <field name="name">List your property</field>
-        <field name="url">/sukoon/register-property</field>
-        <field name="parent_id" ref="website.main_menu"/>
-        <field name="sequence">17</field>
-    </record>
-    <record id="website_menu_my_properties" model="website.menu">
-        <field name="name">My properties</field>
-        <field name="url">/sukoon/my-properties</field>
-        <field name="parent_id" ref="website.main_menu"/>
-        <field name="sequence">18</field>
-    </record>
+    <!-- The website header tabs, each shown only to the people it is for (see models/website.py).
+         Rebuilt on every upgrade, so hand-made copies of these tabs are replaced, not duplicated. -->
+    <function model="website" name="_sukoon_setup_menus"/>
+
+    <!-- let guests and owners create their own account from the sign-in page ("Don't have an account? Sign up") -->
+    <function model="ir.config_parameter" name="set_param" eval="['auth_signup.invitation_scope', 'b2c']"/>
 </odoo>

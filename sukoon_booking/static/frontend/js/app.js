@@ -55,19 +55,26 @@ const checkOut = () => addDays(S.check_in, S.nights);
 })();
 
 /* ---------- header: show the signed-in name and a Sign out link (stays "Sign in" if nobody is logged in) ---------- */
-(async function authLink() {
-  const a = $('#auth'); if (!a) return;
+let ME = { role: 'visitor' };                       // who is signed in (filled by authLink below)
+const loginUrl = () => '/web/login?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash);
+const meReady = (async function authLink() {
+  // who is signed in decides which tabs show: visitors see "List your home", guests see "Report an issue",
+  // owners see both plus "My properties" (the server answers from /sukoon/api/me)
+  const a = $('#auth');
+  const showTabs = role => $$('.top nav [data-for]').forEach(x => { x.hidden = !x.dataset.for.split(' ').includes(role); });
   try {
-    const r = await fetch(API + '/web/session/get_session_info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', method: 'call', params: {} }) });
-    const u = (await r.json()).result;
-    if (!u || !u.uid || u.is_public) return;
+    const me = await (await fetch(API + '/sukoon/api/me', { credentials: 'same-origin' })).json();
+    ME = me && me.role ? me : ME;
+    showTabs(ME.role);
+    if (a && ME.role === 'visitor') { a.href = loginUrl(); a.addEventListener('click', () => { a.href = loginUrl(); }); }
+    if (!a || ME.role === 'visitor') return;
     const who = document.createElement('span');
-    who.textContent = String(u.name || u.username || 'Signed in').split(' ')[0];
+    who.textContent = me.name || 'Signed in';
     who.style.cssText = 'margin-right:12px;font-weight:600;color:var(--plum-900)';
     a.before(who);
     a.textContent = 'Sign out';
     a.href = '/web/session/logout?redirect=' + encodeURIComponent(location.pathname);
-  } catch (e) { /* not signed in or unreachable: keep the Sign in button */ }
+  } catch (e) { showTabs('visitor'); /* not signed in or unreachable: keep the Sign in button */ }
 })();
 
 /* ---------- router ---------- */
@@ -78,22 +85,23 @@ async function route() {
   const [, page, a, b] = location.hash.split('/');
   $$('.top nav a').forEach(x => x.classList.toggle('on', (x.dataset.nav === 'stays' && (!page || page === 'property')) || (x.dataset.nav === 'trips' && page === 'trips')));
   window.scrollTo(0, 0);
-  app.innerHTML = '<div class="loading">Preparing your stay…</div>';
+  if (!page) { app.innerHTML = ''; showHeroShell(); } else app.innerHTML = '<div class="loading">Preparing your stay…</div>';
   try {
     if (!cfg.loaded) { cfg = { ...(await api('/config')), loaded: true }; if (!sessionStorage.getItem('sk_state')) S = defaults(); }
     if (!page) return await viewStays();
     if (page === 'property') return await viewProperty(+a);
     if (page === 'reservation') return await viewReservation(+a, b);
     if (page === 'booking') return await viewBooking(+a, b);
-    if (page === 'trips') return viewTrips();
+    if (page === 'trips') return await viewTrips();
     app.innerHTML = '<div class="wrap empty">Page not found.</div>';
   } catch (e) { app.innerHTML = `<div class="wrap center">${alertBox('err', e.message)}<a class="btn ghost" href="#/">Back to stays</a></div>`; }
 }
 window.addEventListener('hashchange', route);
 
 /* ---------- Stays: search + results ---------- */
-async function viewStays() {
-  app.innerHTML = `
+/* The Stays hero is drawn straight away, before the server answers, so the arch walk hand-off never waits on Odoo.
+   The search filters and results fill in underneath once /config has loaded. */
+const HERO_HTML = `
   <section class="hero" id="hero" aria-label="Welcome to Sukoon">
     <div class="hero-scene" aria-hidden="true"></div>
     <div class="hero-content">
@@ -103,6 +111,16 @@ async function viewStays() {
       <button class="btn hero-cta" type="button" data-hero-cta>Find your stay</button>
     </div>
   </section>
+`;
+function showHeroShell() {
+  if ($('#hero')) return;
+  app.innerHTML = HERO_HTML + '<div id="stays-rest"><div class="loading">Preparing your stay…</div></div>';
+  if (window.SukoonHero) SukoonHero.mount($('#hero'));
+}
+
+async function viewStays() {
+  showHeroShell();                                                    // the hero may already be on screen (see route)
+  $('#stays-rest').innerHTML = `
   <div class="wrap"><div class="stays">
     <aside class="filters" aria-label="Filters">
       <div><label for="dest">Destination or stay</label><input id="dest" placeholder="City, region or hotel" value="${esc(S.destination)}"></div>
@@ -123,7 +141,6 @@ async function viewStays() {
       </div>
       <div id="msg"></div><div id="mapbox" hidden></div><div id="results" class="grid"></div>
     </section></div></div>`;
-  if (window.SukoonHero) SukoonHero.mount($('#hero'));
 
   const rerun = () => { saveState(); load(); };
   $('#dest').addEventListener('input', debounce(() => { S.destination = $('#dest').value; rerun(); }, 350));
@@ -223,9 +240,19 @@ async function viewProperty(id) {
         <div><label for="fp">Phone</label><input id="fp" name="phone" autocomplete="tel"></div>
         <button class="btn block" id="rbtn">Reserve</button><div id="rmsg"></div>
         <p class="finep">A refundable deposit is held on your card – you are not charged until you confirm.</p>
+        <p class="finep" id="whoami"></p>
       </form></aside>
     </div></div>`;
 
+  // no account needed to book. Signed in: details are filled in and the trip is saved to the account.
+  meReady.then(() => {
+    const w = $('#whoami'); if (!w) return;
+    if (ME.role === 'visitor') { w.innerHTML = `No account needed. <a href="${loginUrl()}">Sign in</a> to keep your trips on every device.`; return; }
+    if (!$('#fn').value) $('#fn').value = ME.full_name || '';
+    if (!$('#fe').value) $('#fe').value = ME.email || '';
+    if (!$('#fp').value) $('#fp').value = ME.phone || '';
+    w.textContent = `Booking as ${ME.full_name || ME.name}. This trip will be saved to your account.`;
+  });
   const free = () => { for (let i = 0; i < S.nights; i++) if (booked.has(addDays(S.check_in, i))) return false; return true; };
   const guests = () => { S.guests = Math.min(Math.max(1, S.guests), p.max_guests); return S.guests; };
   function paint() {
@@ -313,7 +340,7 @@ async function viewReservation(id, token) {
 /* ---------- Booking: confirmed, modify, cancel, pay ---------- */
 async function viewBooking(id, token, flash) {
   const { booking: b } = await api(`/booking/${id}?token=${encodeURIComponent(token)}`);
-  const cls = { confirmed: 'ok', cancelled: 'bad', payment_due: 'warn', modification_requested: 'warn', cancellation_requested: 'warn' }[b.state] || 'mauve';
+  const cls = { confirmed: 'ok', checked_in: 'ok', completed: 'mauve', cancelled: 'bad', payment_due: 'warn', modification_requested: 'warn' }[b.state] || 'mauve';
   app.innerHTML = `${steps(b.state === 'confirmed' ? 5 : 4)}<div class="wrap center"><p class="px">Booking ${esc(b.name)}</p><h1>${b.state === 'confirmed' ? 'You’re all set.' : 'Your booking'}</h1>
     <div id="msg">${flash ? alertBox('ok', flash) : ''}</div>
     <div class="panel kv"><h3>${esc(b.property)}</h3>
@@ -323,6 +350,8 @@ async function viewBooking(id, token, flash) {
       <div class="row"><span>Payment reference</span><span>${esc(b.payment_ref)}</span></div>
       <div class="row"><span>Signed by</span><span>${esc(b.signed_by)}</span></div>
       <div class="row"><span>Status</span><span class="status ${cls}">${esc(b.state_label)}</span></div>
+      ${b.cancellation_pending ? `<div class="alert info">Your cancellation request is with reception. Your booking stays confirmed until they decide.</div>` : ''}
+      ${b.cancel_closed && b.state === 'confirmed' ? `<div class="alert info">This booking can no longer be cancelled (the cancellation window closed on ${short(b.last_cancellation_date)}).</div>` : ''}
       ${b.state === 'modification_requested' ? `<div class="alert info">Requested change: ${short(b.mod_check_in)} → ${short(b.mod_check_out)}. The receptionist is reviewing it.</div>` : ''}
       ${b.state === 'payment_due' ? `<div class="alert info">Your change was approved. Additional amount due: <b>${money(b.amount_due, b.currency)}</b></div><button class="btn" id="payextra">Pay additional amount</button>` : ''}
       ${b.refund_amount ? `<div class="alert ok">A refund of ${money(b.refund_amount, b.currency)} will be sent to you.</div>` : ''}</div>
@@ -336,7 +365,7 @@ async function viewBooking(id, token, flash) {
       <div><label for="rs">Reason</label><textarea id="rs" name="reason" rows="2"></textarea></div>
       <label class="check"><input type="checkbox" name="accept"> I accept the cancellation terms and conditions</label>
       <button class="btn danger">Submit request</button></form>` : ''}
-    <p><a class="btn ghost" href="#/">Book another stay</a></p></div>`;
+    <p>${b.state !== 'cancelled' && b.property_id ? `<a class="btn ghost" href="/sukoon/report?property=${b.property_id}">Report an issue with this stay</a> ` : ''}<a class="btn ghost" href="#/">Book another stay</a></p></div>`;
   const post = async (path, body) => { try { await api(`/booking/${id}/${path}`, { token, ...body }); await viewBooking(id, token, 'Done – your booking has been updated.'); } catch (e) { showError($('#msg'), e); } };
   $('#mf')?.addEventListener('submit', e => { e.preventDefault(); post('modify', Object.fromEntries(new FormData(e.target))); });
   $('#xf')?.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); post('cancel', { reason: f.reason, accept: !!f.accept }); });
@@ -344,12 +373,18 @@ async function viewBooking(id, token, flash) {
 }
 
 /* ---------- My trips (bookings made on this device) ---------- */
-function viewTrips() {
+async function viewTrips() {
   let trips = []; try { trips = JSON.parse(localStorage.getItem('sk_trips') || '[]'); } catch (e) { /* ignore */ }
+  await meReady;
+  if (ME.role !== 'visitor') {
+    try { const r = await api('/my_trips'); const seen = new Set(trips.map(t => t.id)); r.trips.forEach(t => { if (!seen.has(t.id)) trips.push(t); }); } catch (e) { /* show what we have */ }
+  }
+  const hint = ME.role === 'visitor'
+    ? `<p class="finep" style="text-align:center">Booked on another device? <a href="${loginUrl()}">Sign in</a> to see all your trips.</p>` : '';
   app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>
     ${trips.length ? trips.map(t => `<a class="panel trip" href="#/booking/${t.id}/${t.token}">
       <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)}</p><h3 style="margin:0">${esc(t.property)}</h3>
       <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status ok">${esc(t.state_label)}</span></a>`).join('')
-      : '<div class="empty">Bookings you make on this device appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}</div>`;
+      : '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}${hint}</div>`;
 }
 route();

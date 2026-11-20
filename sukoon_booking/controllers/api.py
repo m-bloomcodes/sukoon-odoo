@@ -5,6 +5,7 @@ Application tier   -> this controller + the Odoo models (Python)
 Data tier          -> PostgreSQL through the Odoo ORM
 """
 import json
+from datetime import timedelta
 
 from odoo import _, fields, http
 from odoo.exceptions import UserError
@@ -71,7 +72,10 @@ class SukoonApi(http.Controller):
             'amount_due': b.amount_due, 'refund_amount': b.refund_amount,
             'mod_check_in': str(b.mod_date_from or ''), 'mod_check_out': str(b.mod_date_to or ''),
             'last_cancellation_date': str(b.last_cancellation_date()),
-            'can_modify': b.state == 'confirmed', 'can_cancel': b.state == 'confirmed',
+            'cancellation_pending': b.cancellation_pending,
+            'can_modify': b.state == 'confirmed' and b.before_check_in() and not b.cancellation_pending,
+            'can_cancel': b.state == 'confirmed' and b.check_cancellation_eligibility() and not b.cancellation_pending,
+            'cancel_closed': b.state == 'confirmed' and not b.cancellation_pending and not b.check_cancellation_eligibility(),
             'can_pay': b.state == 'payment_due',
         }
 
@@ -105,6 +109,46 @@ class SukoonApi(http.Controller):
         return _ok({'simulated_payments': request.env['sukoon.payment.service'].sudo().is_simulated(),
                     'types': request.env['sukoon.property']._fields['property_type'].selection,
                     'today': str(fields.Date.context_today(request.env['sukoon.property']))})
+
+    @http.route('/sukoon/api/me', type='http', auth='public', methods=['GET'], cors=CORS)
+    def me(self, **kw):
+        """Who is looking at the guest site, so it only shows the tabs that are relevant to them."""
+        user = request.env.user
+        if user._is_public():
+            return _ok({'role': 'visitor'})
+        staff = user.has_group('base.group_user')
+        owner = user.has_group('sukoon_core.group_owner') or bool(request.env['sukoon.property'].sudo().search_count(
+            [('owner_id', '=', user.partner_id.id)], limit=1))
+        return _ok({'role': 'owner' if owner else ('staff' if staff else 'guest'), 'staff': staff,
+                    'name': (user.name or '').split(' ')[0], 'full_name': user.name or '',
+                    'email': user.email or '', 'phone': user.partner_id.phone or ''})
+
+    @http.route('/sukoon/api/my_trips', type='http', auth='public', methods=['GET'], cors=CORS)
+    def my_trips(self, **kw):
+        """A signed-in guest's bookings, so My trips works on any device (visitors keep the on-device list)."""
+        user = request.env.user
+        if user._is_public():
+            return _ok({'trips': []})
+        bookings = request.env['sukoon.booking'].sudo().search([('guest_id', '=', user.partner_id.id)], limit=50)
+        return _ok({'trips': [self._booking_dict(b) for b in bookings]})
+
+    @http.route('/sukoon/api/home_stats', type='http', auth='public', methods=['GET'], cors=CORS)
+    def home_stats(self, **kw):
+        """Live numbers for the Home page strip. Counts only, no personal data."""
+        env = request.env
+        today = fields.Date.context_today(env['sukoon.property'])
+        week_end = today + timedelta(days=7)
+        out = {
+            'homes': env['sukoon.property'].sudo().search_count([('state', '=', 'active'), ('is_flagged', '=', False)]),
+            'stays': env['sukoon.booking'].sudo().search_count([
+                ('state', '!=', 'cancelled'), ('date_from', '<', week_end), ('date_to', '>', today)]),
+        }
+        if 'sukoon.issue' in env:          # only when the Maintenance module is installed
+            out['issues'] = env['sukoon.issue'].sudo().search_count([
+                ('state', 'in', ['reported', 'in_review', 'awaiting_owner', 'approved', 'assigned'])])
+        if 'sukoon.permit' in env:         # only when the Compliance module is installed
+            out['permits'] = env['sukoon.permit'].sudo().search_count([('state', '=', 'submitted')])
+        return _ok(out)
 
     @http.route('/sukoon/api/properties', type='http', auth='public', methods=['GET'], cors=CORS)
     def properties(self, destination='', property_type='', check_in='', check_out='', guests='1',
@@ -150,7 +194,9 @@ class SukoonApi(http.Controller):
             return _err(_('Property not found.'), 404)
         if not name or '@' not in email:
             return _err(_('Please enter your name and a valid email.'))
-        partner = env['res.partner'].sudo().search([('email', '=ilike', email)], limit=1)
+        user = env.user
+        partner = user.partner_id if not user._is_public() else \
+            env['res.partner'].sudo().search([('email', '=ilike', email)], limit=1)
         if not partner:
             partner = env['res.partner'].sudo().create({'name': name, 'email': email, 'phone': data.get('phone') or ''})
         try:

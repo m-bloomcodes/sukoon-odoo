@@ -8,3 +8,6 @@ access_booking_manager,sukoon.booking manager,model_sukoon_booking,sukoon_core.g
 access_cancellation_user,sukoon.cancellation user,model_sukoon_cancellation,sukoon_core.group_sukoon_user,1,0,0,0
 access_cancellation_reception,sukoon.cancellation receptionist,model_sukoon_cancellation,sukoon_core.group_receptionist,1,1,1,0
 access_cancellation_manager,sukoon.cancellation manager,model_sukoon_cancellation,sukoon_core.group_manager,1,1,1,1
+access_refund_user,sukoon.refund user,model_sukoon_refund,sukoon_core.group_sukoon_user,1,0,0,0
+access_refund_reception,sukoon.refund receptionist,model_sukoon_refund,sukoon_core.group_receptionist,1,1,1,0
+access_refund_manager,sukoon.refund manager,model_sukoon_refund,sukoon_core.group_manager,1,1,1,1

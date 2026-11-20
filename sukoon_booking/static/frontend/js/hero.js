@@ -21,6 +21,8 @@
   const SPEED = 0.9;         // walking speed (metres per second)
   const SEA_X = 2.5;         // the shoreline is this far to the right of the path centre
   const HALF_PATH = 1.3;     // half the width of the path (metres)
+  // folder of the front end, worked out from where this script was loaded (so img/ files are found from any page)
+  const BASE = (() => { try { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/js\/hero\.js.*$/, '') : ''; } catch (e) { return ''; } })();
   let cur = null;
   let revealPlayed = false;     // true once the gate-reveal video has been started during this page load
 
@@ -301,22 +303,20 @@
 
   /* sunlight glitter on the sea: small warm glints that flash and fade, strongest toward the sun (left), finer near the horizon.
      Positions live in the picture's own coordinates (0–1), so they stay on the water at any screen size. */
-  function sparkOK(u, v) {
-    if (v < .545 || v > .9 || u < .005 || u > .94) return false;
-    if (u < .2 && v > .72) return false;                                           // left flower pot
-    if (u > .78 && v > .72) return false;                                          // right flower pot
-    if (u > .56 && u < .68 && v < .56) return false;                               // Burj Al Arab base
+  function sparkOK(u, v) {                                                         // the open sea below the horizon (v .52), above the surf
+    if (v < .536 || v > .84 || u < .005 || u > .995) return false;
+    if (u > .70 && u < .97 && v < .548) return false;                              // Burj Al Arab's island
     return true;
   }
   function newSpark(st, anywhere) {
     let u, v, n = 0;
     do {
-      u = Math.min(.94, -Math.log(1 - Math.random() * .93) * .38);               // more glints on the sun side
-      if (Math.random() < .22) u = Math.random() * .94;                           // plus some everywhere
+      u = Math.min(.99, -Math.log(1 - Math.random() * .93) * .42);               // more glints on the sun side (left)
+      if (Math.random() < .22) u = Math.random() * .99;                           // plus some everywhere
       const k = Math.pow(Math.random(), 1.35);                                    // more near the horizon
-      v = .548 + k * .34;
+      v = .538 + k * .3;
     } while (!sparkOK(u, v) && ++n < 12);
-    const depth = (v - .548) / .34;                                               // 0 far … 1 near
+    const depth = (v - .538) / .3;                                                // 0 far … 1 near
     const life = .5 + Math.random() * 1.1;
     return { u, v, life, age: anywhere ? Math.random() * life : 0, size: 1.6 + depth * 2.8 + Math.random() * 1.2,
              star: depth > .3 && Math.random() < .32, hue: Math.random(), rate: 9 + Math.random() * 10, ph: Math.random() * 6.28, rot: Math.random() < .5 ? 0 : Math.PI / 4 };
@@ -481,22 +481,70 @@ void main() {
     const wide = window.matchMedia && window.matchMedia('(min-width: 721px)').matches;
     // 'revealPlayed' lives in memory only: a refresh or a new tab plays the reveal again,
     // but coming back to Stays from another page of the site (no reload) skips straight to the sea view.
+    // Arriving from the Home page's "I'm a guest" card: the walk plays full screen, then settles into this hero.
+    const walk = document.getElementById('walk');
+    if (walk && document.documentElement.classList.contains('walking') && !revealPlayed) { startWalkMode(st, walk); return; }
     if (moving && wide && !revealPlayed) startRevealMode(st); else showEnd(st);
   }
 
+  /* ---------- walk mode: full-screen arch walk (same frame the Home page was showing), then it shrinks into the hero ---------- */
+  const SETTLE = 0.9;                           // seconds: the full-screen video glides into the hero box during the last 0.9 s
+  function startWalkMode(st, box) {
+    const { hero, scene } = st;
+    revealPlayed = true;
+    hero.classList.add('intro');                                                // text waits for the end
+    scene.classList.add('has-end'); st.px = .5;                                 // under the video: the final sea picture, ready
+    const html = document.documentElement, ended = html.classList.contains('walk-end');
+    const v = box.querySelector('video'), media = ended ? box.querySelector('.walk-last') : v;   // what glides into the hero
+    let settling = false, done = false;
+    const finish = () => {                                                      // the video now sits exactly on the hero picture: swap
+      if (done) return; done = true;
+      box.style.display = 'none'; html.classList.remove('walking', 'walk-end');
+      reveal(st); st.sea = true; startPetals(st, 36, true);                    // petals fall as the walk ends: the surprise
+    };
+    const settle = () => {
+      if (settling) return; settling = true;
+      html.classList.remove('walking');                                         // scrollbar back first, so the hero is measured at its real size
+      box.style.display = 'block';
+      const r = scene.getBoundingClientRect();
+      const ease = ' ' + SETTLE + 's cubic-bezier(.4,0,.2,1)';
+      box.style.transition = ['left', 'top', 'width', 'height'].map(p => p + ease).join(',');
+      media.style.transition = 'transform' + ease + ',object-position' + ease;
+      box.style.left = r.left + 'px'; box.style.top = r.top + 'px'; box.style.width = r.width + 'px'; box.style.height = r.height + 'px';
+      media.style.transform = 'none'; media.style.objectPosition = '50% 50%'; // same crop as hero_end.jpg in the hero
+      setTimeout(finish, SETTLE * 1000 + 60);
+    };
+    const onTime = () => { if (v.duration && v.currentTime >= v.duration - SETTLE) settle(); };
+    const fail = () => { settle(); };
+    if (ended) {                                                               // the walk already played on the Home page
+      html.classList.add('walking');                                           // keep the scrollbar hidden until the glide starts
+      const go = setTimeout(settle, 60);
+      st.cleanups.push(() => { clearTimeout(go); finish(); });
+      return;
+    }
+    v.addEventListener('timeupdate', onTime);
+    v.addEventListener('ended', settle);
+    v.addEventListener('error', fail);
+    const stall = setTimeout(() => { if (!v.currentTime) fail(); }, 5000);    // could not start: glide straight into the hero
+    const safety = setTimeout(finish, 12000);
+    st.cleanups.push(() => { clearTimeout(stall); clearTimeout(safety); v.removeEventListener('timeupdate', onTime); finish(); });
+    v.src = HERO_VIDEO; v.muted = true;
+    const pr = v.play(); if (pr && pr.catch) pr.catch(fail);
+  }
+
   /* ---------- reveal mode: walk through the arches, the gate opens onto the sea, then we stay there ---------- */
-  const HERO_VIDEO = 'img/hero_reveal.mp4';     // about 4 s, plays once
+  const HERO_VIDEO = BASE + 'img/hero_reveal.mp4?v=10'; // the walk down the rose colonnade, through the gates to the sea, about 6.2 s, plays once
   const HERO_END = 'img/hero_end.jpg';          // the last frame of the video
-  const REVEAL_AT = 2.9;                        // seconds into the video when the gate opens: the text fades in then
-  const PETAL_AT = 2.6;                         // petals start to fall as the gate opens: a surprise near the end
-  const SEA_AT = 3.9;                           // the sea starts to sparkle
+  const REVEAL_AT = 4.5;                        // seconds into the video when the gates are open: the text fades in then
+  const PETAL_AT = 3.9;                         // petals start to fall as the gates begin to open: a surprise near the end
+  const SEA_AT = 4.6;                           // we step out to the sea: it starts to sparkle
 
   function reveal(st) { st.hero.classList.add('revealed'); }
 
   // the final sea view, with a few petals drifting down from the arch we just walked through
   function showEnd(st) {
     st.scene.classList.add('has-end');
-    st.px = .66; st.sea = true;                                                 // end image is positioned at 66%
+    st.px = .5; st.sea = true;                                                  // end image is centred
     reveal(st);
     startPetals(st, 14);
   }

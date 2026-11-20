@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- bookings saved in the old "Cancellation requested" state go back to Confirmed (safe to run every upgrade) -->
+    <function model="sukoon.booking" name="_sukoon_migrate_states"/>
+</odoo>

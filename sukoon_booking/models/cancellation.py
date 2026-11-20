@@ -28,6 +28,8 @@ class SukoonCancellation(models.Model):
         for rec in self:
             if rec.state != 'pending':
                 raise UserError(_('Only pending requests can be approved.'))
+            if not rec.booking_id.check_cancellation_eligibility():
+                raise UserError(_('This booking is now outside its cancellation window. Please reject the request.'))
             rec.state = 'approved'
             rec.booking_id.action_cancel_confirmed()
         return True
@@ -36,8 +38,7 @@ class SukoonCancellation(models.Model):
         for rec in self:
             if rec.state != 'pending':
                 raise UserError(_('Only pending requests can be rejected.'))
-            rec.state = 'rejected'
-            rec.booking_id.state = 'confirmed'
+            rec.state = 'rejected'                 # the booking was never taken out of Confirmed
             self.env['sukoon.notify'].send(rec.guest_id, _('Cancellation rejected'), _(
                 'Your cancellation request was rejected. Your booking stays confirmed.'), record=rec.booking_id)
         return True

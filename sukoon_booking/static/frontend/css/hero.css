@@ -3,7 +3,7 @@
   background:linear-gradient(180deg,#c4aed0 0%,#f1cfd8 45%,#fbe3d0 75%,#cfe9e6 100%);isolation:isolate}
 .hero-scene{position:absolute;inset:0;z-index:0;transform-origin:50% 60%;animation:sk-push 1.6s ease-out both}
 .hero-scene.has-photo{background:url(../img/hero.jpg) 62% 55%/cover no-repeat}
-.hero-scene.has-end{background:url(../img/hero_end.jpg) 66% 50%/cover no-repeat}
+.hero-scene.has-end{background:url(../img/hero_end.jpg?v=10) 50% 50%/cover no-repeat}
 .hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .hero-video.on{opacity:1}
 .hero-scene canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -31,3 +31,19 @@
 @media (prefers-reduced-motion:reduce){
   .hero-scene,.hero-content{animation:none}
 }
+
+/* ---- the arch "walk" frame, shared by the Home page and the Guest site so both show the exact same picture ----
+   Same video, same crop, same zoom: the Home page holds it on its first frame, the Guest site plays it full screen.
+   The colonnade walk needs no extra zoom. Change it here only. */
+.walk-frame{overflow:hidden;background:#3a1530}
+.walk-frame video,.walk-frame .walk-last{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;
+  transform:none;transform-origin:50% 50%;display:block}
+/* Guest site, arriving from the Home page: the walk plays full screen over the page, then settles into the hero */
+.walk-full{display:none;position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:9999}
+html.walking .walk-full{display:block}
+html.walking #splash{display:none}
+html.walking,html.walking body{overflow:hidden;scrollbar-width:none}
+/* Arriving after the walk already played on the Home page: show its last frame, then glide into the hero */
+.walk-frame .walk-last{display:none}
+html.walk-end .walk-full .walk-last{display:block}
+html.walk-end .walk-full video{display:none}

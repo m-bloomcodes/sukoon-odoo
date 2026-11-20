@@ -227,7 +227,8 @@
                             <button class="btn btn-sk" type="submit">Pay the difference</button>
                         </form>
                     </t>
-                    <t t-if="b.state == 'confirmed'">
+                    <div t-if="b.cancellation_pending" class="alert alert-info">Your cancellation request is with reception. Your booking stays confirmed until they decide.</div>
+                    <t t-if="b.state == 'confirmed' and not b.cancellation_pending and b.before_check_in()">
                         <form method="post" t-attf-action="/sukoon/booking/#{b.id}/modify" class="sk-box mb-3 row g-2">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
@@ -237,7 +238,8 @@
                             <div class="col-md-2"><input type="number" name="guests" min="1" t-att-max="b.property_id.max_guests" class="form-control" t-att-value="b.guests"/></div>
                             <div class="col-md-2"><button class="btn btn-sk w-100" type="submit">Request</button></div>
                         </form>
-                        <form method="post" t-attf-action="/sukoon/booking/#{b.id}/cancel" class="sk-box">
+                        <p t-if="not b.check_cancellation_eligibility()" class="small text-muted">This booking can no longer be cancelled (the cancellation window has closed).</p>
+                        <form t-if="b.check_cancellation_eligibility()" method="post" t-attf-action="/sukoon/booking/#{b.id}/cancel" class="sk-box">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
                             <h4>Request cancellation</h4>

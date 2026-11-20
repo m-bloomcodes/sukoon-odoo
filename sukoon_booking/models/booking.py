@@ -22,11 +22,15 @@ class SukoonBooking(models.Model):
     payment_id = fields.Char(string='Payment reference', readonly=True)
     signed_by = fields.Char(string='Rental agreement signed by', readonly=True)
     signed_on = fields.Datetime(readonly=True)
+    # Booking statechart: Confirmed -> (Modification: AwaitingApproval -> AwaitingPayment) -> Confirmed,
+    # Confirmed -> CheckedIn (check-in date) -> Completed (check-out date), Confirmed -> Cancelled.
+    # A cancellation request waits on its own record (sukoon.cancellation); the booking stays Confirmed meanwhile.
     state = fields.Selection([
         ('confirmed', 'Confirmed'),
         ('modification_requested', 'Modification requested'),
         ('payment_due', 'Payment due'),
-        ('cancellation_requested', 'Cancellation requested'),
+        ('checked_in', 'Checked in'),
+        ('completed', 'Completed'),
         ('cancelled', 'Cancelled'),
     ], default='confirmed', tracking=True)
     # modification request
@@ -37,6 +41,27 @@ class SukoonBooking(models.Model):
     pending_total = fields.Monetary()
     refund_amount = fields.Monetary(string='Refund to send (finance)')
     cancellation_ids = fields.One2many('sukoon.cancellation', 'booking_id')
+    cancellation_pending = fields.Boolean(compute='_compute_cancellation_pending',
+                                          string='Cancellation awaiting reception')
+    refund_ids = fields.One2many('sukoon.refund', 'booking_id', string='Refunds')
+
+    @api.depends('cancellation_ids.state')
+    def _compute_cancellation_pending(self):
+        for rec in self:
+            rec.cancellation_pending = any(c.state == 'pending' for c in rec.cancellation_ids)
+
+    def before_check_in(self):
+        """A booking can only be modified or cancelled before its check-in date."""
+        self.ensure_one()
+        return fields.Date.context_today(self) < self.date_from
+
+    def _request_refund(self, amount, reason):
+        """payment.requestRefund: create a Refund for the finance officer to send."""
+        for rec in self:
+            if amount > 0:
+                self.env['sukoon.refund'].sudo().create({
+                    'booking_id': rec.id, 'amount': amount, 'reason': reason,
+                    'payment_ref': rec.payment_id})
 
     def _compute_access_url(self):
         super()._compute_access_url()
@@ -62,6 +87,10 @@ class SukoonBooking(models.Model):
         self.ensure_one()
         if self.state != 'confirmed':
             raise UserError(_('Only a confirmed booking can be modified.'))
+        if not self.before_check_in():
+            raise UserError(_('A booking can only be modified before its check-in date.'))
+        if self.cancellation_pending:
+            raise UserError(_('This booking has a cancellation request waiting for reception.'))
         if not date_from or not date_to or date_to <= date_from:
             raise UserError(_('Check-out must be after check-in.'))
         if date_from < fields.Date.context_today(self):
@@ -103,6 +132,8 @@ class SukoonBooking(models.Model):
                     vals['refund_amount'] = -diff
                     rec.message_post(body=_('Price went down: refund of %s sent to the finance officer.', -diff))
                 rec.write(vals)
+                if diff < 0:
+                    rec._request_refund(-diff, 'modification')
                 self.env['sukoon.notify'].send(rec.guest_id, _('Booking updated'),
                                                _('Your booking dates were updated.'), record=rec)
         return True
@@ -134,17 +165,23 @@ class SukoonBooking(models.Model):
         self.ensure_one()
         return self.date_from - timedelta(days=self.property_id.cancellation_window)
 
+    def check_cancellation_eligibility(self):
+        """checkCancellationEligibility: before check-in and inside the property's cancellation window."""
+        self.ensure_one()
+        return self.before_check_in() and fields.Date.context_today(self) <= self.last_cancellation_date()
+
     def request_cancellation(self, reason, accepted_terms):
         self.ensure_one()
         if self.state != 'confirmed':
             raise UserError(_('Only a confirmed booking can be cancelled.'))
-        if fields.Date.context_today(self) > self.last_cancellation_date():
+        if self.cancellation_pending:
+            raise UserError(_('A cancellation request for this booking is already waiting for reception.'))
+        if not self.check_cancellation_eligibility():
             raise UserError(_('Booking is not eligible for cancellation'))
         req = self.env['sukoon.cancellation'].sudo().create({
             'booking_id': self.id, 'reason': reason or '', 'state': 'draft'})
         if accepted_terms:
-            req.state = 'pending'
-            self.state = 'cancellation_requested'
+            req.state = 'pending'                 # the booking itself stays Confirmed until reception decides
             self._notify_receptionists(_('Cancellation requested'),
                                        _('%s: the guest requested a cancellation.', self.name))
         else:
@@ -156,6 +193,26 @@ class SukoonBooking(models.Model):
         for rec in self:
             rec.property_id.sudo().release_dates(rec)
             rec.write({'state': 'cancelled', 'refund_amount': rec.total_price})
+            rec._request_refund(rec.total_price, 'cancellation')
             self.env['sukoon.notify'].send(rec.guest_id, _('Cancellation approved'), _(
                 'Your booking %s was cancelled and the dates were released.', rec.name), record=rec)
+        return True
+
+    # ------------------------------------------------------------------
+    # Check-in / check-out dates (statechart: Confirmed -> CheckedIn -> Completed)
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_update_stay_status(self):
+        today = fields.Date.context_today(self)
+        arriving = self.search([('state', '=', 'confirmed'), ('date_from', '<=', today), ('date_to', '>', today)])
+        arriving.write({'state': 'checked_in'})
+        leaving = self.search([('state', 'in', ('confirmed', 'checked_in')), ('date_to', '<=', today)])
+        leaving.write({'state': 'completed'})
+        return len(arriving) + len(leaving)
+
+    @api.model
+    def _sukoon_migrate_states(self):
+        """One-off: bookings left in the old "Cancellation requested" state go back to Confirmed
+        (their request is still pending on the cancellation record)."""
+        self.env.cr.execute("UPDATE sukoon_booking SET state = 'confirmed' WHERE state IS NULL OR state = 'cancellation_requested'")
         return True

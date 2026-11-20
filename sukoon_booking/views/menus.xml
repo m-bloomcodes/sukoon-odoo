@@ -8,4 +8,6 @@
               action="sukoon_booking_action"/>
     <menuitem id="menu_sukoon_cancellations" name="Cancellation requests" parent="menu_sukoon_bookings" sequence="30"
               action="sukoon_cancellation_action"/>
+    <menuitem id="menu_sukoon_refunds" name="Refunds" parent="menu_sukoon_bookings" sequence="40"
+              action="sukoon_refund_action"/>
 </odoo>

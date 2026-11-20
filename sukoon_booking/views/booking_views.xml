@@ -4,14 +4,15 @@
         <field name="name">sukoon.booking.list</field>
         <field name="model">sukoon.booking</field>
         <field name="arch" type="xml">
-            <list decoration-warning="state in ('modification_requested','cancellation_requested','payment_due')"
-                  decoration-muted="state == 'cancelled'">
+            <list decoration-warning="state in ('modification_requested','payment_due') or cancellation_pending"
+                  decoration-success="state == 'checked_in'" decoration-muted="state in ('cancelled','completed')">
                 <field name="name"/>
                 <field name="property_id"/>
                 <field name="guest_id"/>
                 <field name="date_from"/>
                 <field name="date_to"/>
                 <field name="total_price"/>
+                <field name="cancellation_pending" column_invisible="1"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -28,9 +29,13 @@
                     <button name="action_reject_modification" string="Reject modification" type="object"
                             invisible="state != 'modification_requested'" groups="sukoon_core.group_receptionist"/>
                     <field name="state" widget="statusbar"
-                           statusbar_visible="confirmed,modification_requested,payment_due,cancelled"/>
+                           statusbar_visible="confirmed,modification_requested,payment_due,checked_in,completed"/>
                 </header>
                 <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="not cancellation_pending">
+                        The guest has asked to cancel this booking. Approve or reject it under Cancellation requests below.
+                    </div>
+                    <field name="cancellation_pending" invisible="1"/>
                     <div class="oe_title"><h1><field name="name"/></h1></div>
                     <group>
                         <group>
@@ -59,6 +64,11 @@
                         <page string="Cancellation requests">
                             <field name="cancellation_ids" readonly="1">
                                 <list><field name="name"/><field name="reason"/><field name="state"/></list>
+                            </field>
+                        </page>
+                        <page string="Refunds" invisible="not refund_ids">
+                            <field name="refund_ids" readonly="1">
+                                <list><field name="name"/><field name="reason"/><field name="amount"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/></list>
                             </field>
                         </page>
                     </notebook>
@@ -130,5 +140,48 @@
                         invisible="not ical_import_url" groups="sukoon_core.group_receptionist"/>
             </xpath>
         </field>
+    </record>
+
+    <!-- Refunds (payment.requestRefund -> finance officer sends it) -->
+    <record id="sukoon_refund_list" model="ir.ui.view">
+        <field name="name">sukoon.refund.list</field>
+        <field name="model">sukoon.refund</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="state == 'requested'" decoration-muted="state == 'sent'">
+                <field name="name"/>
+                <field name="booking_id"/>
+                <field name="guest_id"/>
+                <field name="reason"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="sukoon_refund_form" model="ir.ui.view">
+        <field name="name">sukoon.refund.form</field>
+        <field name="model">sukoon.refund</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_mark_sent" string="Mark as sent" type="object" class="btn-primary"
+                            invisible="state != 'requested'" groups="sukoon_core.group_receptionist,sukoon_core.group_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="booking_id"/><field name="guest_id"/><field name="reason"/></group>
+                        <group><field name="currency_id" invisible="1"/><field name="amount"/><field name="payment_ref"/><field name="sent_on"/></group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="sukoon_refund_action" model="ir.actions.act_window">
+        <field name="name">Refunds</field>
+        <field name="res_model">sukoon.refund</field>
+        <field name="view_mode">list,form</field>
     </record>
 </odoo>
