@@ -16,6 +16,7 @@
         'views/menus.xml',
         'data/company.xml',
         'data/sukoon_seed.xml',
+        'data/owner_group_sync.xml',
     ],
     'installable': True,
     'application': True,
