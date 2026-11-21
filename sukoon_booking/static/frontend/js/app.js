@@ -65,16 +65,19 @@ const checkOut = () => addDays(S.check_in, S.nights);
 
 /* ---------- header: show the signed-in name and a Sign out link (stays "Sign in" if nobody is logged in) ---------- */
 let ME = { role: 'visitor' };                       // who is signed in (filled by authLink below)
+/* a report needs a signed-in guest: for visitors the link goes to the sign-in page, then on to the report form */
+const signInFirst = el => { if (el) el.href = '/web/login?redirect=' + encodeURIComponent(el.getAttribute('href')); };
 const loginUrl = () => '/web/login?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash);
 const meReady = (async function authLink() {
-  // who is signed in decides which tabs show: visitors see "List your home", guests see "Report an issue",
-  // owners see both plus "My properties" (the server answers from /sukoon/api/me)
+  // who is signed in decides which tabs show: owners also see "List your property" and "My properties"
+  // (the server answers from /sukoon/api/me). Everyone sees "Report an issue"; visitors sign in first.
   const a = $('#auth');
   const showTabs = role => $$('.top nav [data-for]').forEach(x => { x.hidden = !x.dataset.for.split(' ').includes(role); });
   try {
     const me = await (await fetch(API + '/sukoon/api/me', { credentials: 'same-origin' })).json();
     ME = me && me.role ? me : ME;
     showTabs(ME.role);
+    if (ME.role === 'visitor') signInFirst($('#reportlink'));
     if (a && ME.role === 'visitor') { a.href = loginUrl(); a.addEventListener('click', () => { a.href = loginUrl(); }); }
     if (!a || ME.role === 'visitor') return;
     const who = document.createElement('span');
@@ -83,7 +86,7 @@ const meReady = (async function authLink() {
     a.before(who);
     a.textContent = 'Sign out';
     a.href = '/web/session/logout?redirect=' + encodeURIComponent(location.pathname);
-  } catch (e) { showTabs('visitor'); /* not signed in or unreachable: keep the Sign in button */ }
+  } catch (e) { showTabs('visitor'); signInFirst($('#reportlink')); /* not signed in or unreachable: keep the Sign in button */ }
 })();
 
 /* ---------- router ---------- */
@@ -379,6 +382,7 @@ async function viewBooking(id, token, flash) {
   $('#mf')?.addEventListener('submit', e => { e.preventDefault(); post('modify', Object.fromEntries(new FormData(e.target))); });
   $('#xf')?.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); post('cancel', { reason: f.reason, accept: !!f.accept }); });
   $('#payextra')?.addEventListener('click', () => post('pay', {}));
+  meReady.then(() => { if (ME.role === 'visitor') signInFirst($('a[href^="/sukoon/report"]', app)); });
 }
 
 /* ---------- My trips: awaiting payment, upcoming, past and cancelled, with a date filter ---------- */
