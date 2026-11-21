@@ -29,10 +29,14 @@ async function api(path, body) {
   try { r = await fetch(API + '/sukoon/api' + path, opt); } catch (e) { throw new Error('Cannot reach the server. Is Odoo running?'); }
   const data = await r.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
   if (!data.ok) throw new Error(data.error || 'Something went wrong.');
-  if (data.booking) rememberBooking(data.booking);
-  if (data.reservation) rememberReservation(data.reservation);
+  if (data.booking) whenVisitor(() => rememberBooking(data.booking));
+  if (data.reservation) whenVisitor(() => rememberReservation(data.reservation));
   return data;
 }
+/* This browser remembers only trips booked WITHOUT an account, so a visitor can find them again under My trips.
+   Trips booked while signed in are never kept on the device: they show only when signed in (from the account),
+   so the next person on a shared computer never sees them. */
+const whenVisitor = fn => meReady.then(() => { if (ME.role === 'visitor') fn(); });
 function rememberBooking(b) {
   try {
     const k = 'sk_trips', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== b.id);
@@ -68,6 +72,13 @@ let ME = { role: 'visitor' };                       // who is signed in (filled 
 /* a report needs a signed-in guest: for visitors the link goes to the sign-in page, then on to the report form */
 const signInFirst = el => { if (el) el.href = '/web/login?redirect=' + encodeURIComponent(el.getAttribute('href')); };
 const loginUrl = () => '/web/login?redirect=' + encodeURIComponent(location.pathname + location.search + location.hash);
+/* once: older versions also kept trips booked while signed in on the device, so clear what they saved */
+function forgetOldDeviceTrips() {
+  try {
+    if (localStorage.getItem('sk_trips_v') === '2') return;
+    localStorage.removeItem('sk_trips'); localStorage.removeItem('sk_holds'); localStorage.setItem('sk_trips_v', '2');
+  } catch (e) { /* storage unavailable – fine */ }
+}
 const meReady = (async function authLink() {
   // who is signed in decides which tabs show: owners also see "List your property" and "My properties"
   // (the server answers from /sukoon/api/me). Everyone sees "Report an issue"; visitors sign in first.
@@ -76,6 +87,7 @@ const meReady = (async function authLink() {
   try {
     const me = await (await fetch(API + '/sukoon/api/me', { credentials: 'same-origin' })).json();
     ME = me && me.role ? me : ME;
+    forgetOldDeviceTrips();
     showTabs(ME.role);
     if (ME.role === 'visitor') signInFirst($('#reportlink'));
     if (a && ME.role === 'visitor') { a.href = loginUrl(); a.addEventListener('click', () => { a.href = loginUrl(); }); }
@@ -86,7 +98,7 @@ const meReady = (async function authLink() {
     a.before(who);
     a.textContent = 'Sign out';
     a.href = '/web/session/logout?redirect=' + encodeURIComponent(location.pathname);
-  } catch (e) { showTabs('visitor'); signInFirst($('#reportlink')); /* not signed in or unreachable: keep the Sign in button */ }
+  } catch (e) { forgetOldDeviceTrips(); showTabs('visitor'); signInFirst($('#reportlink')); /* not signed in or unreachable: keep the Sign in button */ }
 })();
 
 /* ---------- router ---------- */
@@ -428,6 +440,7 @@ function tripCard(t) {
 }
 
 async function viewTrips() {
+  await meReady;                                                      // who is signed in decides what this device shows
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
   // refresh what this device remembers, so a cancellation approved by reception or an expired hold shows correctly
   const fresh = async (list, path, key) => (await Promise.all(list.map(async t => {
@@ -478,7 +491,7 @@ function renderTrips(trips) {
     : r ? `No upcoming stays for those dates.${clear}`
     : 'No upcoming stays. Your next getaway will show up here.<br><a class="btn sm" style="margin-top:14px" href="#/">Book a stay</a>'}</div>`;
   const upcoming = !trips.length ? '' : `<h2 class="tsec">Upcoming stays</h2>${groups.upcoming.length ? groups.upcoming.map(tripCard).join('') : noUpcoming}`;
-  app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>${filter}
+  app.innerHTML = `<div class="wrap center"><p class="px">${ME.role === 'visitor' ? 'Your trips' : 'Welcome back'}</p><h1>My trips</h1>${filter}
     ${groups.awaiting.length ? `<h2 class="tsec">Awaiting payment</h2>${groups.awaiting.map(tripCard).join('')}` : ''}
     ${upcoming}
     ${fold('past', 'Past stays')}${fold('cancelled', 'Cancelled')}${empty}${hint}</div>`;
