@@ -33,8 +33,8 @@
                                 <h5>Explore</h5>
                                 <ul class="list-unstyled">
                                     <li><a href="/">Home</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=16#/">Stays</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=16#/trips">My trips</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=17#/">Stays</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=17#/trips">My trips</a></li>
                                     <li><a href="/sukoon/register-property">List your property</a></li>
                                 </ul>
                             </div>

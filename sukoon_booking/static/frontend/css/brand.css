@@ -73,3 +73,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--skb-orchid)
 .tf-opt:hover{background:var(--cream)} .tf-opt.on{font-weight:600;color:var(--plum)}
 .tf-custom{display:none;gap:10px;padding:8px 10px 6px;border-top:1px solid var(--skb-line);margin-top:6px}
 .tf-custom.show{display:grid}
+
+/* ---------- headings: Wishful Regular on every heading (as drawn: no ligatures, no alternates, never faked bold) ---------- */
+h1,h2,h3,h4,h5,h6,.hero-content h1,.tsec,.tgroup>summary{font-family:var(--skb-display);font-weight:400;font-style:normal;
+  font-synthesis:none;font-variant-ligatures:none;font-feature-settings:var(--skb-wishful-regular)}

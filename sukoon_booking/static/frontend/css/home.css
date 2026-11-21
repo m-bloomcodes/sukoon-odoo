@@ -91,3 +91,11 @@ html.sk-full,html.sk-full body,html.sk-full #wrapwrap{overflow:hidden!important;
 .walk-frame.sk-home-frame .walk-last{z-index:3}
 /* until "I'm a guest" is clicked only the garden shows (the walk video stays hidden, so it never peeks out while the garden loads) */
 .walk-frame.sk-home-frame:not(.go) video{opacity:0}
+
+/* ---- headings: Wishful (fonts in sukoon_core/static/src/brand/brand.css) ----
+   every heading in Regular; "Welcome to Sukoon" in the ligature version (swash W, joined "on").
+   Letter spacing stays 0 there, or browsers drop the ligatures. */
+.sk-welcome h1,.sk-welcome h2,.sk-welcome h3,.sk-welcome h4{font-family:var(--skb-display);font-weight:400;font-style:normal;
+  font-variation-settings:normal;font-synthesis:none;font-variant-ligatures:none;font-feature-settings:var(--skb-wishful-regular)}
+.sk-welcome .sk-arch-top h1#sk-welcome-title{letter-spacing:0;font-variant-ligatures:common-ligatures discretionary-ligatures;
+  font-feature-settings:var(--skb-wishful-liga)}
