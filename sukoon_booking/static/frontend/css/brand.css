@@ -52,3 +52,24 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--skb-orchid)
 .status.mauve{background:var(--skb-willow);color:var(--skb-plum-dark)} .status.mauve::before{background-image:var(--skb-ic-drop)} /* in progress / done */
 .status.bad{background:var(--skb-apricot);color:var(--skb-plum)} .status.bad::before{background-image:var(--skb-ic-petal)}    /* cancelled / expired */
 .pill{border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm);font:400 .72rem var(--skb-label);letter-spacing:.14em;text-transform:uppercase}
+
+
+/* ---------- My trips: sections, collapsed groups and the date filter ---------- */
+.tsec{font-family:var(--serif);font-weight:400;font-size:1.35rem;text-align:left;margin:34px 0 2px}
+.tnote{font-size:.85rem;color:var(--muted);margin-top:4px}
+.tgroup{margin-top:34px;text-align:left}
+.tgroup>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  font:400 .72rem var(--skb-label);letter-spacing:.18em;text-transform:uppercase;color:var(--plum);padding:10px 2px;border-bottom:1px solid var(--skb-line)}
+.tgroup>summary::-webkit-details-marker{display:none}
+.tgroup>summary::after{content:'\25BE';font-size:.9rem;transition:transform .2s}
+.tgroup[open]>summary::after{transform:rotate(180deg)}
+.tbar{display:flex;justify-content:flex-end;margin:4px 0 -10px}
+.tfilter{position:relative;text-align:left}
+.tfilter>summary{list-style:none;cursor:pointer;padding:7px 14px;font-size:.66rem}
+.tfilter>summary::-webkit-details-marker{display:none}
+.tf-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;background:#fff;border:1px solid var(--skb-line);
+  box-shadow:0 10px 28px rgba(58,21,48,.14);padding:8px}
+.tf-opt{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;font:inherit;font-size:.92rem;color:var(--ink);cursor:pointer}
+.tf-opt:hover{background:var(--cream)} .tf-opt.on{font-weight:600;color:var(--plum)}
+.tf-custom{display:none;gap:10px;padding:8px 10px 6px;border-top:1px solid var(--skb-line);margin-top:6px}
+.tf-custom.show{display:grid}
