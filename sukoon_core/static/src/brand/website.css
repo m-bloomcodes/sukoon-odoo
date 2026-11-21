@@ -1,0 +1,65 @@
+/* Odoo website pages (Report an issue, List your property, My properties, Contact us, sign in, ...): the same
+   header, fonts, buttons and footer look as the Guest site (sukoon_booking/static/frontend). Loaded on every
+   website page after brand.css. Only the look changes; every link and form works as before. */
+
+/* ---------- fonts ---------- */
+#wrapwrap { font-family: var(--skb-sans); }
+#wrapwrap > main { background: #fffaf0; }                                  /* cream pages, like the Guest site */
+#wrapwrap h1, #wrapwrap .h1 { font-family: var(--skb-display); font-weight: 400; letter-spacing: .005em; }   /* colours stay each page's own */
+#wrapwrap h2, #wrapwrap h3, #wrapwrap h4, #wrapwrap h5 { font-family: var(--skb-serif); font-weight: 500; }
+
+/* ---------- header: exactly like the Guest site's ---------- */
+header#top .navbar { background: #fffaf0 !important; border-bottom: 1px solid #f1e8d8; box-shadow: none !important; padding: 14px 0; }
+header#top .navbar .o_main_nav { align-items: center; }
+header#top .navbar-brand img, header#top .navbar-brand.logo img { height: 58px !important; max-height: none; width: auto; }
+header#top #o_main_nav > .navbar-nav.me-auto, header#top #o_main_nav > ul.navbar-nav:not(.align-items-center) {
+    margin: 0 auto !important; gap: 30px; }
+header#top .navbar-nav .nav-link:not(.o_nav_link_btn) {
+    font-family: var(--skb-sans); font-size: 16px; font-weight: 500; color: #3a1530 !important;
+    padding: 4px 0 !important; border-bottom: 2px solid transparent; background: none !important; }
+header#top .navbar-nav .nav-link:not(.o_nav_link_btn):hover, header#top .navbar-nav .nav-link.active {
+    color: #93346a !important; border-bottom-color: #93346a; }
+/* right side: the first name, then the petal-cut SIGN OUT button */
+header#top .navbar-nav .nav-link.sk-who { font-weight: 600; border-bottom: 0; margin-right: 12px; }
+header#top .navbar-nav .nav-link.sk-who:hover { color: #93346a !important; }
+header#top .sk-signout, header#top .o_nav_link_btn {
+    display: inline-block; text-decoration: none; text-transform: uppercase; font-family: var(--skb-sans);
+    font-size: 11.84px; font-weight: 700; letter-spacing: .18em; line-height: 1.4; padding: 10px 24px 10px 16px;
+    border: 0 !important; border-radius: 0 var(--skb-r-sm) 0 var(--skb-r-sm); background: var(--skb-honey) !important;
+    color: #3a1530 !important; }
+header#top .sk-signout:hover, header#top .o_nav_link_btn:hover { filter: brightness(.95); }
+
+/* ---------- buttons, inputs and cards on Odoo's own pages (Contact us, sign in, ...) ---------- */
+#wrapwrap .btn { font-family: var(--skb-sans); font-weight: 700; text-transform: uppercase; letter-spacing: .16em;
+    font-size: .74rem; border: 0; border-radius: 0 var(--skb-r) 0 var(--skb-r); box-shadow: none; padding: .8rem 1.5rem; }
+#wrapwrap .btn-primary { background: var(--skb-nude); color: var(--skb-plum); position: relative; padding-right: 2.1rem; }
+#wrapwrap .btn-primary::after { content: '\2726'; position: absolute; top: .28rem; right: .7rem; font-size: .72rem; color: var(--skb-cream); letter-spacing: 0; }
+#wrapwrap .btn-primary:hover, #wrapwrap .btn-primary:focus { background: var(--skb-nude); color: var(--skb-plum); filter: brightness(.95); }
+#wrapwrap .btn-secondary, #wrapwrap .btn-light { background: var(--skb-honey); color: var(--skb-plum); }
+#wrapwrap .input-group .btn { border-radius: 0; padding: .5rem .9rem; letter-spacing: 0; border: 1px solid var(--skb-line); background: #fff; }
+#wrapwrap .input-group .btn::after { content: none; }
+#wrapwrap .btn-link { text-transform: none; letter-spacing: 0; font-weight: 500; padding: 0; }
+#wrapwrap .btn-link::after { content: none; }
+#wrapwrap .form-control, #wrapwrap .form-select { border: 1px solid var(--skb-line); border-radius: 0; font-family: var(--skb-sans); }
+#wrapwrap .form-control:focus, #wrapwrap .form-select:focus { border-color: var(--skb-orchid); box-shadow: none; }
+#wrapwrap .s_website_form_label, #wrapwrap .oe_login_form label, #wrapwrap .oe_signup_form label {
+    font-family: var(--skb-label); font-weight: 400; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: #93346a; }
+#wrapwrap .s_website_form_mark { color: #93346a; }
+
+/* Contact us: cream page, banner title in the display font, details card with the rose ornament */
+body:has(#contactus_form) #wrap, body:has(#contactus_form) main { background: #fffaf0; }
+#wrap .s_title h1, #wrap .s_cover h1, #wrap .s_banner h1 { color: #fffaf0; }
+body:has(#contactus_form) #wrap .s_title .s_parallax_bg {                  /* banner: the Guest site's sea view, not Odoo's stock photo */
+    background-image: url(/sukoon_booking/static/frontend/img/hero_end.jpg) !important; background-position: 50% 62% !important; }
+#wrap .sk-contact-card { position: relative; background: #fff; border: 1px solid var(--skb-line); padding: 34px 24px 24px; align-self: flex-start; }
+#wrap .sk-contact-card::before { content: ''; position: absolute; left: 50%; top: -15px; width: 230px; height: 29px; transform: translateX(-50%);
+    background: url(/sukoon_core/static/img/card_ornament.png) center / contain no-repeat; pointer-events: none; }
+#wrap .sk-contact-card li { margin-bottom: 6px; }
+#wrap .lead { font-family: var(--skb-sans); color: #6d4a5f; }
+
+/* ---------- footer ---------- */
+footer#bottom, footer#bottom .o_footer_copyright { background: #fffaf0 !important; color: #3a1530; border-top: 1px solid #f1e8d8; }
+footer#bottom .sk-footer h5 { font-family: var(--skb-label); font-weight: 400; font-size: .74rem; letter-spacing: .18em; text-transform: uppercase; color: #93346a; }
+footer#bottom a { color: #3a1530; text-decoration: none; }
+footer#bottom a:hover { color: #93346a; }
+footer#bottom .sk-footer li { margin-bottom: 6px; }
