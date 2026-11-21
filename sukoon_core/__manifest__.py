@@ -13,6 +13,7 @@
         'views/availability_views.xml',
         'views/settings_views.xml',
         'views/website_theme.xml',
+        'views/website_header.xml',
         'views/menus.xml',
         'data/company.xml',
         'data/sukoon_seed.xml',
@@ -25,6 +26,11 @@
             'sukoon_core/static/src/brand/brand.css',
             'sukoon_core/static/src/brand/backend.scss',
             'sukoon_core/static/src/brand/app_class.js',
+        ],
+        # the Odoo website pages get the Guest site's header, fonts, buttons and footer
+        'web.assets_frontend': [
+            'sukoon_core/static/src/brand/brand.css',
+            'sukoon_core/static/src/brand/website.css',
         ],
     },
     'installable': True,
