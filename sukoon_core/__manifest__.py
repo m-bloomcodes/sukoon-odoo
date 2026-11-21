@@ -17,7 +17,16 @@
         'data/company.xml',
         'data/sukoon_seed.xml',
         'data/owner_group_sync.xml',
+        'data/admin_brand.xml',
     ],
+    'assets': {
+        # Brand Identity Guide in the back office (fonts, petal-cut buttons, cards, pills), only inside the Sukoon app
+        'web.assets_backend': [
+            'sukoon_core/static/src/brand/brand.css',
+            'sukoon_core/static/src/brand/backend.scss',
+            'sukoon_core/static/src/brand/app_class.js',
+        ],
+    },
     'installable': True,
     'application': True,
     'license': 'LGPL-3',

@@ -13,7 +13,7 @@
 .sk-arch-shade{position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,rgba(58,21,48,.52) 0%,rgba(58,21,48,.26) 20%,rgba(58,21,48,0) 40%,rgba(58,21,48,0) 80%,rgba(58,21,48,.22) 100%)}   /* light: keeps the garden clear, only the title gets a soft shade */
 .sk-arch-top{position:relative;z-index:3;text-align:center;color:#fff;padding:clamp(28px,5vh,56px) 16px 6px;max-width:860px;margin:0 auto}
-.sk-arch-top h1{font-size:clamp(2.4rem,5.2vw,4.4rem);color:#fff;text-shadow:0 2px 24px rgba(58,21,48,.5)}
+.sk-arch-top h1{font-family:var(--skb-display);font-weight:400;font-variation-settings:normal;letter-spacing:.005em;font-size:clamp(2.4rem,5.2vw,4.4rem);color:#fff;text-shadow:0 2px 24px rgba(58,21,48,.5)}
 .sk-sub{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.55;margin:12px auto 18px;max-width:40rem;color:#fff6f8;text-shadow:0 1px 12px rgba(58,21,48,.6)}
 .sk-arch-top .sk-label{color:#ffe3ef;margin:0}
 

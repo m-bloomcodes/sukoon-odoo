@@ -5,3 +5,4 @@ from . import cancellation
 from . import refund
 from . import property_ical
 from . import website
+from . import availability

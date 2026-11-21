@@ -1,30 +1,60 @@
 <odoo>
     <!-- Shared Sukoon look (plum / cream / petal pink) for every Odoo website page of the three use cases -->
     <template id="sukoon_theme" name="Sukoon theme">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&amp;family=Karla:wght@400;500;700&amp;display=swap"/>
+        <!-- Brand Identity Guide: fonts, petal-cut pastel buttons, cards with a 1 px pink line, petal status pills.
+             The page colours (cream background, plum text) stay as they were. -->
+        <link rel="stylesheet" href="/sukoon_core/static/src/brand/brand.css?v=2"/>
         <style>
-            .sk { background:#fffaf0; color:#3a1530; font-family:'Karla',system-ui,sans-serif; padding-bottom:40px; }
-            .sk h1, .sk h2, .sk h3, .sk h4 { font-family:'Cormorant Garamond',Georgia,serif; font-weight:500; color:#3a1530; }
-            .sk h1 { font-size:clamp(2.2rem,5vw,3.2rem); }
+            .sk { background:#fffaf0; color:#3a1530; font-family:var(--skb-sans); padding-bottom:40px; }
+            .sk h1, .sk h2, .sk h3, .sk h4 { font-family:var(--skb-serif); font-weight:500; color:#3a1530; }
+            html body .sk h1 { font-family:var(--skb-display); font-weight:400; font-size:clamp(2.4rem,5vw,3.4rem); letter-spacing:.005em; }
             .sk a { color:#93346a; }
-            .sk .btn-primary, .sk .btn-sk { background:#93346a; border:2px solid #93346a; color:#fff; border-radius:0;
-                text-transform:uppercase; letter-spacing:.12em; font-weight:700; font-size:.75rem; padding:.7rem 1.3rem; }
-            .sk .btn-primary:hover, .sk .btn-sk:hover { background:#7a2858; border-color:#7a2858; color:#fff; }
-            .sk .btn-success { background:#2f5d34; border-color:#2f5d34; border-radius:0; text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:700; }
-            .sk .btn-outline-danger, .sk .btn-danger { border-radius:0; text-transform:uppercase; letter-spacing:.1em; font-size:.75rem; font-weight:700; }
-            .sk .btn-outline-secondary { border-radius:0; color:#3a1530; border-color:#3a1530; }
-            .sk .form-control, .sk .form-select, .sk input, .sk select, .sk textarea { border:1.5px solid #f2c9dc; border-radius:0; background:#fff; }
-            .sk .form-control:focus, .sk .form-select:focus { border-color:#93346a; box-shadow:0 0 0 .15rem rgba(147,52,106,.15); }
-            .sk label, .sk .form-label { font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:#93346a; font-weight:700; }
-            .sk .card { border:0; border-radius:0; box-shadow:0 8px 28px rgba(58,21,48,.08); overflow:hidden; }
+
+            /* buttons: petal-cut pastels (two opposite corners cut like a petal), uppercase, wide tracking */
+            html body .sk .btn { font-family:var(--skb-sans); font-weight:700; text-transform:uppercase; letter-spacing:.16em;
+                font-size:.74rem; padding:.8rem 1.5rem; border:0; border-radius:0 var(--skb-r) 0 var(--skb-r); position:relative;
+                box-shadow:none; transition:filter .15s, transform .1s; }
+            html body .sk .btn:hover { filter:brightness(.95); }
+            html body .sk .btn:active { transform:translateY(1px); }
+            html body .sk .btn-sm { padding:.55rem 1.05rem; font-size:.68rem; border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm); }
+            html body .sk .btn-primary, html body .sk .btn-sk { background:var(--skb-nude); color:var(--skb-plum); padding-right:2.1rem; }
+            html body .sk .btn-primary::after, html body .sk .btn-sk::after { content:'\2726'; position:absolute; top:.28rem; right:.7rem;
+                font-size:.72rem; color:#fffaf0; letter-spacing:0; }            /* the sparkle on the main action */
+            html body .sk .btn-primary.btn-sm, html body .sk .btn-sk.btn-sm { padding-right:1.6rem; }
+            html body .sk .btn-primary.btn-sm::after, html body .sk .btn-sk.btn-sm::after { top:.12rem; right:.45rem; font-size:.6rem; }
+            html body .sk .btn-success { background:var(--skb-willow); color:var(--skb-plum-dark); }
+            html body .sk .btn-outline-secondary, html body .sk .btn-secondary, html body .sk .btn-light { background:var(--skb-honey); color:var(--skb-plum); }
+            html body .sk .btn-outline-danger, html body .sk .btn-danger { background:var(--skb-jade); color:var(--skb-cream); }
+            html body .sk .btn-warning, html body .sk .btn-info, html body .sk .btn-outline-primary { background:var(--skb-apricot); color:var(--skb-plum); }
+            html body .sk .btn:disabled, html body .sk .btn.disabled { opacity:.5; }
+
+            /* forms: 1 px pink line, Orchid Plum border on focus, labels above the field in Tenor Sans */
+            .sk .form-control, .sk .form-select, .sk input, .sk select, .sk textarea { border:1px solid var(--skb-line); border-radius:0; background:#fff; font-family:var(--skb-sans); }
+            .sk .form-control:focus, .sk .form-select:focus, .sk input:focus, .sk select:focus, .sk textarea:focus { border-color:var(--skb-orchid); box-shadow:none; outline:0; }
+            .sk label, .sk .form-label { font-family:var(--skb-label); font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:#93346a; font-weight:400; }
+            .sk .form-check-label { font-family:var(--skb-sans); font-size:.95rem; letter-spacing:0; text-transform:none; color:#3a1530; }
+
+            /* cards: 1 px pink line, no shadow, square; boxes carry the rose ornament like the guide */
+            .sk .card { border:1px solid var(--skb-line); border-radius:0; box-shadow:none; overflow:hidden; }
             .sk .card img { height:190px; object-fit:cover; width:100%; }
-            .sk .sk-box { background:#fff; border:0; box-shadow:0 8px 28px rgba(58,21,48,.08); padding:20px; border-radius:0; }
-            .sk .sk-badge, .sk .badge { background:#ffe3ef !important; color:#7a2858 !important; border-radius:0; font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.68rem; padding:5px 10px; }
+            html body .sk .sk-box, html body .sk .sk-section { background:#fff; border:1px solid var(--skb-line); box-shadow:none; border-radius:0; position:relative; }
+            .sk .sk-box { padding:20px; }
+            html body .sk .sk-box::before, html body .sk .sk-section::before { content:''; position:absolute; left:50%; top:-15px; width:230px; height:29px;
+                transform:translateX(-50%); background:url(/sukoon_core/static/img/card_ornament.png) center/contain no-repeat; pointer-events:none; }
+            html body .sk .sk-box, html body .sk .sk-section { margin-top:22px; }
+            html body .sk .row.sk-box { margin-left:0; margin-right:0; }
+
+            /* small labels and status pills: Tenor Sans, petal-cut */
+            html body .sk .sk-eyebrow { font-family:var(--skb-label); font-weight:400; }
+            .sk .table th { font-family:var(--skb-label); font-weight:400; font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; color:#93346a; }
+            html body .sk .sk-badge, html body .sk .badge { background:#ffe3ef; color:#7a2858; border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm);
+                font-family:var(--skb-label); font-weight:400; letter-spacing:.18em; text-transform:uppercase; font-size:.68rem; padding:6px 12px; }
+            html body .sk .sk-pill { border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm); font-family:var(--skb-label); font-weight:400; letter-spacing:.18em; padding:5px 11px; }
+
             .sk .alert { border-radius:0; border:0; border-left:4px solid; }
             .sk .alert-success { background:#dfe8da; color:#2f5d34; border-color:#2f5d34; }
             .sk .alert-danger { background:#ffdcec; color:#9d2155; border-color:#9d2155; }
             .sk .alert-info { background:#fff0f6; color:#4a1c3d; border-color:#ffb9d8; }
-            .sk .table th { font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:#93346a; }
         </style>
     </template>
 </odoo>
