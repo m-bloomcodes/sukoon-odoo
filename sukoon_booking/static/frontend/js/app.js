@@ -33,6 +33,13 @@ async function api(path, body) {
   if (data.reservation) rememberReservation(data.reservation);
   return data;
 }
+function rememberBooking(b) {
+  try {
+    const k = 'sk_trips', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== b.id);
+    l.unshift({ id: b.id, token: b.token, name: b.name, property: b.property, property_id: b.property_id, check_in: b.check_in, check_out: b.check_out, total: b.total, currency: b.currency, state: b.state, state_label: b.state_label, refund_amount: b.refund_amount });
+    localStorage.setItem(k, JSON.stringify(l.slice(0, 20)));
+  } catch (e) { /* storage unavailable – fine */ }
+}
 /* reservations made on this device are kept too: held ones can be paid later, cancelled/expired ones show under Cancelled */
 function rememberReservation(r) {
   try {
@@ -453,17 +460,23 @@ function renderTrips(trips) {
   const filter = others ? `<div class="tbar"><details class="tfilter"><summary class="btn ghost sm" aria-label="Filter trips by date">${esc(tfLabel())} ▾</summary>
       <div class="tf-menu">${Object.entries(TF_LABELS).map(([k, v]) => `<button type="button" class="tf-opt ${TF.preset === k ? 'on' : ''}" data-tf="${k}">${v}</button>`).join('')}
         <form class="tf-custom ${TF.preset === 'custom' ? 'show' : ''}" id="tfc">
-          <div><label for="tff">From</label><input type="date" id="tff" name="from" value="${esc(TF.from)}"></div>
-          <div><label for="tft">To</label><input type="date" id="tft" name="to" value="${esc(TF.to)}"></div>
+          <div><label for="tff">From</label><input type="date" id="tff" name="from" value="${esc(TF.from)}" ${TF.to ? `max="${esc(TF.to)}"` : ''}></div>
+          <div><label for="tft">To</label><input type="date" id="tft" name="to" value="${esc(TF.to)}" ${TF.from ? `min="${esc(TF.from)}"` : ''}></div>
           <button class="btn sm block">Apply</button></form></div></details></div>` : '';
   const hint = ME.role === 'visitor'
     ? `<p class="finep" style="text-align:center">Booked on another device? <a href="${loginUrl()}">Sign in</a> to see all your trips.</p>` : '';
   const empty = !trips.length
-    ? '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'
-    : r && others && !shown ? '<div class="empty">No trips found for those dates. <a href="#" id="tfclear">Clear filter</a></div>' : '';
+    ? '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>' : '';
+  // "Upcoming stays" always answers the guest's main question, even when the answer is "nothing yet"
+  const clear = ' <a href="#" id="tfclear">Clear filter</a>';
+  const noUpcoming = `<div class="tnote" style="text-align:left;font-size:.95rem;margin:10px 0 0">${
+    r && !shown ? `No trips found for those dates.${clear}`
+    : r ? `No upcoming stays for those dates.${clear}`
+    : 'No upcoming stays. Your next getaway will show up here.<br><a class="btn sm" style="margin-top:14px" href="#/">Book a stay</a>'}</div>`;
+  const upcoming = !trips.length ? '' : `<h2 class="tsec">Upcoming stays</h2>${groups.upcoming.length ? groups.upcoming.map(tripCard).join('') : noUpcoming}`;
   app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>${filter}
     ${groups.awaiting.length ? `<h2 class="tsec">Awaiting payment</h2>${groups.awaiting.map(tripCard).join('')}` : ''}
-    ${groups.upcoming.length ? `<h2 class="tsec">Upcoming stays</h2>${groups.upcoming.map(tripCard).join('')}` : ''}
+    ${upcoming}
     ${fold('past', 'Past stays')}${fold('cancelled', 'Cancelled')}${empty}${hint}</div>`;
 
   const set = f => { TF = { ...TF, ...f }; try { sessionStorage.setItem(TF_KEY, JSON.stringify(TF)); } catch (e) { /* ignore */ } renderTrips(trips); };
@@ -473,10 +486,13 @@ function renderTrips(trips) {
     set({ preset: b.dataset.tf, from: '', to: '' });
   }));
   $('#tfc')?.addEventListener('submit', e => {
-    e.preventDefault(); let { from, to } = Object.fromEntries(new FormData(e.target));
-    if (from && to && from > to) [from, to] = [to, from];
+    e.preventDefault(); const { from, to } = Object.fromEntries(new FormData(e.target));
     set(from || to ? { preset: 'custom', from, to } : { preset: 'all', from: '', to: '' });
   });
+  // the calendars only offer valid dates: "To" cannot be before "From", and "From" cannot be after "To"
+  const tff = $('#tff'), tft = $('#tft');
+  tff?.addEventListener('change', () => { tft.min = tff.value; if (tft.value && tff.value && tft.value < tff.value) tft.value = ''; });
+  tft?.addEventListener('change', () => { tff.max = tft.value; });
   $('#tfclear')?.addEventListener('click', e => { e.preventDefault(); set({ preset: 'all', from: '', to: '' }); });
 }
 route();
