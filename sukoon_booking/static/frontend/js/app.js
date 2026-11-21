@@ -30,7 +30,16 @@ async function api(path, body) {
   const data = await r.json().catch(() => ({ ok: false, error: 'Unexpected server response.' }));
   if (!data.ok) throw new Error(data.error || 'Something went wrong.');
   if (data.booking) rememberBooking(data.booking);
+  if (data.reservation) rememberReservation(data.reservation);
   return data;
+}
+/* held reservations (not paid yet) are kept on the device too, so the guest can come back and pay */
+function rememberReservation(r) {
+  try {
+    const k = 'sk_holds', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== r.id);
+    if (r.state === 'held' && r.live) l.unshift({ kind: 'reservation', id: r.id, token: r.token, name: r.name, property: r.property, property_id: r.property_id, check_in: r.check_in, check_out: r.check_out, total: r.total, currency: r.currency, hold_expiry: r.hold_expiry });
+    localStorage.setItem(k, JSON.stringify(l.slice(0, 20)));
+  } catch (e) { /* storage unavailable – fine */ }
 }
 function rememberBooking(b) {
   try {
@@ -374,17 +383,34 @@ async function viewBooking(id, token, flash) {
 
 /* ---------- My trips (bookings made on this device) ---------- */
 async function viewTrips() {
-  let trips = []; try { trips = JSON.parse(localStorage.getItem('sk_trips') || '[]'); } catch (e) { /* ignore */ }
+  let trips = [], holds = [];
+  try { trips = JSON.parse(localStorage.getItem('sk_trips') || '[]'); } catch (e) { /* ignore */ }
+  try { holds = JSON.parse(localStorage.getItem('sk_holds') || '[]'); } catch (e) { /* ignore */ }
+  // drop holds that have expired; the rest are re-checked with the server (paid, cancelled or expired ones disappear)
+  holds = holds.filter(h => !h.hold_expiry || new Date(h.hold_expiry.replace(' ', 'T') + 'Z') > Date.now());
+  holds = (await Promise.all(holds.map(async h => {
+    try { const { reservation: r } = await api(`/reservation/${h.id}?token=${encodeURIComponent(h.token)}`); return r.state === 'held' && r.live ? { ...h, hold_expiry: r.hold_expiry } : null; }
+    catch (e) { return null; }
+  }))).filter(Boolean);
+  try { localStorage.setItem('sk_holds', JSON.stringify(holds)); } catch (e) { /* ignore */ }
   await meReady;
   if (ME.role !== 'visitor') {
-    try { const r = await api('/my_trips'); const seen = new Set(trips.map(t => t.id)); r.trips.forEach(t => { if (!seen.has(t.id)) trips.push(t); }); } catch (e) { /* show what we have */ }
+    try {
+      const r = await api('/my_trips');
+      const key = t => (t.kind || 'booking') + t.id, seen = new Set([...holds, ...trips].map(key));
+      r.trips.forEach(t => { if (seen.has(key(t))) return; (t.kind === 'reservation' ? holds : trips).push(t); });
+    } catch (e) { /* show what we have */ }
   }
+  const left = t => { const ms = new Date(t.hold_expiry.replace(' ', 'T') + 'Z') - Date.now(); return ms > 0 ? `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m left to pay` : 'expired'; };
+  const holdCards = holds.map(t => `<a class="panel trip" href="#/reservation/${t.id}/${t.token}">
+      <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)} · ${left(t)}</p><h3 style="margin:0">${esc(t.property)}</h3>
+      <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status warn">Awaiting payment</span></a>`).join('');
   const hint = ME.role === 'visitor'
     ? `<p class="finep" style="text-align:center">Booked on another device? <a href="${loginUrl()}">Sign in</a> to see all your trips.</p>` : '';
   app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>
-    ${trips.length ? trips.map(t => `<a class="panel trip" href="#/booking/${t.id}/${t.token}">
+    ${holdCards}${trips.length ? trips.map(t => `<a class="panel trip" href="#/booking/${t.id}/${t.token}">
       <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)}</p><h3 style="margin:0">${esc(t.property)}</h3>
       <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status ok">${esc(t.state_label)}</span></a>`).join('')
-      : '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}${hint}</div>`;
+      : holds.length ? '' : '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}${hint}</div>`;
 }
 route();
