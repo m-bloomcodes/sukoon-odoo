@@ -46,9 +46,9 @@
       <a href="/" class="home-link" title="Back to the Sukoon home page">&larr; Home</a>
       <a href="#/" data-nav="stays">Stays</a>
       <a href="#/trips" data-nav="trips">My trips</a>
-      <a href="/sukoon/register-property" data-for="visitor owner">List your property</a>
+      <a href="/sukoon/register-property" data-for="owner" hidden>List your property</a>
       <a href="/sukoon/my-properties" data-for="owner" hidden>My properties</a>
-      <a href="/sukoon/report" data-for="guest owner staff" hidden>Report an issue</a>
+      <a href="/sukoon/report" id="reportlink">Report an issue</a>
       <a href="/contactus">Contact us</a>
     </nav>
     <a class="btn ghost sm" id="auth" href="/web/login">Sign in</a>
@@ -64,6 +64,6 @@
 
   <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="js/hero.js?v=17"></script>
-  <script src="js/app.js?v=11"></script>
+  <script src="js/app.js?v=12"></script>
 </body>
 </html>
