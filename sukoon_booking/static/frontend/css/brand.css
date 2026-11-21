@@ -1,0 +1,54 @@
+/* Guest site, following the Brand Identity Guide (loaded after style.css and hero.css).
+   Fonts, buttons, cards and status pills only; the page colours stay exactly as they were.
+   The shared fonts and brand colours come from /sukoon_core/static/src/brand/brand.css. */
+
+/* ---------- fonts ---------- */
+:root{
+  --serif: var(--skb-serif);      /* Bodoni Moda: page and section titles */
+  --sans: var(--skb-sans);        /* Jost: reading text, forms */
+  --px: var(--skb-label);         /* Tenor Sans: small uppercase labels */
+}
+.splash .px{font-family:'Pixelify Sans','Courier New',monospace}   /* the pixel petal stays the rare Pixel Petals accent */
+h1{font-family:var(--skb-display);font-weight:400;letter-spacing:.005em}   /* big headings */
+.hero-content h1{font-family:var(--skb-display);font-weight:400}
+label,.lbl,.crumbs span,.back,.cal-grid .dow,.loading{font-weight:400;letter-spacing:.18em}
+
+/* ---------- buttons: petal-cut pastels (two opposite corners cut like a petal) ---------- */
+.btn{position:relative;border:0;border-radius:0 var(--skb-r) 0 var(--skb-r);
+  background:var(--skb-nude);color:var(--skb-plum);font:700 .74rem var(--skb-sans);letter-spacing:.18em;
+  padding:14px 30px 14px 24px;transition:filter .15s,transform .1s}
+.btn::after{content:'\2726';position:absolute;top:4px;right:10px;font-size:.7rem;color:var(--skb-cream);letter-spacing:0}  /* the main action's sparkle */
+.btn:hover{background:var(--skb-nude);color:var(--skb-plum);filter:brightness(.95)}
+.btn.sm{padding:10px 20px 10px 16px;border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm)}
+.btn.sm::after{top:1px;right:6px;font-size:.6rem}
+/* secondary buttons carry no sparkle */
+.btn.ghost,.btn.danger,.pcard .btn.sm,a.btn.ghost[href^="/sukoon/report"]{padding-right:24px}
+.btn.ghost::after,.btn.danger::after,.pcard .btn.sm::after{content:none}
+.btn.ghost,.btn.ghost:hover{background:var(--skb-honey);color:var(--skb-plum)}               /* Honey Taupe */
+.pcard .btn.sm,.pcard .btn.sm:hover{background:var(--skb-apricot);color:var(--skb-plum);padding-right:16px}  /* "View": Apricot Petal */
+.btn.danger,.btn.danger:hover{background:var(--skb-jade);color:var(--skb-cream)}               /* Jade Skies */
+a.btn.ghost[href^="/sukoon/report"],a.btn.ghost[href^="/sukoon/report"]:hover{background:var(--skb-jade);color:var(--skb-cream)}  /* Report an issue */
+.hero-cta,.hero-cta:hover{background:var(--skb-nude);color:var(--skb-plum)}
+.chip-btn{border-width:1px;border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm);font-family:var(--skb-sans)}
+
+/* ---------- inputs: 1 px pink line, Orchid Plum when focused ---------- */
+input,select,textarea{border-width:1px;font-family:var(--skb-sans)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--skb-orchid)}
+
+/* ---------- cards: 1 px pink line, no shadow, and the rose ornament on top ---------- */
+.reserve,.panel{box-shadow:none;border:1px solid var(--skb-line);position:relative}
+.reserve::before,.panel:not(.trip)::before{content:'';position:absolute;left:50%;top:-15px;width:230px;height:29px;transform:translateX(-50%);
+  background:url(/sukoon_core/static/img/card_ornament.png) center/contain no-repeat;pointer-events:none}
+.panel:not(.trip){margin-top:30px}            /* room for the rose ornament above each card */
+.prop .reserve{margin-top:16px}
+.trip.panel{margin-top:14px}
+#mapbox{box-shadow:none;border:1px solid var(--skb-line)}
+
+/* ---------- status pills: petal-cut, Tenor Sans, with a small petal icon ---------- */
+.status{border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm);font:400 .68rem var(--skb-label);letter-spacing:.18em;padding:6px 12px 6px 10px}
+.status::before{content:'';display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;background:center/contain no-repeat}
+.status.ok{background:var(--skb-nude);color:var(--skb-plum)} .status.ok::before{background-image:var(--skb-ic-flower)}       /* confirmed */
+.status.warn{background:var(--skb-honey);color:var(--skb-plum)} .status.warn::before{background-image:var(--skb-ic-petal)}    /* pending */
+.status.mauve{background:var(--skb-willow);color:var(--skb-plum-dark)} .status.mauve::before{background-image:var(--skb-ic-drop)} /* in progress / done */
+.status.bad{background:var(--skb-apricot);color:var(--skb-plum)} .status.bad::before{background-image:var(--skb-ic-petal)}    /* cancelled / expired */
+.pill{border-radius:0 var(--skb-r-sm) 0 var(--skb-r-sm);font:400 .72rem var(--skb-label);letter-spacing:.14em;text-transform:uppercase}

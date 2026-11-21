@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Admin shown as "Sukoon Admin" with a Sukoon flower picture (see models/admin_brand.py) -->
+    <function model="res.users" name="_sukoon_brand_admin"/>
+</odoo>

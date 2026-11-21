@@ -1,0 +1,6 @@
+Fonts in this folder (all under the SIL Open Font License 1.1, free to use and bundle):
+- Bodoni Moda   (c) Indestructible Type - headings
+- Jost          (c) Indestructible Type - body text
+- Tenor Sans    (c) Denis Masharov - small uppercase labels and pills
+- Cherry Swash  (c) Natalia Kasatkina - big display headings, a free stand-in for "Wishful" from the brand guide
+Source: Google Fonts, via the fontsource packages. Full licence: https://openfontlicense.org

@@ -1,0 +1,145 @@
+// Sukoon back office, following the Brand Identity Guide (fonts, petal-cut pastel buttons, cards, status pills).
+// Only active inside the Sukoon app: app_class.js puts "o_sukoon_app" on <body> while Sukoon is open.
+// Colours of the pages stay soft and cream like the themed pages; nothing here changes how anything works.
+
+$skb-petal: 0 var(--skb-r) 0 var(--skb-r);
+$skb-petal-sm: 0 var(--skb-r-sm) 0 var(--skb-r-sm);
+
+@mixin skb-button($bg, $fg) {
+    background: $bg; border: 0; color: $fg;
+    &:hover, &:focus, &:active, &.active { background: $bg; color: $fg; filter: brightness(.95); box-shadow: none; }
+}
+
+@mixin skb-button-base {
+    position: relative;
+    font-family: var(--skb-sans); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 11.5px;
+    border-radius: $skb-petal; padding: 8px 18px; box-shadow: none;
+    transition: filter .15s, transform .1s;
+    &:active { transform: translateY(1px); }
+}
+
+@mixin skb-pill($bg, $fg) {
+    background: $bg !important; color: $fg !important;   // over Bootstrap's text-bg-* helpers
+}
+
+// ============================================================================================
+// 1. Odoo's own screens inside the Sukoon app (lists, forms, calendar, dialogs)
+// ============================================================================================
+body.o_sukoon_app {
+    // top bar in the brand's deep plum
+    .o_main_navbar {
+        background: var(--skb-plum); border-bottom-color: var(--skb-plum);
+        font-family: var(--skb-sans);
+        --NavBar-entry-backgroundColor: var(--skb-plum);
+        --NavBar-entry-backgroundColor--hover: #4f2244;
+        --NavBar-entry-backgroundColor--focus: #4f2244;
+        --NavBar-entry-backgroundColor--active: #5a2a4e;
+        .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle { background: var(--skb-plum);
+            &:hover, &:focus, &.show, &.active { background: #4f2244; } }
+        .o_menu_brand { font-family: var(--skb-serif); font-size: 1.15rem; letter-spacing: .01em; }
+    }
+
+    // fonts: Jost for reading, Bodoni Moda for titles, Tenor Sans for small uppercase labels
+    .o_action_manager, .modal-content { font-family: var(--skb-sans); }
+    .o_control_panel .o_breadcrumb .active, .o_control_panel .o_last_breadcrumb_item {
+        font-family: var(--skb-serif); font-weight: 500; font-size: 1.3rem; color: var(--skb-plum);
+    }
+    .o_form_view .oe_title h1, .o_form_view .oe_title .h1 { font-family: var(--skb-serif); font-weight: 500; color: var(--skb-plum); }
+    .o_form_view .o_horizontal_separator, .o_form_view .o_group .o_horizontal_separator {
+        font-family: var(--skb-label); font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: #93346a;
+    }
+    .o_form_view .o_form_sheet .o_form_label {
+        font-family: var(--skb-label); font-weight: 400; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--skb-plum);
+    }
+    .o_list_renderer thead th, .o_list_renderer thead th .o_column_title {
+        font-family: var(--skb-label); font-weight: 400; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: #93346a;
+    }
+    .o_notebook .nav-link { font-family: var(--skb-label); letter-spacing: .14em; text-transform: uppercase; font-size: 12px; }
+    .o_statusbar_status .o_arrow_button { font-family: var(--skb-label); letter-spacing: .1em; text-transform: uppercase; font-size: 11.5px; }
+
+    // page colours: cream around white cards, like the themed pages
+    .o_action_manager .o_content, .o_control_panel, .o_form_view .o_form_sheet_bg { background-color: #fffaf0; }
+
+    // cards: the form "sheet" gets a 1 px pink line, no shadow, square corners, and the rose ornament on top
+    .o_form_view:not(.o_xxs_form_view) .o_form_sheet_bg > .o_form_sheet {
+        position: relative; border: 1px solid var(--skb-line); border-radius: 0; box-shadow: none; margin-top: 22px;
+        &::before {
+            content: ''; position: absolute; left: 50%; top: -15px; width: 230px; height: 29px; transform: translateX(-50%);
+            background: url(/sukoon_core/static/img/card_ornament.png) center / contain no-repeat; pointer-events: none;
+        }
+    }
+    .modal .o_form_view .o_form_sheet_bg > .o_form_sheet::before { display: none; }
+    .o_list_renderer { background: #fff; }
+
+    // inputs: 1 px pink line, Orchid Plum when focused
+    .o_searchview { border: 1px solid var(--skb-line); border-radius: 0; }
+    .o_searchview:focus-within { border-color: var(--skb-orchid); }
+    .o_form_view .o_input:focus, .o_form_view .o_field_widget input:focus, .o_form_view .o_field_widget textarea:focus,
+    .modal .o_input:focus { border-color: var(--skb-orchid); }
+
+    // buttons with words on them: petal-cut pastels (icon-only buttons stay as they are)
+    .o_control_panel_main_buttons .btn,
+    .o_form_statusbar .o_statusbar_buttons .btn,
+    .o_form_sheet .btn:not(.oe_stat_button):not(.btn-link):not(.dropdown-toggle),
+    .modal-footer .btn:not(.btn-link),
+    .o-mail-Chatter-topbar .btn:not(.btn-link):not(.o-mail-Chatter-searchButton):not(.o-mail-Chatter-attachFiles):not(.o-mail-Chatter-follow) {
+        @include skb-button-base;
+        &.btn-primary { @include skb-button(var(--skb-nude), var(--skb-plum)); padding-right: 28px; }
+        &.btn-primary::after { content: '\2726'; position: absolute; top: 3px; right: 9px; font-size: 10px; color: var(--skb-cream); letter-spacing: 0; }
+        &.btn-secondary, &.btn-light, &.btn-outline-secondary { @include skb-button(var(--skb-honey), var(--skb-plum)); }
+        &.btn-success { @include skb-button(var(--skb-willow), var(--skb-plum-dark)); }
+        &.btn-danger, &.btn-outline-danger { @include skb-button(var(--skb-jade), var(--skb-cream)); }
+        &.btn-warning, &.btn-info, &.btn-outline-primary { @include skb-button(var(--skb-apricot), var(--skb-plum)); }
+    }
+
+    // status pills: petal-cut, Tenor Sans, the guide's pastel per meaning, with a small petal icon
+    .o_field_badge .badge, .o_field_widget .badge.rounded-pill, .o_list_renderer .badge.rounded-pill {
+        border-radius: $skb-petal-sm !important; font-family: var(--skb-label); font-weight: 400; letter-spacing: .14em;
+        text-transform: uppercase; font-size: 10.5px; padding: 5px 11px 5px 10px; line-height: 1.3;
+        &::before { content: ''; display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -2px;
+            background: center / contain no-repeat; }
+        &.text-bg-success, &.text-bg-primary { @include skb-pill(var(--skb-nude), var(--skb-plum)); &::before { background-image: var(--skb-ic-flower); } }
+        &.text-bg-warning { @include skb-pill(var(--skb-honey), var(--skb-plum)); &::before { background-image: var(--skb-ic-petal); } }
+        &.text-bg-info { @include skb-pill(var(--skb-willow), var(--skb-plum-dark)); &::before { background-image: var(--skb-ic-drop); } }
+        &.text-bg-danger { @include skb-pill(var(--skb-apricot), var(--skb-plum)); &::before { background-image: var(--skb-ic-petal); } }
+        &.text-bg-300, &.text-bg-muted, &.text-bg-secondary { @include skb-pill(#fff, var(--skb-plum)); box-shadow: inset 0 0 0 1px var(--skb-line);
+            &::before { background-image: var(--skb-ic-petal); } }
+    }
+}
+
+// ============================================================================================
+// 2. The team's own themed pages (DTCM Permits, Reminder log, Taskboard): same page colours,
+//    only the fonts, buttons, cards and pills follow the guide. Their own files are not changed.
+// ============================================================================================
+.o_web_client .o_sk_dash, .o_web_client .o_sk_task {
+    --sk-serif: var(--skb-serif);
+    --sk-sans: var(--skb-sans);
+
+    h1 { font-family: var(--skb-display); font-weight: 400; font-size: 46px; letter-spacing: .005em; }
+    .sk-eyebrow, .sk-stat-label, .sk-th { font-family: var(--skb-label); font-weight: 400; }
+    .sk-chip { font-family: var(--skb-sans); border-width: 1px; border-radius: $skb-petal-sm; }
+    .sk-search, .sk-sort { border-width: 1px; }
+
+    // cards: 1 px pink line instead of a shadow (the coloured top line of each number card stays)
+    .sk-stat { box-shadow: none; border: 1px solid var(--skb-line); border-top: 4px solid var(--c);
+        &:hover { box-shadow: none; } }
+    .sk-panel, .sk-banner { box-shadow: none; border: 1px solid var(--skb-line); }
+    .sk-banner { border-left: 5px solid var(--sk-red); }
+
+    // status pills: petal-cut, Tenor Sans (their colours stay, each one means a different state)
+    .sk-pill { border-radius: $skb-petal-sm; font-family: var(--skb-label); font-weight: 400; letter-spacing: .16em; padding: 5px 11px; }
+    .sk-new-tag { border-radius: 0 7px 0 7px; font-family: var(--skb-label); font-weight: 400; }
+
+    // buttons: petal-cut pastels
+    .sk-btn {
+        @include skb-button-base;
+        padding: 8px 14px;
+        @include skb-button(var(--skb-nude), var(--skb-plum));
+        &:disabled { opacity: .5; filter: none; }
+    }
+    .sk-btn:not(.sk-btn--light):not(.sk-btn--ghost-danger):not(.sk-btn--icon) { padding-right: 26px;
+        &::after { content: '\2726'; position: absolute; top: 2px; right: 8px; font-size: 10px; color: var(--skb-cream); letter-spacing: 0; } }
+    .sk-btn--light { @include skb-button(var(--skb-apricot), var(--skb-plum)); }
+    .sk-btn--ghost-danger { @include skb-button(var(--skb-jade), var(--skb-cream)); }
+    .sk-btn--icon { @include skb-button(var(--skb-honey), var(--skb-plum)); }
+}
