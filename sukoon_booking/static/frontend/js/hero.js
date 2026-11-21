@@ -24,7 +24,11 @@
   // folder of the front end, worked out from where this script was loaded (so img/ files are found from any page)
   const BASE = (() => { try { const s = document.currentScript && document.currentScript.src; return s ? s.replace(/js\/hero\.js.*$/, '') : ''; } catch (e) { return ''; } })();
   let cur = null;
-  let revealPlayed = false;     // true once the gate-reveal video has been started during this page load
+  // true once the gate-reveal video has played in this browser tab (kept in sessionStorage, so coming back to Stays
+  // from another page, e.g. Report an issue, shows the sea view straight away instead of replaying the walk)
+  let revealPlayed = false;
+  try { revealPlayed = sessionStorage.getItem('sk_reveal_seen') === '1'; } catch (e) { /* private mode: play it */ }
+  const markRevealPlayed = () => { revealPlayed = true; try { sessionStorage.setItem('sk_reveal_seen', '1'); } catch (e) { /* ignore */ } };
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rng = seed => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;   // same scene every visit
@@ -479,11 +483,11 @@ void main() {
     // Wide screens, first visit this session: play the gate-reveal video once, then hold on the sea view.
     // Everyone else (phones, reduced motion, repeat visits): show the sea view straight away.
     const wide = window.matchMedia && window.matchMedia('(min-width: 721px)').matches;
-    // 'revealPlayed' lives in memory only: a refresh or a new tab plays the reveal again,
-    // but coming back to Stays from another page of the site (no reload) skips straight to the sea view.
-    // Arriving from the Home page's "I'm a guest" card: the walk plays full screen, then settles into this hero.
+    // The reveal plays once per browser tab: coming back to Stays later (from Report an issue, a refresh, ...) skips
+    // straight to the sea view. A new tab or window plays it again.
+    // Arriving from the Home page's "I'm a guest" card always finishes the walk the guest just started there.
     const walk = document.getElementById('walk');
-    if (walk && document.documentElement.classList.contains('walking') && !revealPlayed) { startWalkMode(st, walk); return; }
+    if (walk && document.documentElement.classList.contains('walking')) { startWalkMode(st, walk); return; }
     if (moving && wide && !revealPlayed) startRevealMode(st); else showEnd(st);
   }
 
@@ -491,7 +495,7 @@ void main() {
   const SETTLE = 0.9;                           // seconds: the full-screen video glides into the hero box during the last 0.9 s
   function startWalkMode(st, box) {
     const { hero, scene } = st;
-    revealPlayed = true;
+    markRevealPlayed();
     hero.classList.add('intro');                                                // text waits for the end
     scene.classList.add('has-end'); st.px = .5;                                 // under the video: the final sea picture, ready
     const html = document.documentElement, ended = html.classList.contains('walk-end');
@@ -552,7 +556,7 @@ void main() {
   function startRevealMode(st) {
     const { hero, scene } = st;
     hero.classList.add('intro');                                                // text hidden until the gate opens
-    revealPlayed = true;
+    markRevealPlayed();
     const v = document.createElement('video');
     v.className = 'hero-video'; v.src = HERO_VIDEO;
     v.muted = true; v.loop = false; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
