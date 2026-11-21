@@ -91,6 +91,12 @@ class SukoonApi(http.Controller):
             'simulated': request.env['sukoon.payment.service'].sudo().is_simulated(),
         }
 
+    def _reservation_trip(self, r):
+        """A held reservation shaped like a trip, for the My trips list."""
+        d = self._reservation_dict(r)
+        d.update(kind='reservation', state_label=_('Awaiting payment'))
+        return d
+
     def _res(self, rid, token):
         r = request.env['sukoon.reservation'].sudo().browse(rid).exists()
         if not r or not token or not consteq(r.access_token or '', token):
@@ -129,8 +135,13 @@ class SukoonApi(http.Controller):
         user = request.env.user
         if user._is_public():
             return _ok({'trips': []})
-        bookings = request.env['sukoon.booking'].sudo().search([('guest_id', '=', user.partner_id.id)], limit=50)
-        return _ok({'trips': [self._booking_dict(b) for b in bookings]})
+        partner = user.partner_id.id
+        # reservations still on hold (not paid yet) come first, so the guest can go back and pay
+        held = request.env['sukoon.reservation'].sudo().search(
+            [('guest_id', '=', partner), ('state', '=', 'held'), ('hold_expiry', '>', fields.Datetime.now())],
+            order='hold_expiry asc', limit=20)
+        bookings = request.env['sukoon.booking'].sudo().search([('guest_id', '=', partner)], limit=50)
+        return _ok({'trips': [self._reservation_trip(r) for r in held] + [self._booking_dict(b) for b in bookings]})
 
     @http.route('/sukoon/api/home_stats', type='http', auth='public', methods=['GET'], cors=CORS)
     def home_stats(self, **kw):
