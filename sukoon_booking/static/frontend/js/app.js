@@ -1,4 +1,4 @@
-/* Sukoon guest front end – plain JavaScript, no framework (Dreamweaver / VS Code friendly).
+/* Sukoon guest front end – plain JavaScript
    It talks to the Odoo application layer through /sukoon/api/* (JSON).
    To run it from another server set window.SUKOON_API = 'http://localhost:8069' before this script. */
 const API = window.SUKOON_API || '';
@@ -33,18 +33,11 @@ async function api(path, body) {
   if (data.reservation) rememberReservation(data.reservation);
   return data;
 }
-/* held reservations (not paid yet) are kept on the device too, so the guest can come back and pay */
+/* reservations made on this device are kept too: held ones can be paid later, cancelled/expired ones show under Cancelled */
 function rememberReservation(r) {
   try {
     const k = 'sk_holds', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== r.id);
-    if (r.state === 'held' && r.live) l.unshift({ kind: 'reservation', id: r.id, token: r.token, name: r.name, property: r.property, property_id: r.property_id, check_in: r.check_in, check_out: r.check_out, total: r.total, currency: r.currency, hold_expiry: r.hold_expiry });
-    localStorage.setItem(k, JSON.stringify(l.slice(0, 20)));
-  } catch (e) { /* storage unavailable – fine */ }
-}
-function rememberBooking(b) {
-  try {
-    const k = 'sk_trips', l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x.id !== b.id);
-    l.unshift({ id: b.id, token: b.token, name: b.name, property: b.property, property_id: b.property_id, check_in: b.check_in, check_out: b.check_out, total: b.total, currency: b.currency, state_label: b.state_label });
+    if (r.state !== 'confirmed') l.unshift({ kind: 'reservation', id: r.id, token: r.token, name: r.name, property: r.property, property_id: r.property_id, check_in: r.check_in, check_out: r.check_out, total: r.total, currency: r.currency, state: r.state, live: r.live, hold_expiry: r.hold_expiry });
     localStorage.setItem(k, JSON.stringify(l.slice(0, 20)));
   } catch (e) { /* storage unavailable – fine */ }
 }
@@ -381,36 +374,109 @@ async function viewBooking(id, token, flash) {
   $('#payextra')?.addEventListener('click', () => post('pay', {}));
 }
 
-/* ---------- My trips (bookings made on this device) ---------- */
+/* ---------- My trips: awaiting payment, upcoming, past and cancelled, with a date filter ---------- */
+const TF_KEY = 'sk_trip_filter', TF_LABELS = { all: 'All dates', d30: 'Next 30 days', month: 'This month', m3: 'Next 3 months', custom: 'Custom…' };
+let TF = (() => { try { return { preset: 'all', from: '', to: '', ...JSON.parse(sessionStorage.getItem(TF_KEY) || '{}') }; } catch (e) { return { preset: 'all', from: '', to: '' }; } })();
+const tripOpen = new Set();                         // which collapsed sections the guest opened (kept while filtering)
+const addMonths = (s, n) => { const d = parse(s); d.setUTCMonth(d.getUTCMonth() + n); return iso(d); };
+function tfRange() {
+  const t = cfg.today;
+  if (TF.preset === 'd30') return [t, addDays(t, 30)];
+  if (TF.preset === 'month') { const first = t.slice(0, 8) + '01'; return [first, addDays(addMonths(first, 1), -1)]; }
+  if (TF.preset === 'm3') return [t, addMonths(t, 3)];
+  if (TF.preset === 'custom' && (TF.from || TF.to)) return [TF.from, TF.to];
+  return null;
+}
+function tfLabel() {
+  if (TF.preset !== 'custom') return TF_LABELS[TF.preset] || TF_LABELS.all;
+  if (TF.from && TF.to) return `${short(TF.from)} – ${short(TF.to)}`;
+  return TF.from ? `From ${short(TF.from)}` : TF.to ? `Until ${short(TF.to)}` : TF_LABELS.all;
+}
+// a stay matches if any night of it falls inside the range
+const inRange = (t, r) => !r || ((!r[0] || t.check_out > r[0]) && (!r[1] || t.check_in <= r[1]));
+const hoursLeft = t => { const ms = new Date(t.hold_expiry.replace(' ', 'T') + 'Z') - Date.now(); return ms > 0 ? `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m left to pay` : 'expired'; };
+function tripGroup(t) {
+  if (t.kind === 'reservation') return t.state === 'held' && t.live ? 'awaiting' : 'cancelled';
+  if (t.state === 'cancelled' || t.state_label === 'Cancelled') return 'cancelled';
+  if (t.state === 'completed' || t.check_out <= cfg.today) return 'past';
+  return 'upcoming';
+}
+function tripCard(t) {
+  const res = t.kind === 'reservation', g = tripGroup(t);
+  const href = res ? `#/reservation/${t.id}/${t.token}` : `#/booking/${t.id}/${t.token}`;
+  const cls = g === 'awaiting' ? 'warn' : g === 'cancelled' ? 'bad' : g === 'past' ? 'mauve'
+    : ({ confirmed: 'ok', checked_in: 'ok', payment_due: 'warn', modification_requested: 'warn' }[t.state] || 'ok');
+  const label = g === 'awaiting' ? 'Awaiting payment' : res ? (t.state === 'cancelled' ? 'Reservation cancelled' : 'Hold expired') : t.state_label;
+  const note = g === 'awaiting' ? hoursLeft(t)
+    : res ? 'Deposit hold released – nothing was charged.'
+    : g === 'cancelled' && t.refund_amount ? `Refund: ${money(t.refund_amount, t.currency)}` : '';
+  return `<a class="panel trip" href="${href}">
+      <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)}</p><h3 style="margin:0">${esc(t.property)}</h3>
+      <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div>
+      ${note ? `<div class="tnote">${esc(note)}</div>` : ''}</div><span class="status ${cls}">${esc(label)}</span></a>`;
+}
+
 async function viewTrips() {
-  let trips = [], holds = [];
-  try { trips = JSON.parse(localStorage.getItem('sk_trips') || '[]'); } catch (e) { /* ignore */ }
-  try { holds = JSON.parse(localStorage.getItem('sk_holds') || '[]'); } catch (e) { /* ignore */ }
-  // drop holds that have expired; the rest are re-checked with the server (paid, cancelled or expired ones disappear)
-  holds = holds.filter(h => !h.hold_expiry || new Date(h.hold_expiry.replace(' ', 'T') + 'Z') > Date.now());
-  holds = (await Promise.all(holds.map(async h => {
-    try { const { reservation: r } = await api(`/reservation/${h.id}?token=${encodeURIComponent(h.token)}`); return r.state === 'held' && r.live ? { ...h, hold_expiry: r.hold_expiry } : null; }
-    catch (e) { return null; }
-  }))).filter(Boolean);
-  try { localStorage.setItem('sk_holds', JSON.stringify(holds)); } catch (e) { /* ignore */ }
+  const read = k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } };
+  // refresh what this device remembers, so a cancellation approved by reception or an expired hold shows correctly
+  const fresh = async (list, path, key) => (await Promise.all(list.map(async t => {
+    try { const d = await api(`/${path}/${t.id}?token=${encodeURIComponent(t.token)}`); return { ...t, ...d[key] }; }
+    catch (e) { return e.message === 'Not found.' ? null : t; }       // offline: keep what we had
+  }))).filter(t => t && !(t.kind === 'reservation' && t.state === 'confirmed'));
+  const [res, bks] = await Promise.all([
+    fresh(read('sk_holds'), 'reservation', 'reservation').then(l => l.map(t => ({ ...t, kind: 'reservation' }))),
+    fresh(read('sk_trips'), 'booking', 'booking').then(l => l.map(t => ({ ...t, kind: 'booking' }))),
+  ]);
+  try { localStorage.setItem('sk_holds', JSON.stringify(res.map(({ kind, id, token, name, property, property_id, check_in, check_out, total, currency, state, live, hold_expiry }) => ({ kind, id, token, name, property, property_id, check_in, check_out, total, currency, state, live, hold_expiry })))); } catch (e) { /* ignore */ }
+  const all = new Map([...res, ...bks].map(t => [t.kind + t.id, t]));
   await meReady;
   if (ME.role !== 'visitor') {
-    try {
-      const r = await api('/my_trips');
-      const key = t => (t.kind || 'booking') + t.id, seen = new Set([...holds, ...trips].map(key));
-      r.trips.forEach(t => { if (seen.has(key(t))) return; (t.kind === 'reservation' ? holds : trips).push(t); });
-    } catch (e) { /* show what we have */ }
+    try { (await api('/my_trips')).trips.forEach(t => { t.kind = t.kind || 'booking'; all.set(t.kind + t.id, { ...all.get(t.kind + t.id), ...t }); }); }
+    catch (e) { /* show what we have */ }
   }
-  const left = t => { const ms = new Date(t.hold_expiry.replace(' ', 'T') + 'Z') - Date.now(); return ms > 0 ? `${Math.floor(ms / 36e5)}h ${Math.floor(ms % 36e5 / 6e4)}m left to pay` : 'expired'; };
-  const holdCards = holds.map(t => `<a class="panel trip" href="#/reservation/${t.id}/${t.token}">
-      <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)} · ${left(t)}</p><h3 style="margin:0">${esc(t.property)}</h3>
-      <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status warn">Awaiting payment</span></a>`).join('');
+  renderTrips([...all.values()]);
+}
+
+function renderTrips(trips) {
+  const r = tfRange(), groups = { awaiting: [], upcoming: [], past: [], cancelled: [] };
+  trips.forEach(t => groups[tripGroup(t)].push(t));
+  const others = groups.upcoming.length + groups.past.length + groups.cancelled.length;
+  // awaiting payment is never hidden by the filter: those holds have a deadline
+  ['upcoming', 'past', 'cancelled'].forEach(g => { groups[g] = groups[g].filter(t => inRange(t, r)); });
+  groups.awaiting.sort((a, b) => a.hold_expiry.localeCompare(b.hold_expiry));
+  groups.upcoming.sort((a, b) => a.check_in.localeCompare(b.check_in));
+  groups.past.sort((a, b) => b.check_in.localeCompare(a.check_in));
+  groups.cancelled.sort((a, b) => b.check_in.localeCompare(a.check_in));
+  const shown = groups.upcoming.length + groups.past.length + groups.cancelled.length;
+  const fold = (key, title) => groups[key].length ? `<details class="tgroup" data-g="${key}" ${tripOpen.has(key) ? 'open' : ''}>
+      <summary>${title} (${groups[key].length})</summary>${groups[key].map(tripCard).join('')}</details>` : '';
+  const filter = others ? `<div class="tbar"><details class="tfilter"><summary class="btn ghost sm" aria-label="Filter trips by date">${esc(tfLabel())} ▾</summary>
+      <div class="tf-menu">${Object.entries(TF_LABELS).map(([k, v]) => `<button type="button" class="tf-opt ${TF.preset === k ? 'on' : ''}" data-tf="${k}">${v}</button>`).join('')}
+        <form class="tf-custom ${TF.preset === 'custom' ? 'show' : ''}" id="tfc">
+          <div><label for="tff">From</label><input type="date" id="tff" name="from" value="${esc(TF.from)}"></div>
+          <div><label for="tft">To</label><input type="date" id="tft" name="to" value="${esc(TF.to)}"></div>
+          <button class="btn sm block">Apply</button></form></div></details></div>` : '';
   const hint = ME.role === 'visitor'
     ? `<p class="finep" style="text-align:center">Booked on another device? <a href="${loginUrl()}">Sign in</a> to see all your trips.</p>` : '';
-  app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>
-    ${holdCards}${trips.length ? trips.map(t => `<a class="panel trip" href="#/booking/${t.id}/${t.token}">
-      <img src="${API}/sukoon/img/${t.property_id}" alt=""><div><p class="px">${esc(t.name)}</p><h3 style="margin:0">${esc(t.property)}</h3>
-      <div style="color:var(--muted)">${short(t.check_in)} → ${short(t.check_out)} · ${money(t.total, t.currency)}</div></div><span class="status ok">${esc(t.state_label)}</span></a>`).join('')
-      : holds.length ? '' : '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'}${hint}</div>`;
+  const empty = !trips.length
+    ? '<div class="empty">Your bookings appear here.<br><a class="btn" style="margin-top:18px" href="#/">Book a stay</a></div>'
+    : r && others && !shown ? '<div class="empty">No trips found for those dates. <a href="#" id="tfclear">Clear filter</a></div>' : '';
+  app.innerHTML = `<div class="wrap center"><p class="px">Welcome back</p><h1>My trips</h1>${filter}
+    ${groups.awaiting.length ? `<h2 class="tsec">Awaiting payment</h2>${groups.awaiting.map(tripCard).join('')}` : ''}
+    ${groups.upcoming.length ? `<h2 class="tsec">Upcoming stays</h2>${groups.upcoming.map(tripCard).join('')}` : ''}
+    ${fold('past', 'Past stays')}${fold('cancelled', 'Cancelled')}${empty}${hint}</div>`;
+
+  const set = f => { TF = { ...TF, ...f }; try { sessionStorage.setItem(TF_KEY, JSON.stringify(TF)); } catch (e) { /* ignore */ } renderTrips(trips); };
+  $$('.tgroup').forEach(d => d.addEventListener('toggle', () => { d.open ? tripOpen.add(d.dataset.g) : tripOpen.delete(d.dataset.g); }));
+  $$('[data-tf]').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.tf === 'custom') { $('#tfc').classList.add('show'); $$('.tf-opt').forEach(x => x.classList.toggle('on', x === b)); $('#tff').focus(); return; }
+    set({ preset: b.dataset.tf, from: '', to: '' });
+  }));
+  $('#tfc')?.addEventListener('submit', e => {
+    e.preventDefault(); let { from, to } = Object.fromEntries(new FormData(e.target));
+    if (from && to && from > to) [from, to] = [to, from];
+    set(from || to ? { preset: 'custom', from, to } : { preset: 'all', from: '', to: '' });
+  });
+  $('#tfclear')?.addEventListener('click', e => { e.preventDefault(); set({ preset: 'all', from: '', to: '' }); });
 }
 route();
