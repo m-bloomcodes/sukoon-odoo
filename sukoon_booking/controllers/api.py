@@ -92,9 +92,13 @@ class SukoonApi(http.Controller):
         }
 
     def _reservation_trip(self, r):
-        """A held reservation shaped like a trip, for the My trips list."""
+        """A reservation shaped like a trip, for the My trips list."""
         d = self._reservation_dict(r)
-        d.update(kind='reservation', state_label=_('Awaiting payment'))
+        d['kind'] = 'reservation'
+        if not d['live'] and r.state == 'held':
+            d['state_label'] = _('Expired')
+        elif d['live']:
+            d['state_label'] = _('Awaiting payment')
         return d
 
     def _res(self, rid, token):
@@ -136,12 +140,13 @@ class SukoonApi(http.Controller):
         if user._is_public():
             return _ok({'trips': []})
         partner = user.partner_id.id
-        # reservations still on hold (not paid yet) come first, so the guest can go back and pay
-        held = request.env['sukoon.reservation'].sudo().search(
-            [('guest_id', '=', partner), ('state', '=', 'held'), ('hold_expiry', '>', fields.Datetime.now())],
-            order='hold_expiry asc', limit=20)
+        # reservations that never became a booking: on hold (still to pay), cancelled by the guest, or expired.
+        # A declined deposit has no hold reference: the dates were never held, so it is left out.
+        reservations = request.env['sukoon.reservation'].sudo().search(
+            [('guest_id', '=', partner), ('state', 'in', ('held', 'cancelled', 'expired')),
+             ('hold_payment_id', '!=', False)], order='create_date desc', limit=30)
         bookings = request.env['sukoon.booking'].sudo().search([('guest_id', '=', partner)], limit=50)
-        return _ok({'trips': [self._reservation_trip(r) for r in held] + [self._booking_dict(b) for b in bookings]})
+        return _ok({'trips': [self._reservation_trip(r) for r in reservations] + [self._booking_dict(b) for b in bookings]})
 
     @http.route('/sukoon/api/home_stats', type='http', auth='public', methods=['GET'], cors=CORS)
     def home_stats(self, **kw):
