@@ -38,7 +38,7 @@
                             <t t-set="sk_user" t-value="request.env.user"/>
                             <t t-set="sk_show_owner" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner') or sk_user.has_group('base.group_user')"/>
                             <div class="sk-stage">
-                                <a class="hang h-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=18" t-att-style="'--x:%s;--drop:52px;--tilt:-2.6deg;--sw:6.2s;--dl:-1.2s' % (230 if sk_show_owner else 430)">
+                                <a class="hang h-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=19" t-att-style="'--x:%s;--drop:52px;--tilt:-2.6deg;--sw:6.2s;--dl:-1.2s' % (230 if sk_show_owner else 430)">
                                     <span class="vine v1" aria-hidden="true"></span><span class="vine v2" aria-hidden="true"></span>
                                     <span class="paper">
                                         <img src="/sukoon_booking/static/frontend/img/cards/card_guest.webp?v=3" alt="" width="640" height="520"/>
@@ -67,7 +67,7 @@
                     </div>
                 </section>
 
-                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=29"></script>
+                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=30"></script>
             </div>
         </t>
     </template>

@@ -22,7 +22,7 @@
   // Smooth playback: load the WHOLE walk video into memory before it is needed, so it never has to wait for the
   // network while playing (that waiting is what makes a video slow down at random moments). Then, quietly, fetch
   // the Guest site's files too, so nothing else competes with the walk once it starts.
-  const GUEST_FILES = ['index.html?v=18', 'css/style.css?v=7', 'css/hero.css?v=16', 'js/hero.js?v=17', 'js/app.js?v=12',
+  const GUEST_FILES = ['index.html?v=19', 'css/style.css?v=7', 'css/hero.css?v=16', 'js/hero.js?v=17', 'js/app.js?v=13',
                        'img/hero_end.jpg?v=10', 'img/hero_last.webp?v=10'];               // ?v= must match index.html
   window.addEventListener('load', () => {
     const prefetchGuest = () => GUEST_FILES.forEach(f => {
