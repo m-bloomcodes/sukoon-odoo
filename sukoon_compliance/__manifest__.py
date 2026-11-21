@@ -14,6 +14,7 @@
         'views/property_views.xml',
         'views/menus.xml',
         'views/website_templates.xml',
+        'views/register_map.xml',
         'data/permit_data.xml',
     ],
     'assets': {
