@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- "List your property" form: a map under Latitude / Longitude so the owner can choose the location.
+         Click the map (or drag the pin) and the two boxes fill in; typing in the boxes moves the pin;
+         "Find my address" looks up the Area + Address on OpenStreetMap. The boxes stay editable and the
+         form sends exactly the same fields as before, so nothing else on the page changes. -->
+    <template id="register_page_map" name="Sukoon - register property: location map" inherit_id="sukoon_compliance.register_page">
+        <xpath expr="//input[@name='longitude']/.." position="after">
+            <div class="col-12">
+                <label>Location on the map</label>
+                <div class="sk-map-bar">
+                    <span class="sk-hint" style="margin:0">Click the map to drop a pin at the property, or drag the pin to adjust it.</span>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="sk-map-find">Find my address</button>
+                </div>
+                <div id="sk-reg-map" style="height:340px; border:1px solid #f2c9dc;"></div>
+                <small id="sk-map-note" class="d-block mt-2" style="color:#7a5a6b"></small>
+            </div>
+        </xpath>
+        <xpath expr="//form" position="after">
+            <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+            <style>.sk .sk-map-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap; }</style>
+            <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+            <script>
+            (function () {
+                var box = document.getElementById('sk-reg-map');
+                var lat = document.querySelector('input[name="latitude"]');
+                var lng = document.querySelector('input[name="longitude"]');
+                var note = document.getElementById('sk-map-note');
+                if (!box || !lat || !lng) { return; }
+                if (!window.L) { box.style.display = 'none'; note.textContent = 'The map could not load (no internet?). You can still type the latitude and longitude.'; return; }
+                var map = L.map(box).setView([25.15, 55.22], 10);              // Dubai
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    {maxZoom: 19, attribution: '&amp;copy; OpenStreetMap'}).addTo(map);
+                var pin = null;
+                function num(v) { var n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? null : n; }
+                function fill(p) { lat.value = p.lat.toFixed(6); lng.value = p.lng.toFixed(6); note.textContent = 'Pin placed at ' + lat.value + ', ' + lng.value + '.'; }
+                function place(p, zoom) {
+                    if (!pin) {
+                        pin = L.marker(p, {draggable: true}).addTo(map);
+                        pin.on('dragend', function () { fill(pin.getLatLng()); });
+                    } else { pin.setLatLng(p); }
+                    if (zoom) { map.setView(p, Math.max(map.getZoom(), 15)); }
+                }
+                map.on('click', function (e) { place(e.latlng, false); fill(e.latlng); });
+                function fromBoxes() {                                          // typed numbers move the pin
+                    var a = num(lat.value), b = num(lng.value);
+                    if (a !== null &amp;&amp; b !== null &amp;&amp; Math.abs(a) &lt;= 90 &amp;&amp; Math.abs(b) &lt;= 180) { place([a, b], true); }
+                }
+                lat.addEventListener('change', fromBoxes); lng.addEventListener('change', fromBoxes);
+                fromBoxes();                                                    // e.g. after a failed submit the values are kept
+                // tidy the numbers before sending ("25,08" becomes "25.08"), so the form never errors on them
+                lat.form.addEventListener('submit', function () {
+                    [lat, lng].forEach(function (el) { var n = num(el.value); el.value = n === null ? '' : String(n); });
+                });
+                document.getElementById('sk-map-find').addEventListener('click', function () {
+                    var q = [document.querySelector('input[name="address"]').value, document.querySelector('input[name="area"]').value]
+                        .filter(function (s) { return s &amp;&amp; s.trim(); }).join(', ');
+                    if (!q) { note.textContent = 'Type the Area or Address first, then press Find my address.'; return; }
+                    note.textContent = 'Looking up ' + q + '…';
+                    fetch('https://nominatim.openstreetmap.org/search?format=json&amp;limit=1&amp;countrycodes=ae&amp;q=' + encodeURIComponent(q))
+                        .then(function (r) { return r.json(); })
+                        .then(function (res) {
+                            if (!res.length) { note.textContent = 'Could not find that address. Click the map to place the pin instead.'; return; }
+                            var p = L.latLng(parseFloat(res[0].lat), parseFloat(res[0].lon));
+                            place(p, true); fill(p);
+                            note.textContent = 'Found it. Check the pin is on the property and drag it if needed.';
+                        })
+                        .catch(function () { note.textContent = 'Address search is not available right now. Click the map to place the pin.'; });
+                });
+            })();
+            </script>
+        </xpath>
+    </template>
+</odoo>
