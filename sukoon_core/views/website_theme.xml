@@ -3,10 +3,12 @@
     <template id="sukoon_theme" name="Sukoon theme">
         <!-- Brand Identity Guide: fonts, petal-cut pastel buttons, cards with a 1 px pink line, petal status pills.
              The page colours (cream background, plum text) stay as they were. -->
-        <link rel="stylesheet" href="/sukoon_core/static/src/brand/brand.css?v=2"/>
+        <link rel="stylesheet" href="/sukoon_core/static/src/brand/brand.css?v=3"/>
         <style>
             .sk { background:#fffaf0; color:#3a1530; font-family:var(--skb-sans); padding-bottom:40px; }
-            .sk h1, .sk h2, .sk h3, .sk h4 { font-family:var(--skb-serif); font-weight:500; color:#3a1530; }
+            /* every heading: Wishful Regular (no ligatures or alternates, never faked bold) */
+            .sk h1, .sk h2, .sk h3, .sk h4, .sk h5, .sk h6 { font-family:var(--skb-display); font-weight:400; font-style:normal; color:#3a1530;
+                font-synthesis:none; font-variant-ligatures:none; font-feature-settings:var(--skb-wishful-regular); }
             html body .sk h1 { font-family:var(--skb-display); font-weight:400; font-size:clamp(2.4rem,5vw,3.4rem); letter-spacing:.005em; }
             .sk a { color:#93346a; }
 

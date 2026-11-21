@@ -18,6 +18,12 @@ $skb-petal-sm: 0 var(--skb-r-sm) 0 var(--skb-r-sm);
     &:active { transform: translateY(1px); }
 }
 
+// Wishful Regular for every heading: as drawn, no ligatures or alternates, never faked bold
+@mixin skb-heading {
+    font-family: var(--skb-display); font-weight: 400; font-style: normal; font-synthesis: none;
+    font-variant-ligatures: none; font-feature-settings: var(--skb-wishful-regular); letter-spacing: .005em; text-transform: none;
+}
+
 @mixin skb-pill($bg, $fg) {
     background: $bg !important; color: $fg !important;   // over Bootstrap's text-bg-* helpers
 }
@@ -39,15 +45,17 @@ body.o_sukoon_app {
         .o_menu_brand { font-family: var(--skb-serif); font-size: 1.15rem; letter-spacing: .01em; }
     }
 
-    // fonts: Jost for reading, Bodoni Moda for titles, Tenor Sans for small uppercase labels
+    // fonts: Wishful for every heading, Jost for reading, Tenor Sans for small uppercase labels
     .o_action_manager, .modal-content { font-family: var(--skb-sans); }
     .o_control_panel .o_breadcrumb .active, .o_control_panel .o_last_breadcrumb_item {
-        font-family: var(--skb-serif); font-weight: 500; font-size: 1.3rem; color: var(--skb-plum);
+        @include skb-heading; font-size: 1.55rem; color: var(--skb-plum);
     }
-    .o_form_view .oe_title h1, .o_form_view .oe_title .h1 { font-family: var(--skb-serif); font-weight: 500; color: var(--skb-plum); }
+    .o_form_view .oe_title h1, .o_form_view .oe_title .h1 { @include skb-heading; color: var(--skb-plum);
+        input, textarea, .o_field_widget, span { @include skb-heading; } }
     .o_form_view .o_horizontal_separator, .o_form_view .o_group .o_horizontal_separator {
-        font-family: var(--skb-label); font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: #93346a;
+        @include skb-heading; font-size: 1.3rem; color: #93346a;
     }
+    .o_action_manager :is(h1, h2, h3, h4, h5, h6), .modal-title, .modal-content :is(h1, h2, h3, h4, h5, h6) { @include skb-heading; }
     .o_form_view .o_form_sheet .o_form_label {
         font-family: var(--skb-label); font-weight: 400; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--skb-plum);
     }
@@ -115,7 +123,8 @@ body.o_sukoon_app {
     --sk-serif: var(--skb-serif);
     --sk-sans: var(--skb-sans);
 
-    h1 { font-family: var(--skb-display); font-weight: 400; font-size: 46px; letter-spacing: .005em; }
+    h1 { @include skb-heading; font-size: 46px; }
+    h2, h3, h4, .sk-empty-title { @include skb-heading; }
     .sk-eyebrow, .sk-stat-label, .sk-th { font-family: var(--skb-label); font-weight: 400; }
     .sk-chip { font-family: var(--skb-sans); border-width: 1px; border-radius: $skb-petal-sm; }
     .sk-search, .sk-sort { border-width: 1px; }
