@@ -44,6 +44,8 @@
                             <field name="deposit_amount"/>
                             <field name="hold_status"/>
                             <field name="hold_payment_id"/>
+                            <field name="card_brand"/>
+                            <field name="card_last4"/>
                             <field name="hold_expiry"/>
                             <field name="booking_id"/>
                         </group>
