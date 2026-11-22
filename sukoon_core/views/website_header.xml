@@ -62,7 +62,7 @@
                                 <h5>Get in touch</h5>
                                 <ul class="list-unstyled">
                                     <li><a href="/contactus">Contact us</a></li>
-                                    <li><a href="mailto:sukoon.bookings@gmail.com">sukoon.bookings@gmail.com</a></li>
+                                    <li><a href="mailto:bookings.sukoon@gmail.com">bookings.sukoon@gmail.com</a></li>
                                     <li>Dubai, United Arab Emirates</li>
                                 </ul>
                             </div>
@@ -90,7 +90,7 @@
                 <h5>Sukoon</h5>
                 <p class="mb-2">Holiday homes in Dubai</p>
                 <ul class="list-unstyled mb-0">
-                    <li><i class="fa fa-envelope fa-fw me-2"/><a href="mailto:sukoon.bookings@gmail.com">sukoon.bookings@gmail.com</a></li>
+                    <li><i class="fa fa-envelope fa-fw me-2"/><a href="mailto:bookings.sukoon@gmail.com">bookings.sukoon@gmail.com</a></li>
                     <li><i class="fa fa-map-marker fa-fw me-2"/>Dubai, United Arab Emirates</li>
                 </ul>
             </div>
@@ -101,7 +101,7 @@
             <div class="col-lg-4 offset-lg-1 sk-contact-card">
                 <h5>Sukoon</h5>
                 <ul class="list-unstyled mb-0">
-                    <li><i class="fa fa-envelope fa-fw me-2"/><a href="mailto:sukoon.bookings@gmail.com">sukoon.bookings@gmail.com</a></li>
+                    <li><i class="fa fa-envelope fa-fw me-2"/><a href="mailto:bookings.sukoon@gmail.com">bookings.sukoon@gmail.com</a></li>
                     <li><i class="fa fa-map-marker fa-fw me-2"/>Dubai, United Arab Emirates</li>
                 </ul>
             </div>
@@ -109,5 +109,7 @@
     </template>
 
     <!-- Messages from the Contact us form go to the Sukoon inbox -->
-    <function model="res.company" name="write" eval="[[ref('base.main_company')], {'email': 'sukoon.bookings@gmail.com'}]"/>
+    <function model="res.company" name="write" eval="[[ref('base.main_company')], {'email': 'bookings.sukoon@gmail.com'}]"/>
+    <!-- every email Odoo sends goes out from this address (it must match the Gmail account in the outgoing mail server) -->
+    <function model="ir.config_parameter" name="set_param" eval="['mail.default.from', 'bookings.sukoon@gmail.com']"/>
 </odoo>
