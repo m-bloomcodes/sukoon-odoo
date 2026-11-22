@@ -5,8 +5,4 @@ from Google Fonts via the fontsource packages:
 - Bodoni Moda   (c) Indestructible Type - numbers and prices
 - Jost          (c) Indestructible Type - body text
 - Tenor Sans    (c) Denis Masharov - small uppercase labels and pills
-
-Under its own licence (see WISHFUL_LICENSE.txt):
-- Wishful       (c) Sensatype Studio - every heading. Free for personal and demo use only; commercial use needs
-                a licence from https://sensatype.com/product/ (sensatype@gmail.com). Used here unmodified, for a
-                non-commercial university project, in a private repository.
+- Cherry Swash  (c) Natalia Kasatkina - every heading

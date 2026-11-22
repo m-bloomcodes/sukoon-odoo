@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Sukoon Home page, at /sukoon/welcome. Point the "Home" menu here (Website editor: Edit menu > Home > URL).
-         Top: the flowery arch (first frame of the walk video). "I'm a guest" grows it to full screen and the Guest site
-         plays the walk from that same frame. The public cards (guest, and owner for visitors/owners) hang over the garden; below them, live numbers. -->
+         Top: the softened rose garden (first frame of the walk video) with two arched doors standing on a stone platform.
+         "I'm a guest": the doors open onto the walk, the doorway grows to full screen and the Guest site plays the walk
+         from that same frame. "I own a property": the doors open onto a cream hallway, the doorway grows, the hallway melts
+         into cream and the owner page (or sign-in first) fades in on that same cream. Below them, live numbers. -->
     <template id="home_page" name="Sukoon - Home">
         <t t-call="website.layout">
             <t t-set="pageName" t-value="'sukoon_home'"/>
@@ -10,11 +12,13 @@
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&amp;family=Instrument+Serif&amp;family=Jost:wght@400;500;600&amp;family=Tenor+Sans&amp;display=swap"/>
                 <link rel="stylesheet" href="/sukoon_booking/static/frontend/css/hero.css?v=16"/>
-                <link rel="stylesheet" href="/sukoon_core/static/src/brand/brand.css?v=3"/>
-                <link rel="stylesheet" href="/sukoon_booking/static/frontend/css/home.css?v=18"/>
+                <link rel="stylesheet" href="/sukoon_core/static/src/brand/brand.css?v=4"/>
+                <link rel="stylesheet" href="/sukoon_booking/static/frontend/css/home.css?v=20"/>
 
                 <!-- the arch: the walk video, held on its first frame -->
                 <section class="sk-arch" aria-labelledby="sk-welcome-title">
+                    <!-- the softened garden you see behind the doors; it stays in place while a doorway grows over it -->
+                    <div class="sk-backdrop" aria-hidden="true"><img src="/sukoon_booking/static/frontend/img/garden.jpg?v=7" alt=""/></div>
                     <div class="walk-frame sk-home-frame" aria-hidden="true">
                         <video muted="muted" playsinline="playsinline" preload="auto"
                                poster="/sukoon_booking/static/frontend/img/hero_start.jpg?v=10"
@@ -26,34 +30,58 @@
                     <div class="sk-arch-shade" aria-hidden="true"></div>
                     <div class="sk-arch-top">
                         <h1 id="sk-welcome-title">Welcome to Sukoon</h1>
-                        <p class="sk-sub">More than a booking platform: one calm home for the guests who stay,
-                            the owners who host, and the team who care for every stay.</p>
+                        <p class="sk-sub">More than a booking platform: one calm home for the guests who stay and the owners who host.</p>
                         <p class="sk-label" id="roles-title">Who are you today?</p>
                     </div>
-                    <!-- the public-facing cards (guests and owners), hanging from the garland by vines over the garden. Each card is a link.
+                    <!-- the stone platform the doors stand on -->
+                    <div class="sk-platform" aria-hidden="true"></div>
+                    <!-- the public-facing doors (guests and owners). Each door is a link.
                          Staff (reception, compliance, maintenance) sign in from the back office instead, so they are not shown here. -->
-                    <div class="sk-roles" id="roles" role="group" aria-labelledby="roles-title">
-                        <div class="sk-ceiling" aria-hidden="true"></div>
-                        <div class="sk-stage-wrap">
-                            <t t-set="sk_user" t-value="request.env.user"/>
-                            <t t-set="sk_show_owner" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner') or sk_user.has_group('base.group_user')"/>
-                            <div class="sk-stage">
-                                <a class="hang h-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=19" t-att-style="'--x:%s;--drop:52px;--tilt:-2.6deg;--sw:6.2s;--dl:-1.2s' % (230 if sk_show_owner else 430)">
-                                    <span class="vine v1" aria-hidden="true"></span><span class="vine v2" aria-hidden="true"></span>
-                                    <span class="paper">
-                                        <img src="/sukoon_booking/static/frontend/img/cards/card_guest.webp?v=3" alt="" width="640" height="520"/>
-                                        <span class="t">I'm a guest</span>
+                    <div class="sk-doors" id="roles" role="group" aria-labelledby="roles-title">
+                        <t t-set="sk_user" t-value="request.env.user"/>
+                        <t t-set="sk_show_owner" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner') or sk_user.has_group('base.group_user')"/>
+                        <a class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=19" aria-label="I'm a guest">
+                            <span class="sk-door-body" aria-hidden="true">
+                                <span class="sk-door-shadow"></span>
+                                <span class="sk-door-frame">
+                                    <span class="sk-door-opening">
+                                        <!-- behind the doors: the first frame of the walk (the same picture as the garden, unblurred) -->
+                                        <span class="sk-behind"><img src="/sukoon_booking/static/frontend/img/garden.jpg?v=7" alt="" loading="lazy"/></span>
+                                        <span class="sk-leaf sk-leaf-l"><span class="sk-mould"></span><span class="sk-handle"></span></span>
+                                        <span class="sk-leaf sk-leaf-r"><span class="sk-mould"></span><span class="sk-handle"></span></span>
                                     </span>
-                                </a>
-                                <a t-if="sk_show_owner" class="hang h-owner" href="/sukoon/register-property" style="--x:630;--drop:96px;--tilt:2deg;--sw:6.8s;--dl:-2.4s">
-                                    <span class="vine v1" aria-hidden="true"></span><span class="vine v2" aria-hidden="true"></span>
-                                    <span class="paper">
-                                        <img src="/sukoon_booking/static/frontend/img/cards/card_owner.webp?v=3" alt="" width="640" height="520"/>
-                                        <span class="t">I own a property</span>
+                                </span>
+                                <span class="sk-medallion">
+                                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#93346a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V22"/><path d="M4 16H24V22"/><path d="M4 19.5H24"/><rect x="7" y="11.5" width="6" height="4.5" rx="1.5"/><path d="M15 16V12.5H21.5C22.9 12.5 24 13.6 24 15V16"/></svg>
+                                </span>
+                            </span>
+                            <span class="sk-door-name">I&#8217;m a guest</span>
+                            <span class="sk-enter" aria-hidden="true">Enter &#8594;</span>
+                        </a>
+                        <a t-if="sk_show_owner" class="sk-door sk-door-owner" href="/sukoon/register-property" aria-label="I own a property">
+                            <span class="sk-door-body" aria-hidden="true">
+                                <span class="sk-door-shadow"></span>
+                                <span class="sk-door-frame">
+                                    <span class="sk-door-opening">
+                                        <!-- behind the doors: a cream hallway of arches, with a glowing doorway at its end -->
+                                        <span class="sk-behind sk-hall">
+                                            <span class="h-ceil"></span><span class="h-wall-l"></span><span class="h-wall-r"></span><span class="h-floor"></span>
+                                            <span class="h-rug"></span><span class="h-back"></span><span class="h-door"></span>
+                                            <span class="h-rib h-rib1"></span><span class="h-rib h-rib2"></span><span class="h-rib h-rib3"></span>
+                                            <span class="h-glow"></span>
+                                        </span>
+                                        <span class="sk-leaf sk-leaf-l"><span class="sk-mould"></span><span class="sk-handle"></span></span>
+                                        <span class="sk-leaf sk-leaf-r"><span class="sk-mould"></span><span class="sk-handle"></span></span>
                                     </span>
-                                </a>
-                            </div>
-                        </div>
+                                </span>
+                                <span class="sk-medallion">
+                                    <svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="#93346a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="10" r="5"/><path d="M13.2 13.6L23 23.4"/><path d="M19.2 19.6L21.6 17.2"/><path d="M21.4 21.8L23.6 19.6"/></svg>
+                                </span>
+                            </span>
+                            <!-- on phones the shorter name fits on one line -->
+                            <span class="sk-door-name"><span class="sk-name-long">I own a property</span><span class="sk-name-short">I&#8217;m an owner</span></span>
+                            <span class="sk-enter" aria-hidden="true">Enter &#8594;</span>
+                        </a>
                     </div>
                 </section>
 
@@ -67,7 +95,7 @@
                     </div>
                 </section>
 
-                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=30"></script>
+                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=32"></script>
             </div>
         </t>
     </template>
