@@ -18,6 +18,24 @@
         </xpath>
     </template>
 
+    <!-- Arriving through the owner door on the Home page: the page fades in on the same cream the doorway melted into.
+         welcome.js leaves a short-lived note (sk_door_in) just before it opens the page; nothing changes otherwise. -->
+    <template id="sukoon_door_fade_in" inherit_id="web.frontend_layout" name="Sukoon door fade-in" priority="99">
+        <xpath expr="//head/script[@id='web.layout.odooscript']" position="after">
+            <script>
+                try { var skIn = +sessionStorage.getItem('sk_door_in');
+                      if (skIn) { sessionStorage.removeItem('sk_door_in');
+                                  if (Date.now() - skIn &lt; 15000) document.documentElement.classList.add('sk-door-in'); } } catch (e) {}
+            </script>
+            <style>
+                html.sk-door-in, html.sk-door-in body { background: #fffaf0; }
+                html.sk-door-in #wrapwrap { animation: sk-door-in .5s ease both; }
+                @keyframes sk-door-in { from { opacity: 0; } to { opacity: 1; } }
+                @media (prefers-reduced-motion: reduce) { html.sk-door-in #wrapwrap { animation: none; } }
+            </style>
+        </xpath>
+    </template>
+
     <!-- Footer: Sukoon's own links and contact details instead of Odoo's sample text -->
     <template id="sukoon_footer" inherit_id="website.footer_custom" name="Sukoon footer" priority="99">
         <xpath expr="//div[@id='footer']" position="replace">
