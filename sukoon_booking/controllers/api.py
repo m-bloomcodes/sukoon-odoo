@@ -88,6 +88,7 @@ class SukoonApi(http.Controller):
             'state_label': dict(r._fields['state'].selection).get(r.state),
             'hold_expiry': fields.Datetime.to_string(r.hold_expiry) if r.hold_expiry else '',
             'live': r.state == 'held' and r.is_before_expiry(),
+            'card_brand': r.card_brand or '', 'card_last4': r.card_last4 or '',
             'simulated': request.env['sukoon.payment.service'].sudo().is_simulated(),
         }
 
@@ -210,6 +211,11 @@ class SukoonApi(http.Controller):
             return _err(_('Property not found.'), 404)
         if not name or '@' not in email:
             return _err(_('Please enter your name and a valid email.'))
+        # the deposit card: the browser checks the full number and sends only its brand and last 4 digits
+        last4 = str(data.get('card_last4') or '').strip()
+        if not (len(last4) == 4 and last4.isdigit()):
+            return _err(_('Please enter your card details so the deposit can be held.'))
+        card = {'brand': str(data.get('card_brand') or 'Card')[:20], 'last4': last4}
         user = env.user
         partner = user.partner_id if not user._is_public() else \
             env['res.partner'].sudo().search([('email', '=ilike', email)], limit=1)
@@ -217,7 +223,7 @@ class SukoonApi(http.Controller):
             partner = env['res.partner'].sudo().create({'name': name, 'email': email, 'phone': data.get('phone') or ''})
         try:
             res = env['sukoon.reservation'].sudo().create_hold(
-                prop, partner, _date(data.get('check_in')), _date(data.get('check_out')), _int(data.get('guests')))
+                prop, partner, _date(data.get('check_in')), _date(data.get('check_out')), _int(data.get('guests')), card)
         except UserError as exc:
             return _err(exc)
         return _ok({'reservation': self._reservation_dict(res)}, 201)
