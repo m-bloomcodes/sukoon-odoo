@@ -1,4 +1,4 @@
-/* Sukoon Home page (/sukoon/welcome): the arch, the role cards and the live numbers.
+/* Sukoon Home page (/sukoon/welcome): the garden, the two arched doors and the live numbers.
    Colours and fonts follow the Sukoon brand guide. The arch frame itself (crop + zoom) lives in hero.css (.walk-frame). */
 .sk-welcome{--plum-900:#3a1530;--plum:#93346a;--cream:#fffaf0;--line:#f2c9dc;--muted:#7d5a70;
   --nude:#e4b7b0;--apricot:#edc1a4;--willow:#76897a;--jade:#2e4036;--ink-deep:#24091d;
@@ -7,54 +7,21 @@
 .sk-welcome .sk-label{font-family:'Tenor Sans',system-ui,sans-serif;font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;margin:0 0 .8rem}
 .sk-welcome h1,.sk-welcome h2{font-family:'Bodoni Moda',Didot,Georgia,serif;font-variation-settings:"opsz" 6;font-weight:600;line-height:1.02;margin:0}
 
-/* ---- the arch: fills the screen; the welcome line and the hanging cards sit on top of it ---- */
-.sk-arch{position:relative;min-height:max(760px,calc(100vh - 80px));overflow:hidden;background:var(--plum-900);display:flex;flex-direction:column}
+/* ---- the arch: fills the screen; the welcome line and the doors on their platform sit on top of it ---- */
+.sk-arch{position:relative;min-height:max(560px,calc(100vh - 87px));overflow:hidden;background:var(--plum-900);display:flex;flex-direction:column}
 .sk-arch .walk-frame{position:absolute;inset:0}
-.sk-arch-shade{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(58,21,48,.52) 0%,rgba(58,21,48,.26) 20%,rgba(58,21,48,0) 40%,rgba(58,21,48,0) 80%,rgba(58,21,48,.22) 100%)}   /* light: keeps the garden clear, only the title gets a soft shade */
-.sk-arch-top{position:relative;z-index:3;text-align:center;color:#fff;padding:clamp(28px,5vh,56px) 16px 6px;max-width:860px;margin:0 auto}
-.sk-arch-top h1{font-family:var(--skb-display);font-weight:400;font-variation-settings:normal;letter-spacing:.005em;font-size:clamp(2.4rem,5.2vw,4.4rem);color:#fff;text-shadow:0 2px 24px rgba(58,21,48,.5)}
-.sk-sub{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.55;margin:12px auto 18px;max-width:40rem;color:#fff6f8;text-shadow:0 1px 12px rgba(58,21,48,.6)}
-.sk-arch-top .sk-label{color:#ffe3ef;margin:0}
-
-/* ---- role cards, hanging from the ceiling by vines ----
-   Desktop: a 1180 px "stage"; each card is placed with --x (left, px) and --drop (vine length). welcome.js scales the
-   stage down on smaller screens. Phones (< 720 px): the cards stack, each on a short vine.
-   The lace cards are images (img/cards/card_<role>.webp), one colour per role. */
-.sk-roles{position:relative;z-index:2;flex:1;padding:6px 0 20px}
-.sk-ceiling{height:44px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='44'%3E%3Cpath d='M0 22C38 12 112 32 150 22' fill='none' stroke='%23587c1c' stroke-width='1.8'/%3E%3Cpath d='M28 18c-4-7-11-8-15-5 3 5 9 7 15 5z' fill='%237ba22f'/%3E%3Cpath d='M104 27c4 7 11 8 15 5-3-5-9-7-15-5z' fill='%23557d1c'/%3E%3Cpath d='M46 19c2-7 8-10 13-8-1 5-6 9-13 8z' fill='%23557d1c'/%3E%3Cg transform='translate(80 23)'%3E%3Ccircle cx='0' cy='-5' r='3.6' fill='%23fdb0d6'/%3E%3Ccircle cx='4.8' cy='-1.5' r='3.6' fill='%23e4b7b0'/%3E%3Ccircle cx='3' cy='4' r='3.6' fill='%23fdb0d6'/%3E%3Ccircle cx='-3' cy='4' r='3.6' fill='%23e4b7b0'/%3E%3Ccircle cx='-4.8' cy='-1.5' r='3.6' fill='%23fdb0d6'/%3E%3Ccircle r='1.8' fill='%2393346a'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0;position:relative;z-index:3;filter:drop-shadow(0 1px 1.5px rgba(30,10,25,.55));pointer-events:none}
-.sk-stage-wrap{position:relative;margin:-22px auto 0;max-width:1240px;padding:0 30px}
-.sk-stage{position:relative;width:1180px;height:430px;transform-origin:0 0}
-
-.hang{position:absolute;left:calc(var(--x) * 1px);top:0;width:320px;padding-top:var(--drop);display:block;text-decoration:none;color:var(--plum-900);
-  transform-origin:50% 0;transform:rotate(var(--tilt));animation:sk-sway var(--sw) ease-in-out var(--dl) infinite alternate;z-index:2}
-.hang.low{z-index:1}
-@keyframes sk-sway{from{transform:rotate(calc(var(--tilt) - 1.3deg))}to{transform:rotate(calc(var(--tilt) + 1.3deg))}}
-.hang:hover,.hang:focus-visible{animation-play-state:paused;text-decoration:none;color:var(--plum-900);z-index:4}
-.hang:focus-visible{outline:none}
-.hang:focus-visible .paper{outline:2px solid var(--plum);outline-offset:6px}
-
-.vine{position:absolute;top:0;width:24px;height:calc(var(--drop) + 16px);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='96'%3E%3Cpath d='M12 0C18 24 6 72 12 96' fill='none' stroke='%23587c1c' stroke-width='1.6'/%3E%3Cpath d='M12.6 30c-6-5-11-3-12.4 1.6 4.6 3 9 3 12.4-1.6z' fill='%237ba22f'/%3E%3Cpath d='M11.4 68c6-5 11-3 12.4 1.6-4.6 3-9 3-12.4-1.6z' fill='%23557d1c'/%3E%3C/svg%3E") repeat-y 0 0;filter:drop-shadow(0 1px 1.5px rgba(30,10,25,.5))}
-.vine::after{content:"";position:absolute;left:1px;bottom:-4px;width:22px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='-11 -11 22 22'%3E%3Ccircle cx='0' cy='-5' r='4' fill='%23fdb0d6'/%3E%3Ccircle cx='4.8' cy='-1.5' r='4' fill='%23e4b7b0'/%3E%3Ccircle cx='3' cy='4' r='4' fill='%23fdb0d6'/%3E%3Ccircle cx='-3' cy='4' r='4' fill='%23e4b7b0'/%3E%3Ccircle cx='-4.8' cy='-1.5' r='4' fill='%23fdb0d6'/%3E%3Ccircle r='2' fill='%2393346a'/%3E%3C/svg%3E") no-repeat center/contain}
-.v1{left:calc(24% - 12px)}
-.v2{left:calc(70% - 12px)}
-.hang.low .v2{display:none}
-.hang.low .v1{left:calc(50% - 12px)}
-
-.paper{position:relative;display:block;aspect-ratio:640/520;filter:drop-shadow(0 12px 14px rgba(58,21,48,.18));transition:transform .3s ease,filter .3s ease}
-.hang:hover .paper,.hang:focus-visible .paper{transform:scale(1.05);filter:drop-shadow(0 18px 22px rgba(58,21,48,.26))}
-.paper img{display:block;width:100%;height:100%}
-/* only the role name on the card, large and centred (a soft cream glow keeps it clear where it meets a flower).
-   Instrument Serif has no bold weight, so a hairline stroke thickens it a little. */
-.paper .t{position:absolute;left:12%;right:12%;top:22%;bottom:22%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Instrument Serif','Bodoni Moda',Didot,Georgia,serif;font-weight:400;font-size:3.1rem;line-height:.95;letter-spacing:-.005em;color:var(--plum-900);-webkit-text-stroke:.8px currentColor;paint-order:stroke fill;text-shadow:0 0 10px rgba(255,250,240,.9),0 0 3px rgba(255,250,240,.9)}
-
-@media (max-width:719px){
-  .sk-stage-wrap{padding:0 16px;margin-top:-22px}
-  .sk-stage{width:auto!important;height:auto!important;transform:none!important;display:grid;grid-template-columns:1fr;justify-items:center;gap:6px}
-  .hang,.hang.low{position:relative;left:auto;width:min(100%,340px);--drop:44px!important}
-  .paper .t{font-size:3rem}
-}
-@media (prefers-reduced-motion:reduce){.hang{animation:none}.paper{transition:none}.hang:hover .paper{transform:none}}
+.sk-arch-shade{position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse 52% 36% at 50% 20%,rgba(36,9,29,.48) 0%,rgba(36,9,29,.24) 48%,rgba(36,9,29,0) 100%),
+    linear-gradient(180deg,rgba(36,9,29,0) 50%,rgba(36,9,29,.22) 72%,rgba(36,9,29,.3) 100%),
+    linear-gradient(rgba(58,21,48,.16),rgba(58,21,48,.16))}   /* soft plum veil, a darker glow behind the title, dusk behind the doors */
+.sk-arch-top{position:relative;z-index:3;text-align:center;color:#fff;padding:clamp(18px,4.5vh,52px) 24px 0;max-width:860px;margin:0 auto;
+  display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.6vh,14px)}
+.sk-arch-top h1{font-family:var(--skb-display);font-weight:400;font-variation-settings:normal;letter-spacing:.005em;font-size:clamp(38px,min(5.4vw,8.6vh),78px);line-height:1.02;color:#fff;
+  text-shadow:0 2px 3px rgba(36,9,29,.35),0 4px 30px rgba(36,9,29,.45)}
+.sk-sub{font-size:clamp(14px,min(1.4vw,2.35vh),19px);font-weight:500;line-height:1.55;margin:0;max-width:620px;color:#fff;
+  text-shadow:0 1px 2px rgba(36,9,29,.75),0 0 10px rgba(36,9,29,.55),0 2px 22px rgba(36,9,29,.4)}
+.sk-welcome .sk-arch-top .sk-label{margin:clamp(2px,1vh,10px) 0 0;font-size:13px;letter-spacing:.28em;color:#fff;
+  text-shadow:0 1px 2px rgba(36,9,29,.85),0 0 8px rgba(36,9,29,.7),0 0 22px rgba(36,9,29,.5)}
 
 /* ---- live numbers ---- */
 .sk-stats{border-top:1px solid var(--line);padding:40px 0 64px}
@@ -64,20 +31,15 @@
 .sk-stats span{font-family:'Tenor Sans',system-ui,sans-serif;font-size:.74rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
 
 /* ---- leaving for the Guest site: everything but the arch fades ---- */
-.sk-welcome.leaving .sk-arch-top,.sk-welcome.leaving .sk-roles{opacity:0;transform:translateY(-28px);transition:opacity .6s ease,transform .8s cubic-bezier(.4,0,.2,1)}
-.sk-welcome.leaving .sk-arch-shade,.sk-welcome.leaving .sk-stats{opacity:0;transition:opacity 1.1s ease}
+.sk-welcome.leaving .sk-arch-top,.sk-welcome.leaving .sk-doors{opacity:0;transition:opacity .5s ease .1s}
+.sk-welcome.leaving .sk-arch-shade,.sk-welcome.leaving .sk-platform,.sk-welcome.leaving .sk-stats{opacity:0;transition:opacity .6s ease}
 html.sk-full,html.sk-full body,html.sk-full #wrapwrap{overflow:hidden!important;scrollbar-width:none}
 
 @media (max-width:980px){.sk-stat-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:719px){.sk-arch{min-height:0}}
 
-/* ---- petal burst when a card is clicked (the pieces are added to <body> by welcome.js) ---- */
-.sk-burst{position:fixed;z-index:100000;pointer-events:none;width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(58,21,48,.25));background:no-repeat center/contain;will-change:transform,opacity}
-.sk-burst.bloom{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='-11 -11 22 22'%3E%3Ccircle cx='0' cy='-5' r='4' fill='%23fdb0d6'/%3E%3Ccircle cx='4.8' cy='-1.5' r='4' fill='%23ffc6de'/%3E%3Ccircle cx='3' cy='4' r='4' fill='%23fdb0d6'/%3E%3Ccircle cx='-3' cy='4' r='4' fill='%23ffc6de'/%3E%3Ccircle cx='-4.8' cy='-1.5' r='4' fill='%23fdb0d6'/%3E%3Ccircle r='2' fill='%23f06aa6'/%3E%3C/svg%3E")}
-.sk-burst.petal{width:18px;height:23px}
-.sk-burst.p1{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 16 20'%3E%3Cpath d='M8 1C14 7 13 15 8 19 3 15 2 7 8 1Z' fill='%23ffb8d6'/%3E%3Cpath d='M8 4C9.5 9 9.5 14 8 17' stroke='%23f48fbd' stroke-width='.8' fill='none'/%3E%3C/svg%3E")}
-.sk-burst.p2{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20' viewBox='0 0 16 20'%3E%3Cpath d='M8 1C14 7 13 15 8 19 3 15 2 7 8 1Z' fill='%23fdd2e6'/%3E%3Cpath d='M8 4C9.5 9 9.5 14 8 17' stroke='%23f7a6cb' stroke-width='.8' fill='none'/%3E%3C/svg%3E")}
-
+/* the doorway's picture never shows the frame's plum background at an edge */
+.walk-frame.sk-home-frame{background:transparent}
 /* the walk's last frame, held as a still while the Guest site opens (a video can flash its first frame when the page unloads) */
 .walk-frame.sk-home-frame .walk-last{display:block;opacity:0}
 .walk-frame.sk-home-frame.at-end .walk-last{opacity:1}
@@ -92,10 +54,149 @@ html.sk-full,html.sk-full body,html.sk-full #wrapwrap{overflow:hidden!important;
 /* until "I'm a guest" is clicked only the garden shows (the walk video stays hidden, so it never peeks out while the garden loads) */
 .walk-frame.sk-home-frame:not(.go) video{opacity:0}
 
-/* ---- headings: Wishful (fonts in sukoon_core/static/src/brand/brand.css) ----
-   every heading in Regular; "Welcome to Sukoon" in the ligature version (swash W, joined "on").
-   Letter spacing stays 0 there, or browsers drop the ligatures. */
+/* ---- headings: Cherry Swash (font in sukoon_core/static/src/brand/brand.css) ----
+   every heading as drawn; "Welcome to Sukoon" with its ligatures on. Letter spacing stays 0 there, or browsers drop them. */
 .sk-welcome h1,.sk-welcome h2,.sk-welcome h3,.sk-welcome h4{font-family:var(--skb-display);font-weight:400;font-style:normal;
-  font-variation-settings:normal;font-synthesis:none;font-variant-ligatures:none;font-feature-settings:var(--skb-wishful-regular)}
+  font-variation-settings:normal;font-synthesis:none;font-variant-ligatures:none;font-feature-settings:var(--skb-display-plain)}
 .sk-welcome .sk-arch-top h1#sk-welcome-title{letter-spacing:0;font-variant-ligatures:common-ligatures discretionary-ligatures;
-  font-feature-settings:var(--skb-wishful-liga)}
+  font-feature-settings:var(--skb-display-liga)}
+
+/* ---- the garden behind the doors: softened so the doors lead (only until a door is opened; the walk plays unsoftened) ---- */
+.sk-backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sk-backdrop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;
+  filter:saturate(.62) brightness(.95) blur(2px);transform:scale(1.04)}
+/* the walk frame stays out of sight (still loading the video) until a guest opens their door; then it grows from the doorway */
+.walk-frame.sk-home-frame:not(.go){visibility:hidden}
+
+/* ---- the stone platform the doors stand on: a curved front edge, a thin highlight and a faint plum line ---- */
+.sk-platform{position:absolute;left:-8%;right:-8%;bottom:0;height:178px;z-index:1;pointer-events:none;
+  border-radius:50% 50% 0 0/40px 40px 0 0;background:linear-gradient(180deg,#f6ece2 0%,#efe1d5 38%,#e8d6c8 100%);
+  box-shadow:0 -10px 34px rgba(36,9,29,.16),inset 0 2px 0 rgba(255,255,255,.75),inset 0 -40px 60px rgba(147,52,106,.06)}
+.sk-platform::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 10px 0 -9px rgba(147,52,106,.22)}
+
+/* ---- the navigation bar on the Home page: slimmer, so the garden and the doors get the room (same logo and links, just smaller) ---- */
+@media (min-width:720px){
+  body:has(.sk-welcome) header#top .navbar{padding:6px 0}
+  body:has(.sk-welcome) header#top .navbar-brand img,body:has(.sk-welcome) header#top .navbar-brand.logo img{height:46px!important}
+}
+
+/* ---- the arched doors ----
+   --dw is a door's width; everything on the door is measured from it. Two leaves on a computer, one on a phone.
+   It shrinks on short screens so the doors and their names always fit on the first screen, like the old cards did. */
+.sk-doors{--dw:clamp(130px,min(19vw,calc((100vh - 470px) / 1.52)),270px);position:relative;z-index:2;margin-top:auto;padding:24px 24px 32px;
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:center;gap:clamp(48px,9vw,150px)}
+.sk-door{display:flex;flex-direction:column;align-items:center;gap:26px;width:var(--dw);text-decoration:none;color:var(--plum-900);outline:none}
+.sk-door:hover,.sk-door:focus{text-decoration:none;color:var(--plum-900)}
+.sk-door-body{position:relative;display:block;width:var(--dw);height:calc(var(--dw) * 1.52);transition:transform .35s ease}
+.sk-door-shadow{position:absolute;left:-15%;right:-15%;bottom:-16px;height:34px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(58,21,48,.3) 0%,rgba(58,21,48,0) 70%)}
+.sk-door-frame{position:absolute;inset:0;box-sizing:border-box;padding:calc(var(--dw) * .052);
+  border-radius:calc(var(--dw) / 2) calc(var(--dw) / 2) 4px 4px;background:#fffaf0;
+  box-shadow:0 26px 60px rgba(36,9,29,.30),inset 0 0 0 1px rgba(147,52,106,.22);transition:box-shadow .35s ease}
+.sk-door-opening{position:relative;display:block;width:100%;height:100%;overflow:hidden;background:#efe0d6;perspective:900px;
+  border-radius:calc(var(--dw) * .448) calc(var(--dw) * .448) 2px 2px;box-shadow:inset 0 0 0 1px rgba(147,52,106,.34)}
+.sk-behind{position:absolute;inset:0;display:block}
+.sk-behind img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.sk-leaf{position:absolute;top:0;bottom:0;width:50%;box-sizing:border-box;background:#fffaf0;display:block;
+  transition:transform .45s cubic-bezier(.3,0,.2,1);backface-visibility:hidden}
+.sk-leaf-l{left:0;border-right:1px solid rgba(147,52,106,.32);transform-origin:left center;box-shadow:inset -6px 0 14px rgba(58,21,48,.06)}
+.sk-leaf-r{right:0;border-left:1px solid rgba(147,52,106,.32);transform-origin:right center;box-shadow:inset 6px 0 14px rgba(58,21,48,.06)}
+.sk-mould{position:absolute;top:calc(var(--dw) * .089);bottom:calc(var(--dw) * .104);display:block;border:1px solid rgba(147,52,106,.26)}
+.sk-leaf-l .sk-mould{left:calc(var(--dw) * .059);right:calc(var(--dw) * .044);border-radius:calc(var(--dw) * .32) 0 0 0}
+.sk-leaf-r .sk-mould{left:calc(var(--dw) * .044);right:calc(var(--dw) * .059);border-radius:0 calc(var(--dw) * .32) 0 0}
+.sk-handle{position:absolute;top:54%;width:6px;height:24px;border-radius:3px;background:#93346a;opacity:.75;display:block}
+.sk-leaf-l .sk-handle{right:10px}
+.sk-leaf-r .sk-handle{left:10px}
+.sk-medallion{position:absolute;top:calc(var(--dw) * -.089);left:50%;transform:translateX(-50%);width:clamp(40px,calc(var(--dw) * .207),56px);height:clamp(40px,calc(var(--dw) * .207),56px);box-sizing:border-box;
+  border-radius:50%;background:#fffaf0;border:1px solid rgba(147,52,106,.38);box-shadow:0 6px 16px rgba(36,9,29,.18);
+  display:flex;align-items:center;justify-content:center}
+.sk-door-name{font-family:'Bodoni Moda',Didot,Georgia,serif;font-size:clamp(24px,calc(var(--dw) * .12),32px);line-height:1.1;color:#3a1530;text-align:center;white-space:nowrap}
+.sk-name-short{display:none}
+.sk-enter{margin-top:-12px;font-family:'Tenor Sans',system-ui,sans-serif;font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:#93346a}
+/* a peek: pointing at a door (after a short pause, so passing over it does nothing) or tabbing to it opens it part-way,
+   so the gate or the hallway shows through. On touch screens there is no peek: a tap opens the door straight away. */
+@media (hover:hover){
+  .sk-door:hover .sk-door-body{transform:translateY(-4px)}
+  .sk-door:hover .sk-leaf{transition-duration:.6s;transition-delay:.15s}
+  .sk-door:not(.open):hover .sk-leaf-l{transform:rotateY(-48deg)}
+  .sk-door:not(.open):hover .sk-leaf-r{transform:rotateY(48deg)}
+}
+.sk-door:focus-visible .sk-door-body{transform:translateY(-4px)}
+.sk-door:not(.open):focus-visible .sk-leaf-l{transform:rotateY(-48deg)}
+.sk-door:not(.open):focus-visible .sk-leaf-r{transform:rotateY(48deg)}
+.sk-door:focus-visible .sk-door-frame{box-shadow:0 26px 60px rgba(36,9,29,.30),0 0 0 3px #fffaf0,0 0 0 5px #93346a}
+/* clicked: the doors swing wide open */
+.sk-door.open .sk-leaf-l{transform:rotateY(-76deg)}
+.sk-door.open .sk-leaf-r{transform:rotateY(76deg)}
+.sk-door.open .sk-door-body{transform:none}
+.sk-door.open .sk-leaf{transition-duration:.45s;transition-delay:0s}
+.sk-welcome.quick .sk-door.open .sk-leaf{transition-duration:.3s}
+
+/* the owner door's hallway: cream walls and arches in perspective, a pink runner and a glowing doorway at the end */
+.sk-hall{background:#f6ebde;overflow:hidden;font-size:calc(var(--dw) * .00896)}
+.sk-hall>span{position:absolute;display:block}
+.sk-hall .h-ceil,.sk-hall .h-wall-l,.sk-hall .h-wall-r,.sk-hall .h-floor,.sk-hall .h-rug{inset:0}
+.sk-hall .h-ceil{clip-path:polygon(0% 0%,100% 0%,62% 34%,38% 34%);background:linear-gradient(180deg,#ecdccb 0%,#f6ecdf 100%)}
+.sk-hall .h-wall-l{clip-path:polygon(0% 0%,38% 34%,38% 64%,0% 100%);background:linear-gradient(90deg,#eedfcf 0%,#f8eee2 100%)}
+.sk-hall .h-wall-r{clip-path:polygon(100% 0%,62% 34%,62% 64%,100% 100%);background:linear-gradient(270deg,#eadac9 0%,#f7ede1 100%)}
+.sk-hall .h-floor{clip-path:polygon(0% 100%,100% 100%,62% 64%,38% 64%);background:linear-gradient(0deg,#e6d2bf 0%,#f3e6d8 100%)}
+.sk-hall .h-rug{clip-path:polygon(44% 100%,56% 100%,51.2% 64%,48.8% 64%);background:linear-gradient(0deg,rgba(228,183,176,.75) 0%,rgba(228,183,176,.35) 100%)}
+.sk-hall .h-back{left:38%;right:38%;top:34%;bottom:36%;background:#f9f0e5}
+.sk-hall .h-door{left:44.5%;right:44.5%;top:43%;bottom:36%;border-radius:50% 50% 0 0/40% 40% 0 0;
+  background:radial-gradient(ellipse at 50% 70%,#fffdf8 0%,#fffaf0 60%,#fbefe0 100%);box-shadow:0 0 7.4em 2.5em rgba(255,250,240,.9)}
+.sk-hall .h-rib{box-sizing:border-box;border:0 solid #ecdccb;border-bottom:0;border-radius:50% 50% 0 0/34% 34% 0 0;box-shadow:inset 0 0 0 1px rgba(147,52,106,.08)}
+.sk-hall .h-rib1{left:11.4%;right:11.4%;top:10.2%;bottom:10.8%;border-width:2.9em}
+.sk-hall .h-rib2{left:20.9%;right:20.9%;top:18.7%;bottom:19.8%;border-width:2.07em}
+.sk-hall .h-rib3{left:29.6%;right:29.6%;top:26.5%;bottom:28.1%;border-width:1.24em}
+.sk-hall .h-glow{left:30%;right:30%;bottom:0;height:30%;background:radial-gradient(ellipse at 50% 100%,rgba(255,250,240,.55) 0%,rgba(255,250,240,0) 70%)}
+
+/* the owner doorway growing to full screen (added to <body> by welcome.js), then melting into cream */
+.sk-portal{position:fixed;z-index:99990;overflow:hidden;pointer-events:none;transform-origin:50% 50%}
+.sk-portal .sk-hall{position:absolute;inset:0;font-size:inherit}
+.sk-portal .sk-melt{position:absolute;inset:0;background:#fffaf0;opacity:0}
+html.sk-cream,html.sk-cream body{background:#fffaf0!important}
+
+/* ---- phones: two single arched doors side by side ---- */
+@media (max-width:719px){
+  .sk-arch{min-height:max(560px,calc(100vh - 86px))}
+  .sk-arch-shade{background:radial-gradient(ellipse 90% 36% at 50% 21%,rgba(36,9,29,.5) 0%,rgba(36,9,29,.24) 50%,rgba(36,9,29,0) 100%),
+    linear-gradient(180deg,rgba(36,9,29,0) 48%,rgba(36,9,29,.22) 70%,rgba(36,9,29,.3) 100%),
+    linear-gradient(rgba(58,21,48,.16),rgba(58,21,48,.16))}
+  .sk-backdrop img{object-position:20% 40%;filter:saturate(.62) brightness(.95) blur(1.5px)}
+  .sk-arch-top{padding:22px 22px 0;gap:8px}
+  .sk-arch-top h1{font-size:40px;line-height:1.05}
+  .sk-sub{font-size:15px;line-height:1.5;max-width:320px}
+  .sk-welcome .sk-arch-top .sk-label{margin-top:6px;font-size:12px;letter-spacing:.26em}
+  .sk-platform{left:-12%;right:-12%;height:172px;border-radius:50% 50% 0 0/26px 26px 0 0;
+    box-shadow:0 -8px 26px rgba(36,9,29,.16),inset 0 2px 0 rgba(255,255,255,.75)}
+  .sk-doors{--dw:136px;padding:30px 16px 16px;gap:30px;flex-wrap:nowrap}
+  .sk-door{width:calc(var(--dw) + 10px);gap:18px}
+  .sk-door-body{width:var(--dw);height:calc(var(--dw) * 1.735)}
+  .sk-door-frame{padding:calc(var(--dw) * .066);box-shadow:0 16px 36px rgba(36,9,29,.28),inset 0 0 0 1px rgba(147,52,106,.22)}
+  .sk-door-shadow{left:-22px;right:-22px;bottom:-10px;height:22px}
+  .sk-leaf-r{display:none}
+  .sk-leaf-l{width:100%;border-right:0;box-shadow:none}
+  .sk-leaf-l .sk-mould{top:16px;bottom:18px;left:12px;right:12px;border-radius:48px 48px 0 0/46px 46px 0 0}
+  .sk-leaf-l .sk-handle{right:7px;top:55%;width:5px;height:18px}
+  .sk-door:not(.open):focus-visible .sk-leaf-l{transform:rotateY(-52deg)}
+  .sk-door.open .sk-leaf-l{transform:rotateY(-80deg)}
+  .sk-medallion{top:-18px;width:40px;height:40px;box-shadow:0 4px 12px rgba(36,9,29,.18)}
+  .sk-medallion svg{width:20px;height:20px}
+  .sk-door-name{font-size:20px;line-height:1.15}
+  .sk-name-long{display:none}
+  .sk-name-short{display:inline}
+  .sk-enter{margin-top:-9px;font-size:10px;letter-spacing:.24em}
+}
+/* tablets: a little larger doors */
+@media (min-width:720px) and (max-width:1000px){.sk-doors{--dw:clamp(130px,min(26vw,calc((100vh - 470px) / 1.52)),270px)}}
+/* ---- short phones (e.g. iPhone SE): smaller doors and title so everything fits on the first screen ---- */
+@media (max-width:719px) and (max-height:720px){
+  .sk-doors{--dw:116px;padding-top:24px}
+  .sk-arch-top{padding-top:16px}
+  .sk-arch-top h1{font-size:34px}
+  .sk-sub{font-size:14px}
+  .sk-door-name{font-size:18px}
+  .sk-platform{height:150px}
+}
+@media (max-width:719px) and (hover:hover){.sk-door:not(.open):hover .sk-leaf-l{transform:rotateY(-52deg)}}
+@media (prefers-reduced-motion:reduce){.sk-leaf,.sk-door-body,.sk-door-frame{transition:none!important}}
