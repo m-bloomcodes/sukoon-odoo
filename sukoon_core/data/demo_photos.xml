@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- New demo photos on databases that already exist (once per version: see DEMO_PHOTOS in models/property.py) -->
+    <function model="sukoon.property" name="_sukoon_refresh_demo_photos"/>
+</odoo>

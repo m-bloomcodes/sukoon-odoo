@@ -1,4 +1,7 @@
+import base64
 import uuid
+
+from odoo.tools.misc import file_open
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
@@ -26,7 +29,7 @@ class SukoonProperty(models.Model):
     max_guests = fields.Integer(default=2)
     size_sqm = fields.Integer(string='Size (sqm)')
     description = fields.Text()
-    image = fields.Image(max_width=1280, max_height=1280)
+    image = fields.Image(max_width=1920, max_height=1920)   # large enough to stay sharp on wide screens
     currency_id = fields.Many2one('res.currency', default=lambda s: s.env.company.currency_id)
     base_price = fields.Monetary(string='Base price / night', currency_field='currency_id')
     cancellation_window = fields.Integer(
@@ -158,3 +161,42 @@ class SukoonProperty(models.Model):
         """Release every block that belongs to the given reservation / booking."""
         self.env['sukoon.availability'].search([
             ('res_model', '=', record._name), ('res_id', '=', record.id)]).unlink()
+
+
+# ----------------------------------------------------------------------
+# Demo photos: the seed data loads only once, so databases that already exist get new photos (and matching
+# descriptions) from here. Bump DEMO_PHOTOS_VERSION whenever the files in static/img change.
+# ----------------------------------------------------------------------
+DEMO_PHOTOS_VERSION = '4'
+DEMO_PHOTOS = {
+    # xml id: (photo in sukoon_core/static/img, description that matches it)
+    'p_lily': ('lily.jpg', 'Quiet suites behind a garden of white lilies, with breakfast on the terrace.'),
+    'p_orchid': ('orchid.jpg', 'A white-sand cove with turquoise water and villas on stilts over the sea.'),
+    'p_sakura': ('sakura.jpg', 'A lodge under blossoming cherry trees, with a stone path and a quiet flower garden.'),
+    'p_peony': ('peony.jpg', 'A classic townhouse with a wrought-iron balcony behind a blossoming pink tree.'),
+    'p_wisteria': ('wisteria.jpg', 'A cottage wrapped in lilac wisteria, with shuttered windows and a quiet garden for two.'),
+    'p_camellia': ('camellia.jpg', 'A white guesthouse with an infinity pool among palm trees.'),
+    'p_cabin': ('cabin.jpg', 'A timber cabin with glowing windows, string lights and a fire pit under the pines at dusk.'),
+    'p_magnolia': ('magnolia.jpg', 'A bright two-storey holiday home with wide balconies over a sunflower garden, perfect for families.'),
+}
+
+
+class SukoonPropertyDemoPhotos(models.Model):
+    _inherit = 'sukoon.property'
+
+    @api.model
+    def _sukoon_refresh_demo_photos(self):
+        """Run on install/upgrade: put the current demo photos on the 8 demo properties, once per version."""
+        util = self.env['sukoon.util']
+        if util.param('sukoon.demo_photos_version') == DEMO_PHOTOS_VERSION:
+            return
+        for xmlid, (photo, description) in DEMO_PHOTOS.items():
+            prop = self.env.ref('sukoon_core.%s' % xmlid, raise_if_not_found=False)
+            if not prop:
+                continue
+            with file_open('sukoon_core/static/img/%s' % photo, 'rb') as f:
+                vals = {'image': base64.b64encode(f.read())}
+            if description:
+                vals['description'] = description
+            prop.sudo().write(vals)
+        util.set_param('sukoon.demo_photos_version', DEMO_PHOTOS_VERSION)

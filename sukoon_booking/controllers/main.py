@@ -197,5 +197,5 @@ class SukoonWebsite(http.Controller):
         prop = request.env['sukoon.property'].sudo().browse(prop_id).exists()
         if not prop or not prop.image:
             raise request.not_found()
-        stream = request.env['ir.binary']._get_image_stream_from(prop, 'image', width=900, height=600)
+        stream = request.env['ir.binary']._get_image_stream_from(prop, 'image', width=1600, height=1200)
         return stream.get_response(max_age=3600)

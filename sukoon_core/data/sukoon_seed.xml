@@ -84,7 +84,7 @@
         <field name="base_price">180</field>
         <field name="rating">4.8</field>
         <field name="state">active</field>
-        <field name="description">Quiet suites opening onto a walled flower garden, with breakfast on the terrace.</field>
+        <field name="description">Quiet suites behind a garden of white lilies, with breakfast on the terrace.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/lily.jpg"/>
     </record>
     <record id="p_orchid" model="sukoon.property">
@@ -102,7 +102,7 @@
         <field name="base_price">240</field>
         <field name="rating">4.7</field>
         <field name="state">active</field>
-        <field name="description">A pink-sand cove, a swing over turquoise water and a villa a few steps from the beach.</field>
+        <field name="description">A white-sand cove with turquoise water and villas on stilts over the sea.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/orchid.jpg"/>
     </record>
     <record id="p_sakura" model="sukoon.property">
@@ -120,7 +120,7 @@
         <field name="base_price">150</field>
         <field name="rating">4.9</field>
         <field name="state">active</field>
-        <field name="description">A lodge under blossoming trees on a green hillside, with mountain air and a lake view.</field>
+        <field name="description">A lodge under blossoming cherry trees, with a stone path and a quiet flower garden.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/sakura.jpg"/>
     </record>
     <record id="p_peony" model="sukoon.property">
@@ -138,7 +138,7 @@
         <field name="base_price">130</field>
         <field name="rating">4.6</field>
         <field name="state">pending_review</field>
-        <field name="description">A pastel row of townhouses on a cobbled lane lined with flowers.</field>
+        <field name="description">A classic townhouse with a wrought-iron balcony behind a blossoming pink tree.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/peony.jpg"/>
     </record>
     <record id="p_wisteria" model="sukoon.property">
@@ -156,7 +156,7 @@
         <field name="base_price">110</field>
         <field name="rating">4.8</field>
         <field name="state">active</field>
-        <field name="description">A lilac cottage wrapped in wisteria with a lantern-lit garden terrace for two.</field>
+        <field name="description">A cottage wrapped in lilac wisteria, with shuttered windows and a quiet garden for two.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/wisteria.jpg"/>
     </record>
     <record id="p_camellia" model="sukoon.property">
@@ -174,7 +174,7 @@
         <field name="base_price">90</field>
         <field name="rating">4.5</field>
         <field name="state">active</field>
-        <field name="description">A grand white guesthouse behind a reflecting pool and rose beds.</field>
+        <field name="description">A white guesthouse with an infinity pool among palm trees.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/camellia.jpg"/>
     </record>
     <record id="p_cabin" model="sukoon.property">
@@ -192,7 +192,7 @@
         <field name="base_price">160</field>
         <field name="rating">4.7</field>
         <field name="state">active</field>
-        <field name="description">A timber cabin with glowing windows, a curved garden path and string lights at dusk.</field>
+        <field name="description">A timber cabin with glowing windows, string lights and a fire pit under the pines at dusk.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/cabin.jpg"/>
     </record>
     <record id="p_magnolia" model="sukoon.property">
@@ -210,7 +210,7 @@
         <field name="base_price">210</field>
         <field name="rating">4.6</field>
         <field name="state">active</field>
-        <field name="description">A pale-blue holiday home with a flower-framed porch, perfect for families.</field>
+        <field name="description">A bright two-storey holiday home with wide balconies over a sunflower garden, perfect for families.</field>
         <field name="image" type="base64" file="sukoon_core/static/img/magnolia.jpg"/>
     </record>
 </odoo>

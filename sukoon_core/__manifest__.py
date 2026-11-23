@@ -19,6 +19,7 @@
         'data/sukoon_seed.xml',
         'data/owner_group_sync.xml',
         'data/admin_brand.xml',
+        'data/demo_photos.xml',
     ],
     'assets': {
         # Brand Identity Guide in the back office (fonts, petal-cut buttons, cards, pills), only inside the Sukoon app
