@@ -56,6 +56,7 @@ class SukoonApi(http.Controller):
             'lat': prop.latitude, 'lng': prop.longitude, 'image': '/sukoon/img/%s' % prop.id,
             'cancellation_window': prop.cancellation_window, 'rating': prop.rating,
             'type_label': dict(prop._fields['property_type'].selection).get(prop.property_type, ''),
+            'amenities': [{'id': a.id, 'name': a.name} for a in prop.amenity_ids],
         }
         if d1 and d2 and d2 > d1:
             out['available'] = bool(prop.is_available(d1, d2))
@@ -119,6 +120,7 @@ class SukoonApi(http.Controller):
     def config(self, **kw):
         return _ok({'simulated_payments': request.env['sukoon.payment.service'].sudo().is_simulated(),
                     'types': request.env['sukoon.property']._fields['property_type'].selection,
+                    'amenities': [[a.id, a.name] for a in request.env['sukoon.amenity'].sudo().search([])],
                     'today': str(fields.Date.context_today(request.env['sukoon.property']))})
 
     @http.route('/sukoon/api/me', type='http', auth='public', methods=['GET'], cors=CORS)
@@ -264,6 +266,19 @@ class SukoonApi(http.Controller):
     def booking(self, bid, token='', **kw):
         b = self._bk(bid, token)
         return _ok({'booking': self._booking_dict(b)}) if b else _err(_('Not found.'), 404)
+
+    @http.route('/sukoon/booking/<int:bid>/confirmation.pdf', type='http', auth='public', methods=['GET'])
+    def booking_confirmation_pdf(self, bid, token='', **kw):
+        """The booking confirmation as a PDF, for the guest (the secret token in the link proves it is theirs)."""
+        b = self._bk(bid, token)
+        if not b or b.state == 'cancelled':
+            return request.not_found()
+        made = b._confirmation_pdf()
+        if not made:
+            return request.make_response(_('The confirmation PDF is not available right now.'), [('Content-Type', 'text/plain')])
+        pdf, filename = made
+        return request.make_response(pdf, [('Content-Type', 'application/pdf'), ('Content-Length', len(pdf)),
+                                            ('Content-Disposition', 'attachment; filename="%s"' % filename)])
 
     def _booking_post(self, bid, func):
         data = _body()

@@ -11,3 +11,6 @@ access_cancellation_manager,sukoon.cancellation manager,model_sukoon_cancellatio
 access_refund_user,sukoon.refund user,model_sukoon_refund,sukoon_core.group_sukoon_user,1,0,0,0
 access_refund_reception,sukoon.refund receptionist,model_sukoon_refund,sukoon_core.group_receptionist,1,1,1,0
 access_refund_manager,sukoon.refund manager,model_sukoon_refund,sukoon_core.group_manager,1,1,1,1
+access_amenity_all,sukoon.amenity read (everyone),model_sukoon_amenity,,1,0,0,0
+access_amenity_reception,sukoon.amenity receptionist,model_sukoon_amenity,sukoon_core.group_receptionist,1,1,1,0
+access_amenity_manager,sukoon.amenity manager,model_sukoon_amenity,sukoon_core.group_manager,1,1,1,1

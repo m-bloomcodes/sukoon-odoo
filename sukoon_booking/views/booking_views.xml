@@ -135,6 +135,11 @@
             <field name="last_sync" position="after">
                 <field name="ical_export_url" widget="CopyClipboardChar" groups="sukoon_core.group_receptionist"/>
             </field>
+            <field name="cancellation_window" position="after">
+                <field name="checkin_time" placeholder="15:00"/>
+                <field name="checkout_time" placeholder="11:00"/>
+                <field name="amenity_ids" widget="many2many_tags" options="{'no_create': True}"/>
+            </field>
             <xpath expr="//header" position="inside">
                 <button name="action_sync_now" string="Sync external calendar" type="object"
                         invisible="not ical_import_url" groups="sukoon_core.group_receptionist"/>

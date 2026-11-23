@@ -167,7 +167,7 @@ class SukoonProperty(models.Model):
 # Demo photos: the seed data loads only once, so databases that already exist get new photos (and matching
 # descriptions) from here. Bump DEMO_PHOTOS_VERSION whenever the files in static/img change.
 # ----------------------------------------------------------------------
-DEMO_PHOTOS_VERSION = '4'
+DEMO_PHOTOS_VERSION = '5'
 DEMO_PHOTOS = {
     # xml id: (photo in sukoon_core/static/img, description that matches it)
     'p_lily': ('lily.jpg', 'Quiet suites behind a garden of white lilies, with breakfast on the terrace.'),

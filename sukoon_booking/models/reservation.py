@@ -192,7 +192,7 @@ class SukoonReservation(models.Model):
     def _dubai_time(self, dt):
         return fields.Datetime.context_timestamp(self.with_context(tz='Asia/Dubai'), dt).strftime('%d %b %Y, %I:%M %p')
 
-    def _send_guest_email(self, subject, rows, intro, button, link, record):
+    def _send_guest_email(self, subject, rows, intro, button, link, record, attachments=None):
         """Builds a simple branded email and sends it now. If no outgoing mail server is set up, Odoo keeps the
         email as failed (Settings > Technical > Emails) and the booking flow carries on as normal."""
         guest = self.guest_id
@@ -216,6 +216,10 @@ class SukoonReservation(models.Model):
             'email_from': company.email_formatted, 'reply_to': company.email_formatted,
             'model': record._name, 'res_id': record.id, 'auto_delete': False,
         })
+        for data, filename in (attachments or []):            # e.g. the booking confirmation PDF
+            att = self.env['ir.attachment'].sudo().create({
+                'name': filename, 'raw': data, 'mimetype': 'application/pdf', 'res_model': record._name, 'res_id': record.id})
+            mail.attachment_ids = [(4, att.id)]
         mail.send()
         record.message_post(body=_('Email "%(subj)s" sent to %(to)s.', subj=subject, to=guest.email))
         return mail
@@ -243,6 +247,8 @@ class SukoonReservation(models.Model):
              (_('Dates'), '%s to %s' % (b.date_from.strftime('%d %b %Y'), b.date_to.strftime('%d %b %Y'))),
              (_('Guests'), b.guests), (_('Total paid'), '%s %s' % (b.currency_id.name or 'AED', '{:,.2f}'.format(b.total_price))),
              (_('Payment reference'), b.payment_id), (_('Signed by'), b.signed_by)],
-            _('Thank you, your stay is confirmed. The deposit hold on your card has been released.'),
-            _('View my booking'), self._guest_link('/booking/%s/%s' % (b.id, b.access_token)), b)
+            _('Thank you, your stay is confirmed. The deposit hold on your card has been released. '
+              'Your booking confirmation is attached.'),
+            _('View my booking'), self._guest_link('/booking/%s/%s' % (b.id, b.access_token)), b,
+            attachments=[pdf] if (pdf := b._confirmation_pdf()) else None)
 
