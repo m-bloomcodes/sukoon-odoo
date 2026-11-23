@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sukoon > Configuration > Amenities: the list guests filter by -->
+    <record id="sukoon_amenity_list" model="ir.ui.view">
+        <field name="name">sukoon.amenity.list</field>
+        <field name="model">sukoon.amenity</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_sukoon_amenity" model="ir.actions.act_window">
+        <field name="name">Amenities</field>
+        <field name="res_model">sukoon.amenity</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+    <menuitem id="menu_sukoon_amenity" name="Amenities" parent="sukoon_core.menu_sukoon_config" sequence="20"
+              action="action_sukoon_amenity" groups="sukoon_core.group_receptionist,sukoon_core.group_manager"/>
+</odoo>
