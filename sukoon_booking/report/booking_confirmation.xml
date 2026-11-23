@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Booking confirmation PDF: attached to the "booking confirmed" email, printable from a booking in the back office
+         (Print > Booking confirmation) and downloadable from the guest's booking page. Helpers: models/booking.py -->
+    <!-- A4 with small margins (no letterhead: the confirmation draws its own header) -->
+    <record id="paperformat_booking_confirmation" model="report.paperformat">
+        <field name="name">Sukoon booking confirmation (A4)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">10</field>
+        <field name="margin_right">10</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_booking_confirmation" model="ir.actions.report">
+        <field name="name">Booking confirmation</field>
+        <field name="model">sukoon.booking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sukoon_booking.report_booking_confirmation</field>
+        <field name="report_file">sukoon_booking.report_booking_confirmation</field>
+        <field name="print_report_name">'Sukoon booking confirmation %s' % object.name</field>
+        <field name="binding_model_id" ref="model_sukoon_booking"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_booking_confirmation"/>
+    </record>
+
+    <template id="report_booking_confirmation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="prop" t-value="doc.property_id"/>
+                <t t-set="company" t-value="doc.env.company"/>
+                <t t-set="nights" t-value="(doc.date_to - doc.date_from).days"/>
+                <t t-set="permit" t-value="doc._confirmation_permit()"/>
+                <t t-set="last_cancel" t-value="doc.last_cancellation_date()"/>
+                <t t-call="web.basic_layout">
+                <div class="page sk-conf">
+                    <style>
+                        .sk-conf { font-family: Helvetica, Arial, sans-serif; color: #3a1530; font-size: 13px; line-height: 1.45; }
+                        .sk-conf h1, .sk-conf h2, .sk-conf h3 { font-family: Georgia, 'Times New Roman', serif; font-weight: normal; margin: 0; }
+                        .sk-conf .lbl { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: #93346a; }
+                        .sk-conf .muted { color: #6d4a5f; }
+                        .sk-conf table { width: 100%; border-collapse: collapse; }
+                        .sk-conf td { vertical-align: top; }
+                        .sk-conf .box { border: 1px solid #f2c9dc; background: #fffaf0; padding: 14px; margin-top: 14px; }
+                        .sk-conf .white { background: #fff; }
+                        .sk-conf .big { font-family: Georgia, serif; font-size: 34px; line-height: 1; }
+                        .sk-conf .cell { border-left: 1px solid #f2c9dc; text-align: center; padding: 0 8px; }
+                        .sk-conf .price td { padding: 3px 0; }
+                        .sk-conf .total td { border-top: 1px solid #f2c9dc; padding-top: 8px; font-size: 16px; font-family: Georgia, serif; }
+                        .sk-conf .warn { color: #93346a; }
+                        .sk-conf ul { margin: 4px 0 0 0; padding-left: 16px; }
+                        .sk-conf li { margin-bottom: 3px; }
+                    </style>
+
+                    <!-- header: logo + confirmation number -->
+                    <table>
+                        <tr>
+                            <td style="width:50%">
+                                <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" style="height:62px"/>
+                            </td>
+                            <td style="text-align:right">
+                                <h2 style="font-size:22px">Booking Confirmation</h2>
+                                <div style="margin-top:4px"><span class="lbl">Booking number</span>
+                                    <b style="font-size:15px;margin-left:6px" t-out="doc.name"/></div>
+                                <div><span class="lbl">Status</span>
+                                    <b style="margin-left:6px" t-out="dict(doc._fields['state'].selection).get(doc.state)"/></div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- property + dates -->
+                    <div class="box">
+                        <table>
+                            <tr>
+                                <td style="width:150px">
+                                    <img t-if="prop.image" t-att-src="image_data_uri(prop.image)" style="width:140px;height:105px;object-fit:cover"/>
+                                </td>
+                                <td style="padding-right:10px">
+                                    <h3 style="font-size:18px" t-out="prop.name"/>
+                                    <div class="muted" style="margin:2px 0 6px">
+                                        <t t-out="dict(prop._fields['property_type'].selection).get(prop.property_type)"/>
+                                        <t t-if="prop.area"> · <t t-out="prop.area"/></t>
+                                    </div>
+                                    <div t-if="prop.address"><b>Address:</b> <t t-out="prop.address"/>, Dubai, UAE</div>
+                                    <div t-if="prop.latitude or prop.longitude"><b>GPS:</b>
+                                        <t t-out="'%.5f, %.5f' % (prop.latitude, prop.longitude)"/></div>
+                                    <div t-if="permit"><b>DTCM permit:</b> <t t-out="permit"/></div>
+                                    <div><b>Contact:</b> <t t-out="company.email or ''"/></div>
+                                </td>
+                                <td class="cell" style="width:95px">
+                                    <div class="lbl">Check-in</div>
+                                    <div class="big" t-out="doc.date_from.strftime('%d')"/>
+                                    <div style="font-weight:bold;text-transform:uppercase;font-size:10px" t-out="doc.date_from.strftime('%B')"/>
+                                    <div class="muted" t-out="doc.date_from.strftime('%A')"/>
+                                    <div class="muted">from <t t-out="prop.checkin_time or '15:00'"/></div>
+                                </td>
+                                <td class="cell" style="width:95px">
+                                    <div class="lbl">Check-out</div>
+                                    <div class="big" t-out="doc.date_to.strftime('%d')"/>
+                                    <div style="font-weight:bold;text-transform:uppercase;font-size:10px" t-out="doc.date_to.strftime('%B')"/>
+                                    <div class="muted" t-out="doc.date_to.strftime('%A')"/>
+                                    <div class="muted">until <t t-out="prop.checkout_time or '11:00'"/></div>
+                                </td>
+                                <td class="cell" style="width:85px">
+                                    <div class="lbl">Nights / Guests</div>
+                                    <div class="big"><t t-out="nights"/> / <t t-out="doc.guests"/></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- price -->
+                    <div class="box white">
+                        <h3 style="font-size:16px;margin-bottom:6px">Price</h3>
+                        <table class="price">
+                            <tr>
+                                <td><t t-out="nights"/> night<t t-if="nights != 1">s</t> ×
+                                    <span t-field="prop.base_price" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                                <td style="text-align:right"><span t-out="prop.base_price * nights"
+                                    t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                            </tr>
+                            <tr class="total">
+                                <td>Total paid <span class="muted" style="font-family:Helvetica,Arial;font-size:11px">(for <t t-out="doc.guests"/> guest<t t-if="doc.guests != 1">s</t>)</span></td>
+                                <td style="text-align:right"><span t-field="doc.total_price" t-options="{'widget': 'monetary', 'display_currency': doc.currency_id}"/></td>
+                            </tr>
+                        </table>
+                        <div class="muted" style="margin-top:6px">
+                            Payment reference: <t t-out="doc.payment_id or '-'"/>.
+                            The deposit hold on your card has been released.
+                        </div>
+                    </div>
+
+                    <!-- the stay: guest, property details, cancellation -->
+                    <div class="box white">
+                        <table>
+                            <tr>
+                                <td style="width:58%;padding-right:14px">
+                                    <h3 style="font-size:16px;margin-bottom:6px">Your stay</h3>
+                                    <div><b>Guest name:</b> <t t-out="doc.guest_id.name"/> / for max. <t t-out="prop.max_guests"/> guests</div>
+                                    <div t-if="doc.guest_id.email"><b>Email:</b> <t t-out="doc.guest_id.email"/></div>
+                                    <div t-if="doc.guest_id.phone"><b>Phone:</b> <t t-out="doc.guest_id.phone"/></div>
+                                    <div><b>Rental agreement:</b> signed by <t t-out="doc.signed_by or '-'"/>
+                                        <t t-if="doc.signed_on"> on <t t-out="doc.signed_on.strftime('%d %b %Y')"/></t></div>
+                                    <div style="margin-top:6px"><b>Property:</b> <t t-out="prop.bedrooms"/> bedroom<t t-if="prop.bedrooms != 1">s</t>
+                                        <t t-if="prop.size_sqm"> · <t t-out="prop.size_sqm"/> sqm</t> · sleeps <t t-out="prop.max_guests"/></div>
+                                    <div t-if="prop.amenity_ids" class="muted" t-out="' · '.join(prop.amenity_ids.mapped('name'))"/>
+                                    <div t-if="prop.description" class="muted" style="margin-top:4px" t-out="prop.description"/>
+                                </td>
+                                <td style="border-left:1px solid #f2c9dc;padding-left:14px">
+                                    <h3 style="font-size:16px;margin-bottom:6px">Cancellation and changes</h3>
+                                    <div><b>Cancellation:</b> you can request a cancellation until
+                                        <b t-out="last_cancel.strftime('%d %B %Y')"/> (Dubai time). If approved, the total is refunded.</div>
+                                    <div class="warn" style="margin-top:4px">After this date the booking can no longer be cancelled.</div>
+                                    <div style="margin-top:6px"><b>Changing dates or guests:</b> request a change any time before check-in;
+                                        reception reviews it and any price difference is charged or refunded.</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- important information + help -->
+                    <table style="margin-top:14px">
+                        <tr>
+                            <td style="width:50%;padding-right:14px">
+                                <h3 style="font-size:15px">Important information</h3>
+                                <ul>
+                                    <li>Please bring a valid Emirates ID or passport for every adult guest. Holiday homes in Dubai register their guests with the Department of Tourism (DTCM).</li>
+                                    <li>Check-in is from <t t-out="prop.checkin_time or '15:00'"/> and check-out is until <t t-out="prop.checkout_time or '11:00'"/>.</li>
+                                    <li>Something not right during your stay? Use "Report an issue" on your booking page.</li>
+                                </ul>
+                            </td>
+                            <td style="padding-right:10px">
+                                <h3 style="font-size:15px">Need help?</h3>
+                                <div style="margin-top:4px">View, change or cancel your booking online with the link in your email.</div>
+                                <div style="margin-top:4px"><b>Email:</b> <t t-out="company.email or ''"/></div>
+                                <div class="muted" style="margin-top:8px">Sukoon · Holiday homes in Dubai, United Arab Emirates</div>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

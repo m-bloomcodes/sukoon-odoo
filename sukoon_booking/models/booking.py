@@ -1,7 +1,18 @@
+import logging
 from datetime import timedelta
 
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+
+_logger = logging.getLogger(__name__)
+
+
+class SukoonPropertyStayTimes(models.Model):
+    """Check-in and check-out times, shown on the booking confirmation."""
+    _inherit = 'sukoon.property'
+
+    checkin_time = fields.Char(string='Check-in from', default='15:00')
+    checkout_time = fields.Char(string='Check-out until', default='11:00')
 
 
 class SukoonBooking(models.Model):
@@ -216,3 +227,33 @@ class SukoonBooking(models.Model):
         (their request is still pending on the cancellation record)."""
         self.env.cr.execute("UPDATE sukoon_booking SET state = 'confirmed' WHERE state IS NULL OR state = 'cancellation_requested'")
         return True
+
+
+class SukoonBookingConfirmation(models.Model):
+    """The booking confirmation (PDF): sent with the "booking confirmed" email, printable in the back office
+    (Print > Booking confirmation) and downloadable from the guest's booking page."""
+    _inherit = 'sukoon.booking'
+
+    def _confirmation_link(self):
+        self.ensure_one()
+        return self.env['sukoon.reservation']._guest_link('/booking/%s/%s' % (self.id, self.access_token))
+
+    def _confirmation_permit(self):
+        """DTCM permit number, when the compliance module (UC2) is installed and the permit is valid."""
+        self.ensure_one()
+        prop = self.property_id
+        if 'permit_ids' not in prop._fields:
+            return ''
+        permit = prop.permit_ids.filtered(lambda p: p.state in ('approved', 'expiring') and p.name)[:1]
+        return permit.name or ''
+
+    def _confirmation_pdf(self):
+        """(pdf bytes, file name), or None if the PDF tool (wkhtmltopdf) is not available."""
+        self.ensure_one()
+        try:
+            pdf, _type = self.env['ir.actions.report'].sudo()._render_qweb_pdf(
+                'sukoon_booking.action_report_booking_confirmation', self.ids)
+        except Exception as e:  # noqa: BLE001 - the email still goes out, just without the PDF
+            _logger.warning('Booking confirmation PDF not created for %s: %s', self.name, e)
+            return None
+        return pdf, 'Sukoon booking confirmation %s.pdf' % self.name

@@ -54,7 +54,7 @@ function rememberReservation(r) {
 }
 
 /* search state, kept for the session */
-const defaults = () => ({ destination: '', check_in: addDays(cfg.today, 14), nights: 3, guests: 2, types: [], only: false, sort: 'rec' });
+const defaults = () => ({ destination: '', check_in: addDays(cfg.today, 14), nights: 3, guests: 2, types: [], amen: [], only: false, sort: 'rec' });
 let S = (() => { try { return { ...defaults(), ...JSON.parse(sessionStorage.getItem('sk_state') || '{}') }; } catch (e) { return defaults(); } })();
 const saveState = () => { try { sessionStorage.setItem('sk_state', JSON.stringify(S)); } catch (e) { /* ignore */ } };
 const checkOut = () => addDays(S.check_in, S.nights);
@@ -154,6 +154,7 @@ async function viewStays() {
       </div></div>
       <div><span class="lbl">Guests</span><div class="stepper"><span></span><div class="ctl"><button data-s="g-" aria-label="Fewer guests">−</button><span class="val" id="gv">${S.guests} guest${S.guests > 1 ? 's' : ''}</span><button data-s="g+" aria-label="More guests">+</button></div></div></div>
       <div><span class="lbl">Property type</span><div class="chips" id="types">${cfg.types.map(([v, l]) => `<button class="chip-btn ${S.types.includes(v) ? 'on' : ''}" data-t="${v}">${esc(l)}s</button>`).join('')}</div></div>
+      ${(cfg.amenities || []).length ? `<div><span class="lbl">Amenities</span><div class="chips" id="amen">${cfg.amenities.map(([v, l]) => `<button class="chip-btn ${S.amen.includes(v) ? 'on' : ''}" data-a="${v}">${esc(l)}</button>`).join('')}</div></div>` : ''}
       <label class="check"><input type="checkbox" id="only" ${S.only ? 'checked' : ''}> Available for my dates only</label>
       <button class="linkbtn" id="clear">Clear filters</button>
     </aside>
@@ -182,6 +183,9 @@ async function viewStays() {
   $$('#types .chip-btn').forEach(b => b.addEventListener('click', () => {
     const t = b.dataset.t; S.types = S.types.includes(t) ? S.types.filter(x => x !== t) : [...S.types, t]; b.classList.toggle('on'); rerun();
   }));
+  $$('#amen .chip-btn').forEach(b => b.addEventListener('click', () => {      // a stay must have every amenity picked
+    const a = +b.dataset.a; S.amen = S.amen.includes(a) ? S.amen.filter(x => x !== a) : [...S.amen, a]; b.classList.toggle('on'); rerun();
+  }));
   $('#only').addEventListener('change', e => { S.only = e.target.checked; rerun(); });
   $('#sort').addEventListener('change', e => { S.sort = e.target.value; rerun(); });
   $('#clear').addEventListener('click', () => { S = defaults(); saveState(); viewStays(); });
@@ -199,6 +203,7 @@ async function load() {
     const { properties } = await api('/properties?' + qs({ destination: S.destination, check_in: S.check_in, check_out: checkOut(), guests: S.guests, include_unavailable: 1 }));
     let list = properties;
     if (S.types.length) list = list.filter(p => S.types.includes(p.type));
+    if (S.amen.length) list = list.filter(p => S.amen.every(a => (p.amenities || []).some(x => x.id === a)));
     if (S.only) list = list.filter(p => p.available !== false);
     const cmp = { rec: (a, b) => (b.available === true) - (a.available === true) || b.rating - a.rating, pl: (a, b) => a.price - b.price, ph: (a, b) => b.price - a.price, rt: (a, b) => b.rating - a.rating }[S.sort];
     list = [...list].sort(cmp); lastList = list;
@@ -266,7 +271,7 @@ async function viewProperty(id) {
         <h1>${esc(p.name)}</h1>
         <p class="sub">★ ${p.rating ? p.rating.toFixed(1) : 'New'} guest rating · ${p.bedrooms} bedroom${p.bedrooms > 1 ? 's' : ''} · sleeps ${p.max_guests}${p.size_sqm ? ' · ' + p.size_sqm + ' sqm' : ''}</p>
         <p>${esc(p.description)}</p>
-        <div class="amen"><span class="pill">Free Wi-Fi</span><span class="pill">Air conditioning</span><span class="pill">Self check-in</span><span class="pill">Free cancellation request up to ${p.cancellation_window} days before</span></div>
+        <div class="amen">${(p.amenities || []).map(a => `<span class="pill">${esc(a.name)}</span>`).join('')}<span class="pill">Free cancellation request up to ${p.cancellation_window} days before</span></div>
         <div class="cal"><div class="cal-head"><h2 id="mt"></h2><div class="nav"><button id="pm" aria-label="Previous month">‹</button><button id="nm" aria-label="Next month">›</button></div></div>
           <p class="meta" style="margin:0;color:var(--muted)">Pick your check-in day</p><div class="cal-grid" id="cg"></div>
           <div class="legend"><span><i style="background:var(--plum)"></i>Your stay</span><span><i style="background:#fff"></i>Available</span><span><i style="background:var(--pink)"></i>Booked</span></div></div>
@@ -418,7 +423,7 @@ async function viewBooking(id, token, flash) {
       <div><label for="rs">Reason</label><textarea id="rs" name="reason" rows="2"></textarea></div>
       <label class="check"><input type="checkbox" name="accept"> I accept the cancellation terms and conditions</label>
       <button class="btn danger">Submit request</button></form>` : ''}
-    <p>${b.state !== 'cancelled' && b.property_id ? `<a class="btn ghost" href="/sukoon/report?property=${b.property_id}">Report an issue with this stay</a> ` : ''}<a class="btn ghost" href="#/">Book another stay</a></p></div>`;
+    <p>${b.state !== 'cancelled' ? `<a class="btn" href="/sukoon/booking/${id}/confirmation.pdf?token=${encodeURIComponent(token)}">Download confirmation (PDF)</a> ` : ''}${b.state !== 'cancelled' && b.property_id ? `<a class="btn ghost" href="/sukoon/report?property=${b.property_id}">Report an issue with this stay</a> ` : ''}<a class="btn ghost" href="#/">Book another stay</a></p></div>`;
   const post = async (path, body) => { try { await api(`/booking/${id}/${path}`, { token, ...body }); await viewBooking(id, token, 'Done – your booking has been updated.'); } catch (e) { showError($('#msg'), e); } };
   $('#mf')?.addEventListener('submit', e => { e.preventDefault(); post('modify', Object.fromEntries(new FormData(e.target))); });
   $('#xf')?.addEventListener('submit', e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); post('cancel', { reason: f.reason, accept: !!f.accept }); });

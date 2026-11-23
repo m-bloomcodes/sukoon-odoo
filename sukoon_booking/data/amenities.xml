@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The amenities guests can filter by (Sukoon > Configuration > Amenities to add or rename them) -->
+    <data noupdate="1">
+        <record id="amenity_wifi" model="sukoon.amenity"><field name="name">Free Wi-Fi</field><field name="sequence">1</field></record>
+        <record id="amenity_ac" model="sukoon.amenity"><field name="name">Air conditioning</field><field name="sequence">2</field></record>
+        <record id="amenity_self_checkin" model="sukoon.amenity"><field name="name">Self check-in</field><field name="sequence">3</field></record>
+        <record id="amenity_pool" model="sukoon.amenity"><field name="name">Private pool</field><field name="sequence">4</field></record>
+        <record id="amenity_beach" model="sukoon.amenity"><field name="name">Beach access</field><field name="sequence">5</field></record>
+        <record id="amenity_parking" model="sukoon.amenity"><field name="name">Free parking</field><field name="sequence">6</field></record>
+        <record id="amenity_kitchen" model="sukoon.amenity"><field name="name">Kitchen</field><field name="sequence">7</field></record>
+        <record id="amenity_washer" model="sukoon.amenity"><field name="name">Washing machine</field><field name="sequence">8</field></record>
+        <record id="amenity_garden" model="sukoon.amenity"><field name="name">Garden</field><field name="sequence">9</field></record>
+        <record id="amenity_balcony" model="sukoon.amenity"><field name="name">Balcony or terrace</field><field name="sequence">10</field></record>
+        <record id="amenity_bbq" model="sukoon.amenity"><field name="name">BBQ grill</field><field name="sequence">11</field></record>
+        <record id="amenity_workspace" model="sukoon.amenity"><field name="name">Workspace</field><field name="sequence">12</field></record>
+        <record id="amenity_pets" model="sukoon.amenity"><field name="name">Pet friendly</field><field name="sequence">13</field></record>
+    </data>
+    <!-- demo properties get their amenities (once; see models/amenity.py) -->
+    <function model="sukoon.property" name="_sukoon_seed_amenities"/>
+</odoo>
