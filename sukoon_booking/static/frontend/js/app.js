@@ -236,6 +236,24 @@ function drawMap(list) {
 function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
 /* ---------- Property: details, availability calendar, reserve ---------- */
+/* ---------- deposit card: checked here in the browser; only the brand and last 4 digits are sent to Odoo ---------- */
+const cardDigits = v => (v || '').replace(/\D/g, '');
+const cardBrand = d => /^4/.test(d) ? 'Visa' : /^(5[1-5]|2[2-7])/.test(d) ? 'Mastercard' : /^3[47]/.test(d) ? 'Amex' : 'Card';
+const luhnOk = d => { let s = 0; for (let i = 0; i < d.length; i++) { let n = +d[d.length - 1 - i]; if (i % 2) { n *= 2; if (n > 9) n -= 9; } s += n; } return s % 10 === 0; };
+function cardCheck() {
+  const d = cardDigits($('#cn').value), [mm, yy] = ($('#cx').value || '').split('/').map(x => +x), cvc = cardDigits($('#cv').value);
+  if (d.length < 13 || d.length > 19 || !luhnOk(d)) return { error: 'Please enter a valid card number for the deposit.' };
+  const now = new Date(), endOfMonth = new Date(2000 + yy, mm, 1);           // valid until the end of the expiry month
+  if (!(mm >= 1 && mm <= 12) || !yy || endOfMonth <= now) return { error: 'Please enter a valid card expiry date (MM/YY).' };
+  if (cvc.length < 3 || cvc.length > 4) return { error: 'Please enter the 3 or 4 digit CVC.' };
+  return { brand: cardBrand(d), last4: d.slice(-4) };
+}
+function cardInputs() {
+  $('#cn').addEventListener('input', e => { const d = cardDigits(e.target.value).slice(0, 19); e.target.value = d.replace(/(.{4})/g, '$1 ').trim(); });
+  $('#cx').addEventListener('input', e => { const d = cardDigits(e.target.value).slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; });
+  $('#cv').addEventListener('input', e => { e.target.value = cardDigits(e.target.value).slice(0, 4); });
+}
+
 async function viewProperty(id) {
   let p = (await api(`/property/${id}?` + qs({ check_in: S.check_in, check_out: checkOut() }))).property;
   const booked = new Set(p.booked);
@@ -262,6 +280,11 @@ async function viewProperty(id) {
         <div><label for="fn">Full name</label><input id="fn" name="name" autocomplete="name"></div>
         <div><label for="fe">Email</label><input id="fe" name="email" type="email" autocomplete="email"></div>
         <div><label for="fp">Phone</label><input id="fp" name="phone" autocomplete="tel"></div>
+        <hr class="sep"><span class="lbl">Card for the deposit</span>
+        <div><label for="cn">Card number</label><input id="cn" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456"></div>
+        <div class="two-col"><div><label for="cx">Expiry</label><input id="cx" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY"></div>
+          <div><label for="cv">CVC</label><input id="cv" inputmode="numeric" autocomplete="cc-csc" placeholder="123"></div></div>
+        <p class="finep">${cfg.simulated_payments ? 'Demo payment mode: no real card is used. Try 4242 4242 4242 4242.' : 'Stripe test mode: use 4242 4242 4242 4242, any future date, any CVC.'}</p>
         <button class="btn block" id="rbtn">Reserve</button><div id="rmsg"></div>
         <p class="finep">A refundable deposit is held on your card – you are not charged until you confirm.</p>
         <p class="finep" id="whoami"></p>
@@ -310,12 +333,16 @@ async function viewProperty(id) {
   $('#rf').addEventListener('submit', async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     if (!f.name.trim() || !/\S+@\S+/.test(f.email)) return showError($('#rmsg'), 'Please enter your name and a valid email.');
+    const card = cardCheck(); if (card.error) return showError($('#rmsg'), card.error);
     $('#rbtn').disabled = true; $('#rbtn').textContent = 'Holding deposit…';
     try {
-      const { reservation: r } = await api('/reserve', { property_id: id, check_in: S.check_in, check_out: checkOut(), guests: S.guests, ...f });
+      // the card inputs have no "name", so the full number, expiry and CVC are never sent: only brand + last 4
+      const { reservation: r } = await api('/reserve', { property_id: id, check_in: S.check_in, check_out: checkOut(), guests: S.guests, ...f,
+                                                          card_brand: card.brand, card_last4: card.last4 });
       location.hash = `#/reservation/${r.id}/${r.token}`;
     } catch (err) { showError($('#rmsg'), err); $('#rbtn').disabled = false; $('#rbtn').textContent = 'Reserve'; }
   });
+  cardInputs();
   paint();
 }
 
@@ -338,7 +365,9 @@ async function viewReservation(id, token) {
       <div><label for="sg">Type your full name to sign</label><input id="sg" name="signature" autocomplete="name"></div>
       <h3 style="margin-top:22px">Payment</h3>
       ${r.simulated ? '<div class="alert info">Demo payment mode – no real card is used.</div>' : '<div class="alert info">Stripe test mode – use card 4242 4242 4242 4242, any future date, any CVC.</div>'}
-      <div class="cardfake"><input value="4242 4242 4242 4242" aria-label="Card number"><input value="12/30" aria-label="Expiry"><input value="123" aria-label="CVC"></div>
+      ${r.card_last4 ? `<div class="kv"><div class="row"><span>Card</span><b>${esc(r.card_brand || 'Card')} •••• ${esc(r.card_last4)}</b></div></div>
+      <p class="finep">Your deposit is held on this card. Paying charges the total and releases the deposit.</p>`
+      : '<div class="cardfake"><input value="4242 4242 4242 4242" aria-label="Card number"><input value="12/30" aria-label="Expiry"><input value="123" aria-label="CVC"></div>'}
       <button class="btn block" id="pay">Pay ${money(r.total, r.currency)} &amp; confirm</button>
       <button class="btn ghost block" type="button" id="cancel">Cancel reservation</button></form>` : `<div class="alert err">This reservation is ${esc(r.state_label).toLowerCase()}. <a href="#/">Start a new search</a>.</div>`}
   </div>`;
