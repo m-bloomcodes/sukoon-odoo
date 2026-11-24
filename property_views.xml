@@ -1,0 +1,18 @@
+<odoo>
+    <record id="view_property_form_compliance" model="ir.ui.view">
+        <field name="name">sukoon.property.form.compliance</field>
+        <field name="model">sukoon.property</field>
+        <field name="inherit_id" ref="sukoon_core.sukoon_property_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                    <page string="DTCM permits">
+                        <field name="permit_ids" readonly="1"/>
+                    </page>
+                    <page string="Inspections">
+                        <button name="action_request_inspection" type="object" string="Request inspection"/>
+                        <field name="inspection_ids"/>
+                    </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

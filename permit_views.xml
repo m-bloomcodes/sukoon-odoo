@@ -1,0 +1,174 @@
+<odoo>
+    <record id="view_permit_kanban" model="ir.ui.view">
+        <field name="name">sukoon.permit.kanban</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" create="false" quick_create="false" group_create="false"
+                    group_delete="false" group_edit="false" records_draggable="false">
+                <field name="state"/>
+                <field name="expiry_date"/>
+                <templates>
+                    <t t-name="card">
+                        <field name="property_id" class="fw-bold fs-5"/>
+                        <field name="owner_id" class="text-muted"/>
+                        <field name="property_area" class="text-muted small"/>
+                        <div t-if="record.state.raw_value == 'new'" class="text-primary small mt-1">Ready to apply</div>
+                        <div t-if="record.state.raw_value in ['submitted', 'renewal']" class="small mt-1">
+                            Application <field name="application_ref"/> · <field name="submitted_date"/>
+                        </div>
+                        <div t-if="record.state.raw_value in ['approved', 'expiring', 'expired']" class="small mt-1">
+                            <field name="name"/> · expires <field name="expiry_date"/>
+                            (<field name="days_left"/> days)
+                        </div>
+                        <div t-if="record.state.raw_value in ['rejected', 'revoked']" class="small text-danger mt-1">
+                            <field name="decision_note"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_permit_list" model="ir.ui.view">
+        <field name="name">sukoon.permit.list</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <list create="false" decoration-danger="state in ('expired','revoked','rejected')"
+                  decoration-warning="state == 'expiring'" decoration-info="state == 'new'">
+                <field name="property_id"/><field name="owner_id"/><field name="name"/>
+                <field name="application_ref" optional="hide"/><field name="expiry_date"/>
+                <field name="days_left"/><field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_permit_form" model="ir.ui.view">
+        <field name="name">sukoon.permit.form</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <form create="false">
+                <header>
+                    <button name="%(action_submit_wizard)d" type="action" string="Mark as submitted"
+                            class="btn-primary" context="{'default_permit_id': id}" invisible="state != 'new'"/>
+                    <button name="%(action_decision_wizard)d" type="action" string="Record DTCM decision"
+                            class="btn-primary" context="{'default_permit_id': id}"
+                            invisible="state not in ('submitted', 'renewal')"/>
+                    <button name="%(action_submit_wizard)d" type="action" string="Resubmit"
+                            class="btn-primary" context="{'default_permit_id': id}" invisible="state != 'rejected'"/>
+                    <button name="%(action_submit_wizard)d" type="action" string="Renew"
+                            class="btn-primary" context="{'default_permit_id': id}"
+                            invisible="state not in ('expiring', 'expired')"/>
+                    <button name="%(action_revoke_wizard)d" type="action" string="Revoke"
+                            class="btn-danger" context="{'default_permit_id': id}"
+                            invisible="state not in ('approved', 'expiring')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,submitted,approved,expiring"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not docs_updated">
+                        <b>The owner uploaded new documents.</b> Download them from the Documents tab.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not missing_documents or state not in ('new', 'rejected')">
+                        <b>Missing documents:</b> <field name="missing_documents" readonly="1" class="d-inline"/>.
+                        Ask the owner to upload them before applying to DTCM.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not doc_warnings">
+                        <b>AI document check:</b>
+                        <field name="doc_warnings" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="property_id" readonly="1" options="{'no_create': True}"/></h1>
+                    </div>
+                    <group>
+                        <group string="Property">
+                            <field name="property_type"/><field name="property_area"/><field name="property_address"/>
+                        </group>
+                        <group string="Owner">
+                            <field name="owner_id"/><field name="owner_email" widget="email"/>
+                            <field name="owner_phone" widget="phone"/>
+                        </group>
+                        <group string="DTCM application">
+                            <field name="application_ref" placeholder="Filled in when you mark it as submitted"/>
+                            <field name="submitted_date"/>
+                        </group>
+                        <group string="Permit">
+                            <field name="name" placeholder="Filled in from the approval document"/>
+                            <field name="issue_date"/><field name="expiry_date"/>
+                            <field name="days_left" invisible="not expiry_date"/>
+                            <field name="document" filename="document_name"/>
+                            <field name="document_name" invisible="1"/>
+                            <div class="text-muted small" colspan="2" invisible="document">Upload the permit and the number and dates are filled in automatically.</div>
+                        </group>
+                        <group string="Note">
+                            <field name="decision_note" nolabel="1" colspan="2" placeholder="Write a note (optional)"/>
+                        </group>
+                        <group string="Reminders">
+                            <field name="reminder_schedule"/>
+                        </group>
+                        <group string="Revocation" invisible="state != 'revoked'">
+                            <field name="revoke_date"/><field name="revoke_reason"/>
+                            <field name="revoke_document" filename="revoke_document_name"/>
+                            <field name="revoke_document_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Documents" name="documents">
+                            <button name="action_download_documents" type="object" string="Download all (zip)"
+                                    icon="fa-download" class="btn-primary mb-2" invisible="not document_count"/>
+                            <field name="document_ids" readonly="1">
+                                <list create="false" delete="false">
+                                    <field name="doc_type"/>
+                                    <field name="file" filename="file_name" widget="binary"/>
+                                    <field name="file_name" column_invisible="1"/>
+                                    <field name="ai_summary"/>
+                                    <field name="expiry_date" optional="hide"/>
+                                    <field name="is_expired" widget="boolean" string="Expired" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="AI scan" name="ai" invisible="not ai_summary">
+                            <field name="ai_summary" force_save="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_permit_search" model="ir.ui.view">
+        <field name="name">sukoon.permit.search</field>
+        <field name="model">sukoon.permit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="property_id"/><field name="owner_id"/><field name="name"/><field name="application_ref"/>
+                <filter name="todo" string="Needs action"
+                        domain="[('state', 'in', ('new', 'rejected', 'expiring', 'expired'))]"/>
+                <filter name="waiting" string="Waiting for DTCM" domain="[('state', 'in', ('submitted', 'renewal'))]"/>
+                <filter name="valid" string="Valid" domain="[('state', 'in', ('approved', 'expiring'))]"/>
+                <separator/>
+                <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+    <record id="action_permits" model="ir.actions.act_window">
+        <field name="name">DTCM Permits</field>
+        <field name="res_model">sukoon.permit</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No permits yet</p>
+            <p>A permit appears here automatically, as "New", as soon as a property is registered.</p>
+        </field>
+    </record>
+    <record id="view_inspection_list" model="ir.ui.view">
+        <field name="name">sukoon.inspection.list</field>
+        <field name="model">sukoon.inspection</field>
+        <field name="arch" type="xml">
+            <list editable="bottom"><field name="property_id"/><field name="date"/><field name="inspector_id"/>
+                <field name="result"/><field name="notes"/>
+                <button name="action_pass" type="object" string="Pass" icon="fa-check" invisible="result != 'pending'"/>
+                <button name="action_fail" type="object" string="Fail" icon="fa-times" invisible="result != 'pending'"/></list>
+        </field>
+    </record>
+    <record id="action_inspections" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">sukoon.inspection</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

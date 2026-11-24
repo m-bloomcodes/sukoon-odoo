@@ -1,0 +1,354 @@
+<odoo>
+    <!-- Extra styles for the owner pages (on top of sukoon_core.sukoon_theme) -->
+    <template id="owner_styles" name="Sukoon owner styles">
+        <style>
+            .sk .sk-eyebrow { font-size:.7rem; letter-spacing:.24em; text-transform:uppercase; color:#93346a; font-weight:700; }
+            .sk .sk-section { background:#fff; box-shadow:0 8px 28px rgba(58,21,48,.08); padding:22px 24px; margin-bottom:22px; }
+            .sk .sk-section h2 { font-size:1.7rem; margin:0; }
+            .sk .sk-section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }
+            .sk .sk-hint { color:#7d5a70; font-size:.9rem; }
+            .sk .sk-count { background:#d6336c; color:#fff; font-size:.7rem; font-weight:700; padding:2px 8px; margin-left:8px; vertical-align:middle; }
+            .sk .sk-notice { display:flex; gap:12px; padding:12px 14px; border-left:4px solid #f2c9dc; margin-bottom:8px; background:#fffcf8; }
+            .sk .sk-notice.unread { background:#fff1f5; border-left-color:#d6336c; }
+            .sk .sk-notice.unread .sk-notice-title::after { content:'NEW'; background:#d6336c; color:#fff; font-size:.6rem; letter-spacing:.14em; padding:2px 6px; margin-left:8px; vertical-align:middle; }
+            .sk .sk-notice-icon { width:30px; height:30px; flex:none; display:grid; place-items:center; color:#fff; font-weight:700; }
+            .sk .lvl-success .sk-notice-icon { background:#2f8f5b; } .sk .lvl-info .sk-notice-icon { background:#6b5bb5; }
+            .sk .lvl-warning .sk-notice-icon { background:#d98c00; } .sk .lvl-danger .sk-notice-icon { background:#c0392b; }
+            .sk .sk-notice-title { font-weight:700; }
+            .sk .sk-notice-date { color:#7d5a70; font-size:.8rem; white-space:nowrap; margin-left:auto; }
+            .sk .sk-notice-x { border:0; background:transparent; color:#7d5a70; font-size:1.3rem; line-height:1; padding:0 4px; cursor:pointer; }
+            .sk .sk-notice-x:hover { color:#c0392b; }
+            .sk .sk-pill { display:inline-block; padding:3px 9px; font-size:.65rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; }
+            .sk .p-new, .sk .p-submitted, .sk .p-renewal { background:#e6e1f5; color:#4a3a8b; }
+            .sk .p-approved, .sk .p-active { background:#dcefe3; color:#1f6b41; }
+            .sk .p-expiring, .sk .p-pending_review { background:#fdecc8; color:#8a5a00; }
+            .sk .p-expired, .sk .p-rejected, .sk .p-deactivated { background:#ffdce6; color:#a3173f; }
+            .sk .p-revoked { background:#3a1530; color:#fff; }
+            .sk .sk-upload { border:1.5px dashed #f2c9dc; padding:14px; background:#fffcf8; }
+            .sk .sk-upload small { color:#7d5a70; }
+            .sk .sk-onfile { background:#dcefe3; color:#1f6b41; padding:10px 14px; font-weight:500; }
+            .sk .table td { vertical-align:middle; }
+        </style>
+    </template>
+
+    <!-- =============================== Register a property =============================== -->
+    <template id="register_page" name="Sukoon - register property">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><t t-call="sukoon_compliance.owner_styles"/>
+            <div class="container py-4" style="max-width:820px">
+                <div class="sk-eyebrow">Owners</div>
+                <h1>Register your property</h1>
+                <p class="sk-hint">Upload your documents and we take care of the DTCM holiday home permit for you.
+                    Your property goes live once the permit is approved and the inspection is passed.</p>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+                <form action="/sukoon/register-property/submit" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                    <div class="sk-section">
+                        <div class="sk-section-head"><h2>1. Property details</h2></div>
+                        <div class="row g-3">
+                            <div class="col-12"><label>Property name</label><input name="name" class="form-control" required="required"/></div>
+                            <div class="col-md-6"><label>Area</label><input name="area" class="form-control" placeholder="e.g. Dubai Marina"/></div>
+                            <div class="col-md-6"><label>Address</label><input name="address" class="form-control"/></div>
+                            <div class="col-md-3"><label>Type</label>
+                                <select name="property_type" class="form-select">
+                                    <option t-foreach="property_types" t-as="pt" t-att-value="pt[0]"><t t-out="pt[1]"/></option>
+                                </select></div>
+                            <div class="col-md-3"><label>Bedrooms</label><input name="bedrooms" type="number" min="0" value="1" class="form-control"/></div>
+                            <div class="col-md-3"><label>Max guests</label><input name="max_guests" type="number" min="1" value="2" class="form-control"/></div>
+                            <div class="col-md-3"><label>Price / night</label><input name="base_price" type="number" min="0" class="form-control"/></div>
+                            <div class="col-md-6"><label>Latitude</label><input name="latitude" class="form-control"/></div>
+                            <div class="col-md-6"><label>Longitude</label><input name="longitude" class="form-control"/></div>
+                            <div class="col-12"><label>Description</label><textarea name="description" class="form-control" rows="3"/></div>
+                        </div>
+                    </div>
+
+                    <div class="sk-section">
+                        <div class="sk-section-head"><h2>2. Property documents</h2></div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><div class="sk-upload">
+                                <label>Title deed <span style="color:#d6336c">*</span></label>
+                                <input name="title_deed" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required="required"/>
+                                <small>PDF, JPG or PNG · max 10 MB. We fill in the property details from it.</small>
+                                <small id="sk-deed-note" class="d-none"/></div></div>
+                            <div class="col-md-6"><div class="sk-upload">
+                                <label>Building NOC (if you have one)</label>
+                                <input name="noc" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control"/>
+                                <small>Optional</small></div></div>
+                        </div>
+                    </div>
+
+                    <div class="sk-section" t-if="not id_on_file">
+                        <div class="sk-section-head"><h2>3. Your ID</h2></div>
+                        <p class="sk-hint">Uploaded once and saved to your account, so you never need it again for your next properties.</p>
+                        <div class="row g-3">
+                            <div class="col-md-4"><label>Document</label>
+                                <select name="id_type" class="form-select">
+                                    <option value="emirates_id">Emirates ID</option><option value="passport">Passport</option>
+                                </select></div>
+                            <div class="col-md-8"><label>File <span style="color:#d6336c">*</span></label>
+                                <input name="id_file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required="required"/></div>
+                        </div>
+                    </div>
+                    <div class="sk-onfile mb-4" t-else="">✓ Your <t t-out="id_labels.get(id_on_file.doc_type)"/> is already saved on your account and will be used for this property.</div>
+
+                    <button class="btn btn-primary">Register property</button>
+                </form>
+                <script>
+                (function () {
+                    var deed = document.querySelector('input[name="title_deed"]');
+                    var note = document.getElementById('sk-deed-note');
+                    if (!deed || !note) { return; }
+                    function say(text, ok) {
+                        note.textContent = text;
+                        note.className = 'd-block mt-2 fw-bold';
+                        note.style.color = ok ? '#1f6b41' : '#a3173f';
+                    }
+                    deed.addEventListener('change', function () {
+                        var file = deed.files[0];
+                        if (!file) { return; }
+                        say('Reading the title deed…', true);
+                        var body = new FormData();
+                        body.append('file', file);
+                        body.append('csrf_token', document.querySelector('input[name="csrf_token"]').value);
+                        fetch('/sukoon/read-title-deed', {method: 'POST', body: body})
+                            .then(function (r) { return r.json(); })
+                            .then(function (res) {
+                                if (res.error) { say(res.error, false); deed.value = ''; return; }
+                                var filled = [];
+                                var name = document.querySelector('input[name="name"]');
+                                if (res.name) { if (name.value.trim() === '') { name.value = res.name; filled.push('name'); } }
+                                ['area', 'address'].forEach(function (k) {
+                                    var el = document.querySelector('input[name="' + k + '"]');
+                                    if (res[k]) { if (el) { el.value = res[k]; filled.push(k); } }
+                                });
+                                if (res.property_type) {
+                                    document.querySelector('select[name="property_type"]').value = res.property_type;
+                                    filled.push('type');
+                                }
+                                if (filled.length) {
+                                    say('Filled in from the title deed: ' + filled.join(', ') + '. Please check.', true);
+                                } else {
+                                    say('Could not read the title deed. Please fill in the details yourself.', false);
+                                }
+                            })
+                            .catch(function () { say('Could not read the title deed. Please fill in the details yourself.', false); });
+                    });
+                })();
+                </script>
+            </div></div>
+        </t>
+    </template>
+
+    <!-- =============================== Owner board =============================== -->
+    <template id="my_properties_page" name="Sukoon - my properties">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><t t-call="sukoon_compliance.owner_styles"/>
+            <div class="container py-4">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+                    <div><div class="sk-eyebrow">Owner board</div><h1 class="mb-0">My properties</h1></div>
+                    <a href="/sukoon/register-property" class="btn btn-primary">Register a property</a>
+                </div>
+                <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+
+                <!-- Notices: permit approved / rejected / revoked / expiring / expired ... -->
+                <div class="sk-section" id="notices">
+                    <div class="sk-section-head">
+                        <h2>Notices <span t-if="unread" class="sk-count"><t t-out="unread"/> new</span></h2>
+                        <div class="d-flex gap-2">
+                            <form t-if="unread" action="/sukoon/notices/read" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button class="btn btn-outline-secondary btn-sm">Mark all as read</button>
+                            </form>
+                            <form t-if="notices" action="/sukoon/notices/clear" method="post"
+                                  onsubmit="return confirm('Delete all notices?');">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button class="btn btn-outline-danger btn-sm">Clear all</button>
+                            </form>
+                        </div>
+                    </div>
+                    <t t-foreach="notices" t-as="n">
+                        <div t-attf-class="sk-notice lvl-#{n.level} #{'' if n.is_read else 'unread'}">
+                            <span class="sk-notice-icon"><t t-out="{'success': '✓', 'info': 'i', 'warning': '!', 'danger': '×'}.get(n.level)"/></span>
+                            <div>
+                                <div class="sk-notice-title"><t t-out="n.title"/></div>
+                                <div><t t-out="n.body"/></div>
+                            </div>
+                            <span class="sk-notice-date"><t t-out="n.create_date.strftime('%d %b %Y')"/></span>
+                            <form t-attf-action="/sukoon/notices/#{n.id}/delete" method="post" class="ms-1">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <button class="sk-notice-x" title="Delete this notice" aria-label="Delete this notice">×</button>
+                            </form>
+                        </div>
+                    </t>
+                    <p t-if="not notices" class="sk-hint mb-0">No notices yet. You will see here when your permit is approved, rejected, expiring or revoked.</p>
+                </div>
+
+                <!-- Properties -->
+                <div class="sk-section">
+                    <div class="sk-section-head"><h2>Properties</h2></div>
+                    <div class="table-responsive">
+                    <table class="table mb-0">
+                        <tr><th>Property</th><th>Listing</th><th>DTCM permit</th><th>Permit no.</th><th>Expiry</th><th>Documents</th><th/></tr>
+                        <tr t-foreach="props" t-as="p">
+                            <td><a t-attf-href="/sukoon/my-properties/#{p.id}"><b><t t-out="p.name"/></b></a>
+                                <div class="sk-hint"><t t-out="p.area"/></div></td>
+                            <td>
+                                <t t-if="p.state == 'active' and (p.is_flagged or not p.has_valid_permit)">
+                                    <span class="sk-pill p-expiring">Waiting for permit</span>
+                                    <div class="sk-hint">Hidden from guests until the permit is valid</div>
+                                </t>
+                                <span t-else="" t-attf-class="sk-pill p-#{p.state}"><t t-out="'Live' if p.state == 'active' else listing_labels.get(p.state)"/></span>
+                            </td>
+                            <td><span t-if="p.permit_id" t-attf-class="sk-pill p-#{p.permit_id.state}"><t t-out="p.permit_id.state_label"/></span></td>
+                            <td><t t-out="p.permit_id.name or '—'"/></td>
+                            <td><t t-out="p.permit_id.expiry_date or '—'"/></td>
+                            <td><t t-out="len(p.sudo().document_ids)"/> uploaded
+                                <div t-if="p.permit_id.missing_documents" style="color:#c0392b;font-size:.85rem">Missing: <t t-out="p.permit_id.missing_documents"/></div></td>
+                            <td class="text-end"><a t-attf-href="/sukoon/my-properties/#{p.id}" class="btn btn-outline-secondary btn-sm">Open</a></td>
+                        </tr>
+                        <tr t-if="not props"><td colspan="7" class="sk-hint">You have not registered a property yet.</td></tr>
+                    </table>
+                    </div>
+                </div>
+
+            </div></div>
+        </t>
+    </template>
+    <!-- =============================== Owner: one property =============================== -->
+    <template id="my_property_page" name="Sukoon - my property">
+        <t t-call="website.layout">
+            <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><t t-call="sukoon_compliance.owner_styles"/>
+            <div class="container py-4" style="max-width:900px">
+                <a href="/sukoon/my-properties" class="sk-hint">← My properties</a>
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mt-2 mb-3">
+                    <div><div class="sk-eyebrow">Property</div><h1 class="mb-0"><t t-out="p.name"/></h1></div>
+                    <div>
+                        <span t-if="p.permit_id" t-attf-class="sk-pill p-#{p.permit_id.state}">Permit: <t t-out="p.permit_id.state_label"/></span>
+                        <t t-if="p.state == 'active' and (p.is_flagged or not p.has_valid_permit)"><span class="sk-pill p-expiring">Waiting for permit</span></t>
+                        <span t-else="" t-attf-class="sk-pill p-#{p.state}"><t t-out="'Live' if p.state == 'active' else listing_labels.get(p.state)"/></span>
+                    </div>
+                </div>
+                <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
+                <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
+
+                <!-- Documents -->
+                <div class="sk-section">
+                    <div class="sk-section-head"><h2>Documents</h2></div>
+                    <table class="table">
+                        <tr><th>Document</th><th>File</th><th>Status</th><th/></tr>
+                        <t t-foreach="[('title_deed', 'Title deed', deed, True), ('noc', 'Building NOC', noc, False)]" t-as="row">
+                            <tr>
+                                <td><b><t t-out="row[1]"/></b> <span t-if="row[3]" style="color:#d6336c">*</span></td>
+                                <td><t t-out="row[2].file_name if row[2] else '—'"/></td>
+                                <td>
+                                    <span t-if="row[2]" class="sk-pill p-approved">Uploaded</span>
+                                    <span t-elif="row[3]" class="sk-pill p-expired">Missing</span>
+                                    <span t-else="" class="sk-hint">Optional</span>
+                                </td>
+                                <td class="text-end">
+                                    <form t-attf-action="/sukoon/my-properties/#{p.id}/document" method="post" enctype="multipart/form-data" class="d-flex gap-2 justify-content-end">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <input type="hidden" name="doc_type" t-att-value="row[0]"/>
+                                        <input name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm" required="required" style="max-width:230px"/>
+                                        <button class="btn btn-primary btn-sm"><t t-out="'Replace' if row[2] else 'Upload'"/></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </t>
+                        <tr t-foreach="others" t-as="d">
+                            <td>Other</td><td><t t-out="d.file_name"/></td><td><span class="sk-pill p-approved">Uploaded</span></td><td/>
+                        </tr>
+                        <tr>
+                            <td><b>Other document</b></td><td colspan="2" class="sk-hint">Anything else the compliance team asked for</td>
+                            <td class="text-end">
+                                <form t-attf-action="/sukoon/my-properties/#{p.id}/document" method="post" enctype="multipart/form-data" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="doc_type" value="other"/>
+                                    <input name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm" required="required" style="max-width:230px"/>
+                                    <button class="btn btn-primary btn-sm">Upload</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <t t-set="my_id" t-value="p.owner_id.sukoon_valid_id()"/>
+                        <tr>
+                            <td><b>Your Emirates ID / passport</b> <span style="color:#d6336c">*</span>
+                                <div class="sk-hint" style="font-size:.8rem">Saved on your account, used for all your properties</div></td>
+                            <td><t t-out="my_id.file_name if my_id else '—'"/></td>
+                            <td>
+                                <span t-if="my_id" class="sk-pill p-approved">Uploaded</span>
+                                <span t-else="" class="sk-pill p-expired">Missing</span>
+                            </td>
+                            <td class="text-end">
+                                <form t-attf-action="/sukoon/my-properties/#{p.id}/id" method="post" enctype="multipart/form-data" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <select name="id_type" class="form-select form-select-sm" style="max-width:130px">
+                                        <option value="emirates_id">Emirates ID</option><option value="passport">Passport</option>
+                                    </select>
+                                    <input name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-sm" required="required" style="max-width:200px"/>
+                                    <button class="btn btn-primary btn-sm"><t t-out="'Replace' if my_id else 'Upload'"/></button>
+                                </form>
+                            </td>
+                        </tr>
+                    </table>
+                    <p class="sk-hint mb-0">PDF, JPG or PNG · max 10 MB. Our compliance team is notified when you upload.</p>
+                </div>
+
+                <!-- Details -->
+                <form t-attf-action="/sukoon/my-properties/#{p.id}/save" method="post" enctype="multipart/form-data" class="sk-section">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="sk-section-head"><h2>Details</h2></div>
+                    <div t-if="locked" class="alert alert-info">Name, address, area and type are locked because the DTCM permit is issued for this address.
+                        Contact us if they need to change.</div>
+                    <div class="row g-3">
+                        <div class="col-12"><label>Property name</label>
+                            <input name="name" class="form-control" t-att-value="p.name" t-att-disabled="'disabled' if locked else None" required="required"/></div>
+                        <div class="col-md-6"><label>Area</label>
+                            <input name="area" class="form-control" t-att-value="p.area" t-att-disabled="'disabled' if locked else None"/></div>
+                        <div class="col-md-6"><label>Address</label>
+                            <input name="address" class="form-control" t-att-value="p.address" t-att-disabled="'disabled' if locked else None"/></div>
+                        <div class="col-md-6"><label>Type</label>
+                            <select name="property_type" class="form-select" t-att-disabled="'disabled' if locked else None">
+                                <option t-foreach="property_types" t-as="pt" t-att-value="pt[0]" t-att-selected="pt[0] == p.property_type"><t t-out="pt[1]"/></option>
+                            </select></div>
+                        <div class="col-md-2"><label>Bedrooms</label><input name="bedrooms" type="number" min="0" class="form-control" t-att-value="p.bedrooms"/></div>
+                        <div class="col-md-2"><label>Max guests</label><input name="max_guests" type="number" min="1" class="form-control" t-att-value="p.max_guests"/></div>
+                        <div class="col-md-2"><label>Price / night</label><input name="base_price" type="number" min="0" step="any" class="form-control" t-att-value="p.base_price"/></div>
+                        <div class="col-12"><label>Description</label><textarea name="description" class="form-control" rows="4"><t t-out="p.description"/></textarea></div>
+                        <div class="col-md-6"><label>Photo</label><input name="image" type="file" accept=".jpg,.jpeg,.png" class="form-control"/>
+                            <small class="sk-hint">Leave empty to keep the current photo</small></div>
+                        <div class="col-md-6" t-if="p.image"><img t-att-src="image_data_uri(p.image)" alt="" style="max-height:120px"/></div>
+                    </div>
+                    <button class="btn btn-primary mt-3">Save changes</button>
+                </form>
+            </div></div>
+        </t>
+    </template>
+    <!-- =============================== Notification bell (every website page) =============================== -->
+    <template id="owner_notice_bell" name="Sukoon owner notice bell" inherit_id="web.frontend_layout">
+        <xpath expr="//div[@id='wrapwrap']" position="inside">
+            <t t-if="request and request.env.user and not request.env.user._is_public()">
+                <t t-set="sk_partner" t-value="request.env.user.partner_id.id"/>
+                <t t-set="sk_total" t-value="request.env['sukoon.owner.notice'].sudo().search_count([('partner_id', '=', sk_partner)])"/>
+                <t t-set="sk_unread" t-value="request.env['sukoon.owner.notice'].sudo().search_count([('partner_id', '=', sk_partner), ('is_read', '=', False)])"/>
+                <a t-if="sk_total" href="/sukoon/my-properties#notices" t-attf-class="sk-bell #{'has-new' if sk_unread else ''}"
+                   t-att-title="'%s new notice(s)' % sk_unread if sk_unread else 'Notices'" aria-label="Notices">
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                        <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/>
+                    </svg>
+                    <span t-if="sk_unread" class="sk-bell-count"><t t-out="sk_unread if sk_unread &lt; 100 else '99+'"/></span>
+                </a>
+                <style>
+                    .sk-bell { position:fixed; top:86px; right:22px; z-index:1030; width:48px; height:48px; display:grid; place-items:center;
+                        background:#fff; color:#3a1530; border-radius:50%; box-shadow:0 8px 24px rgba(58,21,48,.18); text-decoration:none; }
+                    .sk-bell:hover { color:#93346a; transform:translateY(-1px); }
+                    .sk-bell.has-new { color:#d6336c; animation:sk-ring 1.8s ease-in-out 2; }
+                    .sk-bell-count { position:absolute; top:-3px; right:-3px; min-width:21px; height:21px; padding:0 6px; border-radius:11px;
+                        background:#d6336c; color:#fff; font:700 11px/21px 'Karla',system-ui,sans-serif; text-align:center; border:2px solid #fff; }
+                    @keyframes sk-ring { 0%,100%{transform:rotate(0)} 10%,30%{transform:rotate(-12deg)} 20%,40%{transform:rotate(12deg)} 50%{transform:rotate(0)} }
+                </style>
+            </t>
+        </xpath>
+    </template>
+</odoo>
