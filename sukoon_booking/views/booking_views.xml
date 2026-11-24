@@ -140,6 +140,34 @@
                 <field name="checkout_time" placeholder="11:00"/>
                 <field name="amenity_ids" widget="many2many_tags" options="{'no_create': True}"/>
             </field>
+            <!-- Photos: the slideshow on the guest site (after the main photo), each with a label -->
+            <xpath expr="//notebook" position="inside">
+                <page string="Photos" name="photos">
+                    <field name="photo_ids" mode="kanban" context="{'default_property_id': id}">
+                        <kanban>
+                            <field name="id"/>
+                            <field name="sequence"/>
+                            <templates>
+                                <t t-name="card" class="p-0">
+                                    <field name="image" widget="image" options="{'size': [240, 160]}" class="d-block"/>
+                                    <div class="p-2">
+                                        <field name="caption" class="fw-bold"/>
+                                        <field name="amenity_id" class="d-block text-muted"/>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                        <form>
+                            <group>
+                                <field name="image" widget="image" options="{'size': [480, 320]}"/>
+                                <field name="caption" placeholder="e.g. Bedroom"/>
+                                <field name="amenity_id" options="{'no_create': True}"/>
+                                <field name="sequence"/>
+                            </group>
+                        </form>
+                    </field>
+                </page>
+            </xpath>
             <xpath expr="//header" position="inside">
                 <button name="action_sync_now" string="Sync external calendar" type="object"
                         invisible="not ical_import_url" groups="sukoon_core.group_receptionist"/>

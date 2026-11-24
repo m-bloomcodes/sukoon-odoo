@@ -259,6 +259,43 @@ function cardInputs() {
   $('#cv').addEventListener('input', e => { e.target.value = cardDigits(e.target.value).slice(0, 4); });
 }
 
+/* ---------- photo slideshow on the property page: the main photo, then the gallery (bedroom, kitchen, pool, ...) ---------- */
+function galleryHtml(p) {
+  const slides = [{ src: photo(p), label: '' }, ...(p.gallery || []).map(g => ({ src: API + g.src, label: g.label }))];
+  if (slides.length === 1) return `<img class="hero" src="${slides[0].src}" alt="${esc(p.name)}">`;
+  return `<div class="gal" id="gal" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Photos of ${esc(p.name)}">
+      <div class="gal-track">${slides.map((s, i) => `<figure class="gal-slide" aria-label="${i + 1} of ${slides.length}${s.label ? ': ' + esc(s.label) : ''}">
+        <img src="${s.src}" alt="${esc(s.label || p.name)}" ${i > 1 ? 'loading="lazy"' : ''}>${s.label ? `<figcaption>${esc(s.label)}</figcaption>` : ''}</figure>`).join('')}</div>
+      <button type="button" class="gal-nav prev" aria-label="Previous photo">‹</button>
+      <button type="button" class="gal-nav next" aria-label="Next photo">›</button>
+    </div>
+    <div class="gal-dots" role="tablist">${slides.map((s, i) => `<button type="button" role="tab" aria-label="Photo ${i + 1}${s.label ? ': ' + esc(s.label) : ''}" data-i="${i}"></button>`).join('')}</div>`;
+}
+function startGallery() {
+  const gal = $('#gal'); if (!gal) return;
+  const track = $('.gal-track', gal), dots = $$('.gal-dots button'), n = dots.length;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // no auto-slide for people who turn motion off
+  let i = 0, timer = null, paused = false;
+  const show = k => { i = (k + n) % n; track.style.transform = `translateX(-${i * 100}%)`;
+    dots.forEach((d, j) => { d.classList.toggle('on', j === i); d.setAttribute('aria-selected', j === i); }); };
+  const stop = () => { clearInterval(timer); timer = null; };
+  const play = () => { stop(); if (!still && !paused) timer = setInterval(() => {
+    if (!document.body.contains(gal)) return stop();                            // left the page
+    show(i + 1); }, 4500); };
+  const go = k => { show(k); play(); };                                         // a click restarts the 4.5 s wait
+  $('.prev', gal).addEventListener('click', () => go(i - 1));
+  $('.next', gal).addEventListener('click', () => go(i + 1));
+  dots.forEach(d => d.addEventListener('click', () => go(+d.dataset.i)));
+  gal.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') go(i - 1); if (e.key === 'ArrowRight') go(i + 1); });
+  gal.addEventListener('mouseenter', () => { paused = true; stop(); });        // pause while looking
+  gal.addEventListener('mouseleave', () => { paused = false; play(); });
+  let x0 = null;                                                                 // swipe on phones
+  gal.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  gal.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1); });
+  show(0); play();
+}
+
 async function viewProperty(id) {
   let p = (await api(`/property/${id}?` + qs({ check_in: S.check_in, check_out: checkOut() }))).property;
   const booked = new Set(p.booked);
@@ -266,7 +303,7 @@ async function viewProperty(id) {
   app.innerHTML = `${steps(2)}<div class="wrap"><a class="back" href="#/">← Back to stays</a>
     <div class="prop">
       <div>
-        <img class="hero" src="${photo(p)}" alt="${esc(p.name)}">
+        ${galleryHtml(p)}
         <p class="px">${esc(p.type_label)} · ${esc(p.area)}</p>
         <h1>${esc(p.name)}</h1>
         <p class="sub">★ ${p.rating ? p.rating.toFixed(1) : 'New'} guest rating · ${p.bedrooms} bedroom${p.bedrooms > 1 ? 's' : ''} · sleeps ${p.max_guests}${p.size_sqm ? ' · ' + p.size_sqm + ' sqm' : ''}</p>
@@ -348,6 +385,7 @@ async function viewProperty(id) {
     } catch (err) { showError($('#rmsg'), err); $('#rbtn').disabled = false; $('#rbtn').textContent = 'Reserve'; }
   });
   cardInputs();
+  startGallery();
   paint();
 }
 
