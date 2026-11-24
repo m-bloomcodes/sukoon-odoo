@@ -7,3 +7,4 @@ from . import property_ical
 from . import website
 from . import availability
 from . import amenity
+from . import gallery

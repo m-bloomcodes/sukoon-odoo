@@ -57,6 +57,7 @@ class SukoonApi(http.Controller):
             'cancellation_window': prop.cancellation_window, 'rating': prop.rating,
             'type_label': dict(prop._fields['property_type'].selection).get(prop.property_type, ''),
             'amenities': [{'id': a.id, 'name': a.name} for a in prop.amenity_ids],
+            'gallery': [{'src': '/sukoon/photo/%s' % ph.id, 'label': ph._label()} for ph in prop.photo_ids],
         }
         if d1 and d2 and d2 > d1:
             out['available'] = bool(prop.is_available(d1, d2))
@@ -266,6 +267,15 @@ class SukoonApi(http.Controller):
     def booking(self, bid, token='', **kw):
         b = self._bk(bid, token)
         return _ok({'booking': self._booking_dict(b)}) if b else _err(_('Not found.'), 404)
+
+    @http.route('/sukoon/photo/<int:photo_id>', type='http', auth='public', methods=['GET'])
+    def property_photo(self, photo_id, **kw):
+        """A gallery photo for the guest site's slideshow."""
+        photo = request.env['sukoon.property.photo'].sudo().browse(photo_id).exists()
+        if not photo or not photo.image:
+            return request.not_found()
+        stream = request.env['ir.binary']._get_image_stream_from(photo, 'image', width=1600, height=1200)
+        return stream.get_response(max_age=3600)
 
     @http.route('/sukoon/booking/<int:bid>/confirmation.pdf', type='http', auth='public', methods=['GET'])
     def booking_confirmation_pdf(self, bid, token='', **kw):

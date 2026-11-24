@@ -14,3 +14,6 @@ access_refund_manager,sukoon.refund manager,model_sukoon_refund,sukoon_core.grou
 access_amenity_all,sukoon.amenity read (everyone),model_sukoon_amenity,,1,0,0,0
 access_amenity_reception,sukoon.amenity receptionist,model_sukoon_amenity,sukoon_core.group_receptionist,1,1,1,0
 access_amenity_manager,sukoon.amenity manager,model_sukoon_amenity,sukoon_core.group_manager,1,1,1,1
+access_property_photo_all,sukoon.property.photo read (everyone),model_sukoon_property_photo,,1,0,0,0
+access_property_photo_reception,sukoon.property.photo receptionist,model_sukoon_property_photo,sukoon_core.group_receptionist,1,1,1,1
+access_property_photo_manager,sukoon.property.photo manager,model_sukoon_property_photo,sukoon_core.group_manager,1,1,1,1

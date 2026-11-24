@@ -18,4 +18,6 @@
     </data>
     <!-- demo properties get their amenities (once; see models/amenity.py) -->
     <function model="sukoon.property" name="_sukoon_seed_amenities"/>
+    <!-- demo properties get their photo galleries (once; see models/gallery.py) -->
+    <function model="sukoon.property" name="_sukoon_seed_gallery"/>
 </odoo>
