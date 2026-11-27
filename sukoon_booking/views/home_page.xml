@@ -84,9 +84,8 @@
                             <span class="sk-enter" aria-hidden="true">Enter &#8594;</span>
                         </a>
                     </div>
-                    <p t-if="sk_is_staff" class="sk-staff-note">You're signed in as Sukoon staff. <a href="/odoo" class="sk-workplace-inline">Access your workplace</a></p>
                 </section>
-
+                <p t-if="sk_is_staff" class="sk-staff-note">You're signed in as Sukoon staff. <a href="/odoo" class="sk-workplace-inline">Access your workplace</a></p>
                 <!-- live numbers: filled in by welcome.js from /sukoon/api/home_stats (stays hidden if they can't load) -->
                 <section class="sk-stats" aria-label="Sukoon today" hidden="hidden">
                     <div class="sk-inner sk-stat-row">
