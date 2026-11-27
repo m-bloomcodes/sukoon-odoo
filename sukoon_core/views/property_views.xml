@@ -61,7 +61,7 @@
                             <field name="max_guests"/>
                             <field name="size_sqm"/>
                         </group>
-                        <group string="Pricing &amp; policy">
+                        <group string="Pricing &amp; Policy">
                             <field name="currency_id" invisible="1"/>
                             <field name="base_price"/>
                             <field name="rating"/>
@@ -69,11 +69,11 @@
                             <field name="is_flagged"/>
                             <field name="rejection_reason" invisible="state != 'rejected'"/>
                         </group>
-                        <group string="Location (shown on the map)">
+                        <group string="Location (Shown on the Map)">
                             <field name="latitude"/>
                             <field name="longitude"/>
                         </group>
-                        <group string="Calendar sync (iCal)">
+                        <group string="Calendar Sync (iCal)">
                             <field name="ical_token" groups="sukoon_core.group_receptionist"/>
                             <field name="ical_import_url" groups="sukoon_core.group_receptionist"/>
                             <field name="last_sync"/>
