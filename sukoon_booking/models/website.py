@@ -1,6 +1,6 @@
 from odoo import api, models
 
-GUEST_SITE = '/sukoon_booking/static/frontend/index.html?v=20'   # bump ?v= whenever index.html changes
+GUEST_SITE = '/sukoon_booking/static/frontend/index.html?v=21'   # bump ?v= whenever index.html changes
 
 
 class Website(models.Model):

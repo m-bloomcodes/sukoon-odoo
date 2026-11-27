@@ -488,7 +488,16 @@ void main() {
     // Arriving from the Home page's "I'm a guest" card always finishes the walk the guest just started there.
     const walk = document.getElementById('walk');
     if (walk && document.documentElement.classList.contains('walking')) { startWalkMode(st, walk); return; }
-    if (moving && wide && !revealPlayed) startRevealMode(st); else showEnd(st);
+    if (!(moving && wide && !revealPlayed)) { showEnd(st); return; }
+    // The walk is for guests: signed-in staff (reception, compliance, admin ...) opening Stays go straight to the sea
+    // view. app.js tells us who is signed in (window.SukoonWho); we wait at most 1.2 s for it, then play as before.
+    hero.classList.add('intro');                                                // text waits, so it does not flash
+    const who = window.SukoonWho;
+    if (!who || !who.then) { startRevealMode(st); return; }
+    Promise.race([who, new Promise(ok => setTimeout(ok, 1200))]).then(role => {
+      if (cur !== st) return;                                                   // the guest already left the page
+      if (role === 'staff') { markRevealPlayed(); showEnd(st); } else startRevealMode(st);
+    });
   }
 
   /* ---------- walk mode: full-screen arch walk (same frame the Home page was showing), then it shrinks into the hero ---------- */
