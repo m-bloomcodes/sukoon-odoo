@@ -84,7 +84,7 @@
                             <field name="owner_id"/><field name="owner_email" widget="email"/>
                             <field name="owner_phone" widget="phone"/>
                         </group>
-                        <group string="DTCM application">
+                        <group string="DTCM Application">
                             <field name="application_ref" placeholder="Filled in when you mark it as submitted"/>
                             <field name="submitted_date"/>
                         </group>

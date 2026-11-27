@@ -130,7 +130,7 @@ const HERO_HTML = `
     <div class="hero-scene" aria-hidden="true"></div>
     <div class="hero-content">
       <p class="px">Holiday homes in Dubai</p>
-      <h1>Stay where the petals fall</h1>
+      <h1>Stay Where the Petals Fall</h1>
       <p class="hero-sub">Calm, beautifully kept homes across Dubai, booked in minutes.</p>
       <button class="btn hero-cta" type="button" data-hero-cta>Find your stay</button>
     </div>
@@ -393,7 +393,7 @@ async function viewProperty(id) {
 async function viewReservation(id, token) {
   const { reservation: r } = await api(`/reservation/${id}?token=${encodeURIComponent(token)}`);
   const held = r.state === 'held' && r.live;
-  app.innerHTML = `${steps(3)}<div class="wrap center"><p class="px">Reservation ${esc(r.name)}</p><h1>Sign &amp; pay</h1>
+  app.innerHTML = `${steps(3)}<div class="wrap center"><p class="px">Reservation ${esc(r.name)}</p><h1>Sign &amp; Pay</h1>
     <div class="panel kv"><h3>${esc(r.property)}</h3>
       <div class="row"><span>Dates</span><b>${short(r.check_in)} → ${short(r.check_out)} (${r.nights} nights)</b></div>
       <div class="row"><span>Guests</span><b>${r.guests}</b></div>
@@ -402,7 +402,7 @@ async function viewReservation(id, token) {
       <div class="row"><span>Status</span><span class="status ${held ? 'ok' : 'bad'}">${esc(r.state_label)}</span></div></div>
     <div id="msg"></div>
     ${held ? `<div class="panel"><span class="lbl">Your dates are held for</span><div class="timer" id="timer"></div></div>
-    <form id="cf" class="panel stack"><h3>Rental agreement</h3>
+    <form id="cf" class="panel stack"><h3>Rental Agreement</h3>
       <p style="color:var(--muted);margin:0">The guest agrees to respect the house rules, to leave the property in good condition, and to pay the full amount shown above. Cancellation requests are possible until the date shown on your booking.</p>
       <label class="check"><input type="checkbox" name="agree"> I have read and agree to the rental agreement</label>
       <div><label for="sg">Type your full name to sign</label><input id="sg" name="signature" autocomplete="name"></div>
@@ -437,7 +437,7 @@ async function viewReservation(id, token) {
 async function viewBooking(id, token, flash) {
   const { booking: b } = await api(`/booking/${id}?token=${encodeURIComponent(token)}`);
   const cls = { confirmed: 'ok', checked_in: 'ok', completed: 'mauve', cancelled: 'bad', payment_due: 'warn', modification_requested: 'warn' }[b.state] || 'mauve';
-  app.innerHTML = `${steps(b.state === 'confirmed' ? 5 : 4)}<div class="wrap center"><p class="px">Booking ${esc(b.name)}</p><h1>${b.state === 'confirmed' ? 'You’re all set.' : 'Your booking'}</h1>
+  app.innerHTML = `${steps(b.state === 'confirmed' ? 5 : 4)}<div class="wrap center"><p class="px">Booking ${esc(b.name)}</p><h1>${b.state === 'confirmed' ? 'You’re All Set.' : 'Your Booking'}</h1>
     <div id="msg">${flash ? alertBox('ok', flash) : ''}</div>
     <div class="panel kv"><h3>${esc(b.property)}</h3>
       <div class="row"><span>Dates</span><b>${short(b.check_in)} → ${short(b.check_out)}</b></div>
@@ -451,12 +451,12 @@ async function viewBooking(id, token, flash) {
       ${b.state === 'modification_requested' ? `<div class="alert info">Requested change: ${short(b.mod_check_in)} → ${short(b.mod_check_out)}. The receptionist is reviewing it.</div>` : ''}
       ${b.state === 'payment_due' ? `<div class="alert info">Your change was approved. Additional amount due: <b>${money(b.amount_due, b.currency)}</b></div><button class="btn" id="payextra">Pay additional amount</button>` : ''}
       ${b.refund_amount ? `<div class="alert ok">A refund of ${money(b.refund_amount, b.currency)} will be sent to you.</div>` : ''}</div>
-    ${b.can_modify ? `<form id="mf" class="panel stack"><h3>Modify booking</h3>
+    ${b.can_modify ? `<form id="mf" class="panel stack"><h3>Modify Booking</h3>
       <div class="cardfake" style="grid-template-columns:1fr 1fr 1fr"><div><label>Check-in</label><input type="date" name="check_in" value="${esc(b.check_in)}" min="${cfg.today}"></div>
         <div><label>Check-out</label><input type="date" name="check_out" value="${esc(b.check_out)}" min="${cfg.today}"></div>
         <div><label>Guests</label><input type="number" name="guests" value="${b.guests}" min="1"></div></div>
       <button class="btn">Request modification</button></form>` : ''}
-    ${b.can_cancel ? `<form id="xf" class="panel stack"><h3>Request cancellation</h3>
+    ${b.can_cancel ? `<form id="xf" class="panel stack"><h3>Request Cancellation</h3>
       <p style="color:var(--muted);margin:0">You can request a cancellation until ${short(b.last_cancellation_date)}.</p>
       <div><label for="rs">Reason</label><textarea id="rs" name="reason" rows="2"></textarea></div>
       <label class="check"><input type="checkbox" name="accept"> I accept the cancellation terms and conditions</label>
@@ -562,11 +562,11 @@ function renderTrips(trips) {
     r && !shown ? `No trips found for those dates.${clear}`
     : r ? `No upcoming stays for those dates.${clear}`
     : 'No upcoming stays. Your next getaway will show up here.<br><a class="btn sm" style="margin-top:14px" href="#/">Book a stay</a>'}</div>`;
-  const upcoming = !trips.length ? '' : `<h2 class="tsec">Upcoming stays</h2>${groups.upcoming.length ? groups.upcoming.map(tripCard).join('') : noUpcoming}`;
-  app.innerHTML = `<div class="wrap center"><p class="px">${ME.role === 'visitor' ? 'Your trips' : 'Welcome back'}</p><h1>My trips</h1>${filter}
-    ${groups.awaiting.length ? `<h2 class="tsec">Awaiting payment</h2>${groups.awaiting.map(tripCard).join('')}` : ''}
+  const upcoming = !trips.length ? '' : `<h2 class="tsec">Upcoming Stays</h2>${groups.upcoming.length ? groups.upcoming.map(tripCard).join('') : noUpcoming}`;
+  app.innerHTML = `<div class="wrap center"><p class="px">${ME.role === 'visitor' ? 'Your trips' : 'Welcome back'}</p><h1>My Trips</h1>${filter}
+    ${groups.awaiting.length ? `<h2 class="tsec">Awaiting Payment</h2>${groups.awaiting.map(tripCard).join('')}` : ''}
     ${upcoming}
-    ${fold('past', 'Past stays')}${fold('cancelled', 'Cancelled')}${empty}${hint}</div>`;
+    ${fold('past', 'Past Stays')}${fold('cancelled', 'Cancelled')}${empty}${hint}</div>`;
 
   const set = f => { TF = { ...TF, ...f }; try { sessionStorage.setItem(TF_KEY, JSON.stringify(TF)); } catch (e) { /* ignore */ } renderTrips(trips); };
   $$('.tgroup').forEach(d => d.addEventListener('toggle', () => { d.open ? tripOpen.add(d.dataset.g) : tripOpen.delete(d.dataset.g); }));

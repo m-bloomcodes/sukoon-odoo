@@ -59,7 +59,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--skb-orchid)
 .tnote{font-size:.85rem;color:var(--muted);margin-top:4px}
 .tgroup{margin-top:34px;text-align:left}
 .tgroup>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
-  font:400 .72rem var(--skb-label);letter-spacing:.18em;text-transform:uppercase;color:var(--plum);padding:10px 2px;border-bottom:1px solid var(--skb-line)}
+  font-size:1.35rem;color:var(--plum);padding:10px 2px;border-bottom:1px solid var(--skb-line)}
 .tgroup>summary::-webkit-details-marker{display:none}
 .tgroup>summary::after{content:'\25BE';font-size:.9rem;transition:transform .2s}
 .tgroup[open]>summary::after{transform:rotate(180deg)}

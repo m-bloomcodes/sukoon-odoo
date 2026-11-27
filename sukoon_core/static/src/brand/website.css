@@ -8,7 +8,7 @@
 /* every heading: Wishful Regular, as drawn (no ligatures or alternates, never faked bold); colours stay each page's own */
 #wrapwrap :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6, .display-1, .display-2, .display-3, .display-4, .display-5, .display-6) {
     font-family: var(--skb-display) !important; font-weight: 400 !important; font-style: normal; font-synthesis: none;
-    font-variant-ligatures: none; font-feature-settings: var(--skb-wishful-regular); letter-spacing: .005em; }
+    font-variant-ligatures: none; font-feature-settings: var(--skb-wishful-regular); letter-spacing: .005em; text-transform: none !important; }
 
 /* ---------- header: exactly like the Guest site's ---------- */
 header#top .navbar { background: #fffaf0 !important; border-bottom: 1px solid #f1e8d8; box-shadow: none !important; padding: 14px 0; }

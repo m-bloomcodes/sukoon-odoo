@@ -11,7 +11,7 @@
                     <button string="Discard" type="object" name="cancel"/>
                 </header>
                 <sheet>
-                    <group string="Reservations &amp; payments">
+                    <group string="Reservations &amp; Payments">
                         <field name="sukoon_hold_hours"/>
                         <field name="sukoon_deposit_percent"/>
                         <field name="sukoon_stripe_secret_key" password="True"/>
@@ -20,7 +20,7 @@
                         <field name="sukoon_gemini_key" password="True"/>
                         <field name="sukoon_gemini_model"/>
                     </group>
-                    <group string="Telegram notifications">
+                    <group string="Telegram Notifications">
                         <field name="sukoon_telegram_token" password="True"/>
                         <field name="sukoon_telegram_chat_id"/>
                     </group>
