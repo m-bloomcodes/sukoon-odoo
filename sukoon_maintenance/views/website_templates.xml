@@ -2,7 +2,7 @@
     <template id="report_page" name="Sukoon - report issue">
         <t t-call="website.layout">
             <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:680px">
-                <h1>Report an Issue</h1>
+                <h1>Report an issue</h1>
                 <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
                 <form action="/sukoon/report/submit" method="post" enctype="multipart/form-data">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -32,23 +32,23 @@
                    · Priority: <t t-out="issue.priority"/></p>
                 <p t-if="issue.assignee_id">Assigned to: <t t-out="issue.assignee_id.name"/></p>
                 <p t-if="issue.resolution_notes">Resolution: <t t-out="issue.resolution_notes"/></p>
-                <form t-if="issue.state == 'resolved'" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
+                <form t-if="issue.state in ('resolved', 'closed') and not issue.rating" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="access_token" t-att-value="token"/>
-                    <h4>How Did We Do?</h4>
+                    <h4>How did we do?</h4>
                     <select name="rating" class="form-select mb-2"><option value="5">★★★★★</option><option value="4">★★★★</option>
                         <option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select>
                     <textarea name="comment" class="form-control mb-2" placeholder="Comments"/>
                     <button class="btn btn-primary">Submit feedback</button>
                 </form>
-                <p t-if="issue.state == 'closed'">Your rating: <t t-out="'★' * int(issue.rating or 0)"/></p>
+                <p t-if="issue.rating">Your rating: <t t-out="'★' * int(issue.rating or 0)"/></p>
             </div></div>
         </t>
     </template>
     <template id="owner_page" name="Sukoon - owner approval">
         <t t-call="website.layout">
             <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:680px">
-                <h1>Repair Approval – <t t-out="issue.name"/></h1>
+                <h1>Repair approval – <t t-out="issue.name"/></h1>
                 <div t-if="msg" class="alert alert-success"><t t-out="msg"/></div>
                 <p><b><t t-out="issue.title"/></b> at <t t-out="issue.property_id.name"/></p>
                 <p><t t-out="issue.description"/></p>
@@ -78,7 +78,7 @@
     <template id="my_issues_page" name="Sukoon - my issues">
         <t t-call="website.layout">
             <div id="wrap" class="sk"><t t-call="sukoon_core.sukoon_theme"/><div class="container py-4" style="max-width:820px">
-                <h1>My Issues</h1>
+                <h1>My issues</h1>
                 <p t-if="not issues">You haven't reported any issues yet.</p>
                 <div t-foreach="issues" t-as="i" class="border rounded p-3 mb-3">
                     <div class="d-flex justify-content-between">
@@ -86,8 +86,7 @@
                         <span class="badge text-bg-primary"><t t-out="dict(i._fields['state'].selection).get(i.state)"/></span>
                     </div>
                     <div class="text-muted"><t t-out="i.property_id.name"/></div>
-                    <div t-if="i.state == 'resolved'" class="alert alert-success mt-2 mb-0">
-                        Your issue has been resolved.
+                    <div t-if="i.state in ('resolved', 'closed') and not i.rating" class="alert alert-success mt-2 mb-0">                        Your issue has been resolved.
                         <a t-attf-href="/sukoon/issue/#{i.id}?access_token=#{i.access_token}">Rate the fix</a>
                     </div>
                     <div t-if="i.state == 'dismissed'" class="alert alert-warning mt-2 mb-0">
@@ -103,7 +102,7 @@
         <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
             <t t-call="portal.portal_docs_entry">
                 <t t-set="icon" t-value="'/sukoon_maintenance/static/img/portal-issues.svg'"/>
-                <t t-set="title">My Issues</t>
+                <t t-set="title">My issues</t>
                 <t t-set="text">Track the issues you reported and rate fixes</t>
                 <t t-set="url" t-value="'/my/issues'"/>
                 <t t-set="config_card" t-value="True"/>
@@ -112,3 +111,4 @@
     </template>
 
 </odoo>
+

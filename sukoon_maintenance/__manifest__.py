@@ -19,6 +19,7 @@
             'sukoon_maintenance/static/src/taskboard/taskboard.scss',
             'sukoon_maintenance/static/src/taskboard/taskboard.js',
             'sukoon_maintenance/static/src/taskboard/taskboard.xml',
+            'sukoon_maintenance/static/src/taskboard/issue_form.scss',
         ],
     },
     'installable': True,

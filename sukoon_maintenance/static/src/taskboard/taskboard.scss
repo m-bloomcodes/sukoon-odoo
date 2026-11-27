@@ -51,7 +51,7 @@
     }
 
     // ---- number cards ----
-    .sk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+    .sk-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 22px; }
     .sk-stat {
         --c: var(--sk-plum);
         position: relative; text-align: left; border: 0; background: #fff; padding: 16px 18px 14px;
@@ -67,9 +67,11 @@
         background: var(--sk-red); animation: sk-task-pulse 1.6s infinite;
     }
     .sk-stat--approved { --c: #6b5bb5; }
-    .sk-stat--assigned { --c: #d98c00; }
+    .sk-stat--progress { --c: #d98c00; }
     .sk-stat--resolved { --c: #2f8f5b; }
     .sk-stat--closed { --c: #93346a; }
+    .sk-stat--review { --c: #d6336c; }
+    .sk-stat--waiting { --c: #3b7ea1; }
 
     // ---- panel + toolbar ----
     .sk-panel { background: #fff; box-shadow: var(--sk-shadow); }
@@ -114,6 +116,7 @@
     .sk-muted { color: var(--sk-muted); font-size: 12.5px; }
     .sk-mono { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
     .sk-ok-tag { margin-top: 5px; color: #1f6b41; font-size: 11.5px; font-weight: 700; }
+    .sk-warn-tag { margin-top: 5px; color: var(--sk-red); font-size: 11.5px; font-weight: 700; }
 
     // ---- pills ----
     .sk-pill {
@@ -124,13 +127,20 @@
     .sk-pill--assigned { background: #fdecc8; color: #8a5a00; }
     .sk-pill--resolved { background: #dcefe3; color: #1f6b41; }
     .sk-pill--closed { background: var(--sk-plum-900); color: #fff; }
+    .sk-pill--reported { background: var(--sk-red); color: #fff; }
+    .sk-pill--in_review { background: #ffdce6; color: #a3173f; }
+    .sk-pill--awaiting_owner { background: #d9ecf5; color: #1f5a7a; }
+    .sk-pill--owner_rejected { background: #ffdce6; color: #a3173f; }
     .sk-pill--prio-urgent { background: var(--sk-red); color: #fff; }
     .sk-pill--prio-high { background: #ffdce6; color: #a3173f; }
     .sk-pill--prio-medium { background: #fdecc8; color: #8a5a00; }
     .sk-pill--prio-low { background: #dcefe3; color: #1f6b41; }
+    .sk-pill--working { background: #fdecc8; color: #8a5a00; }
+    .sk-pill--waiting_parts { background: #e6e1f5; color: #4a3a8b; }
+    .sk-pill--escalated { background: var(--sk-red); color: #fff; }
 
     // ---- buttons ----
-    .sk-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: nowrap; }
+    .sk-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     .sk-btn {
         border: 2px solid var(--sk-plum); background: var(--sk-plum); color: #fff; padding: 7px 12px;
         font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
