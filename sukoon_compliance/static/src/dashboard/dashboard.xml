@@ -119,7 +119,7 @@
                             </div>
                         </t>
                         <div class="sk-empty" t-if="!rows.length">
-                            <div class="sk-empty-title">Nothing here</div>
+                            <div class="sk-empty-title">Nothing Here</div>
                             <div class="sk-muted">No permits match this filter.</div>
                         </div>
                     </div>
@@ -135,7 +135,7 @@
                 <header class="sk-head">
                     <div>
                         <div class="sk-eyebrow">Automation</div>
-                        <h1>Reminder log</h1>
+                        <h1>Reminder Log</h1>
                         <p class="sk-sub">Renewal reminders sent automatically. The reminder days are set on each permit.</p>
                     </div>
                     <div class="sk-user">
@@ -216,7 +216,7 @@
                             </div>
                         </t>
                         <div class="sk-empty" t-if="!rows.length">
-                            <div class="sk-empty-title">No reminders yet</div>
+                            <div class="sk-empty-title">No Reminders Yet</div>
                             <div class="sk-muted">Reminders are sent automatically before a permit expires.</div>
                         </div>
                     </div>
