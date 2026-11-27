@@ -35,12 +35,13 @@
                     </div>
                     <!-- the stone platform the doors stand on -->
                     <div class="sk-platform" aria-hidden="true"></div>
-                    <!-- the public-facing doors (guests and owners). Each door is a link.
-                         Staff (reception, compliance, maintenance) sign in from the back office instead, so they are not shown here. -->
+                    <!-- the public-facing doors. Staff see neither door; they get a plain note and a workplace link instead. -->
                     <div class="sk-doors" id="roles" role="group" aria-labelledby="roles-title">
                         <t t-set="sk_user" t-value="request.env.user"/>
-                        <t t-set="sk_show_owner" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner') or sk_user.has_group('base.group_user')"/>
-                        <a class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=19" aria-label="I'm a guest">
+                        <t t-set="sk_is_staff" t-value="sk_user.has_group('base.group_user')"/>
+                        <t t-set="sk_show_guest_door" t-value="not sk_is_staff"/>
+                        <t t-set="sk_show_owner_door" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner')"/>
+                        <a t-if="sk_show_guest_door" class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=20" aria-label="I'm a guest">
                             <span class="sk-door-body" aria-hidden="true">
                                 <span class="sk-door-shadow"></span>
                                 <span class="sk-door-frame">
@@ -58,7 +59,7 @@
                             <span class="sk-door-name">I&#8217;m a guest</span>
                             <span class="sk-enter" aria-hidden="true">Enter &#8594;</span>
                         </a>
-                        <a t-if="sk_show_owner" class="sk-door sk-door-owner" href="/sukoon/register-property" aria-label="I own a property">
+                        <a t-if="sk_show_owner_door" class="sk-door sk-door-owner" href="/sukoon/register-property" aria-label="I own a property">
                             <span class="sk-door-body" aria-hidden="true">
                                 <span class="sk-door-shadow"></span>
                                 <span class="sk-door-frame">
@@ -83,6 +84,7 @@
                             <span class="sk-enter" aria-hidden="true">Enter &#8594;</span>
                         </a>
                     </div>
+                    <p t-if="sk_is_staff" class="sk-staff-note">You're signed in as Sukoon staff. <a href="/odoo" class="sk-workplace-inline">Access your workplace</a></p>
                 </section>
 
                 <!-- live numbers: filled in by welcome.js from /sukoon/api/home_stats (stays hidden if they can't load) -->
@@ -95,7 +97,7 @@
                     </div>
                 </section>
 
-                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=32"></script>
+                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=33"></script>
             </div>
         </t>
     </template>

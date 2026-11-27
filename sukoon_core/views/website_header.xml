@@ -5,13 +5,23 @@
     <template id="sukoon_header" inherit_id="website.template_header_default" name="Sukoon header" priority="99">
         <!-- no search icon (the Guest site has none) -->
         <xpath expr="//t[@t-call='website.placeholder_header_search_box']" position="replace"/>
-        <!-- signed in: the first name and a SIGN OUT button, like the Guest site (staff also get a link to the back office) -->
+        <!-- signed in: the first name and a SIGN OUT button, like the Guest site (staff also get a workplace button) -->
         <xpath expr="//t[@t-call='portal.user_dropdown']" position="replace">
             <t t-if="not user_id._is_public()">
+                <li class="nav-item" t-if="user_id.has_group('base.group_portal') and not user_id.has_group('sukoon_core.group_owner')">
+                    <form action="/sukoon/become-owner" method="post" class="sk-become-owner-form">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <button type="submit" class="sk-become-owner" title="List your own holiday home on Sukoon">Become an owner</button>
+                    </form>
+                </li>
+                <li class="nav-item" t-if="user_id.has_group('base.group_user')">
+                    <a href="/odoo" class="sk-workplace" title="Access your workplace">
+                        <span class="sk-workplace-full">Access your workplace</span>
+                        <span class="sk-workplace-short">Workplace</span>
+                    </a>
+                </li>
                 <li class="nav-item">
-                    <a t-att-href="'/odoo' if user_id.has_group('base.group_user') else '/my'" class="nav-link sk-who"
-                       t-att-title="'Open the back office' if user_id.has_group('base.group_user') else 'My account'"
-                       t-out="(user_id.name or '').split(' ')[0]"/>
+                    <a href="/my" class="nav-link sk-who" title="My account" t-out="(user_id.name or '').split(' ')[0]"/>
                 </li>
                 <li class="nav-item"><a href="/web/session/logout?redirect=/" class="sk-signout">Sign out</a></li>
             </t>
@@ -51,8 +61,8 @@
                                 <h5>Explore</h5>
                                 <ul class="list-unstyled">
                                     <li><a href="/">Home</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=19#/">Stays</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=19#/trips">My trips</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=20#/">Stays</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=20#/trips">My trips</a></li>
                                     <li t-if="request.env.user.has_group('sukoon_core.group_owner')"><a href="/sukoon/register-property">List your property</a></li>
                                     <li t-if="request.env.user._is_public()"><a href="/web/login?redirect=/sukoon/report">Report an issue</a></li>
                                     <li t-else=""><a href="/sukoon/report">Report an issue</a></li>
