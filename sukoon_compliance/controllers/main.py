@@ -12,6 +12,7 @@ from ..models.document import file_kind
 
 _logger = logging.getLogger(__name__)
 ID_LABELS = {'emirates_id': 'Emirates ID', 'passport': 'Passport'}
+MAX_GALLERY = 6  # extra listing photos on the registration form
 
 
 def _read(upload):
@@ -70,6 +71,13 @@ class SukoonRegister(http.Controller):
             return back('Please upload a photo of the property.')
         if file_kind(photo) not in ('png', 'jpg') or len(photo) > 10 * 1024 * 1024:
             return back('The property photo must be a JPG or PNG under 10 MB.')
+        # optional extra photos for the listing's slideshow (several files in one input)
+        gallery = [f.read() for f in request.httprequest.files.getlist('gallery') if f and f.filename]
+        if len(gallery) > MAX_GALLERY:
+            return back('Please choose up to %s extra photos.' % MAX_GALLERY)
+        for raw in gallery:
+            if file_kind(raw) not in ('png', 'jpg') or len(raw) > 10 * 1024 * 1024:
+                return back('Each extra photo must be a JPG or PNG under 10 MB.')
         id_raw, id_name = _read(post.get('id_file'))
         id_type = post.get('id_type') if post.get('id_type') in ID_LABELS else 'emirates_id'
         if not id_raw and not partner.sukoon_valid_id():
@@ -81,7 +89,8 @@ class SukoonRegister(http.Controller):
                     return back('%s: %s' % (label, err))
 
         try:
-            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo)
+            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo,
+                                             gallery=gallery)
         except Exception as exc:  # show the reason on the page instead of a blank "500" error
             request.env.cr.rollback()
             _logger.exception('Sukoon: property registration failed')
@@ -89,7 +98,8 @@ class SukoonRegister(http.Controller):
         return request.redirect('/sukoon/my-properties?msg=' + quote_plus(
             'Property registered. Our compliance team will apply for the DTCM permit.'))
 
-    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo=None):
+    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo=None,
+                             gallery=None):
         Doc = request.env['sukoon.document']
         prop = request.env['sukoon.property'].sudo().create({
             'name': (post.get('name') or '').strip(), 'owner_id': partner.id, 'area': post.get('area'),
@@ -100,6 +110,11 @@ class SukoonRegister(http.Controller):
             'state': 'pending_review',
             'image': base64.b64encode(photo) if photo else False,
         })  # creating the property also creates its "New" DTCM permit for the compliance admin
+        # the slideshow photos live in sukoon_booking (sukoon.property.photo); it labels each one with the AI
+        if gallery and 'sukoon.property.photo' in request.env:
+            request.env['sukoon.property.photo'].sudo().create([
+                {'property_id': prop.id, 'image': base64.b64encode(raw), 'sequence': i}
+                for i, raw in enumerate(gallery, start=1)])
         Doc.store('title_deed', deed, deed_name, prop=prop)
         if noc:
             Doc.store('noc', noc, noc_name, prop=prop)

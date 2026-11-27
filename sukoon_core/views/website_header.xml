@@ -61,8 +61,8 @@
                                 <h5>Explore</h5>
                                 <ul class="list-unstyled">
                                     <li><a href="/">Home</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=20#/">Stays</a></li>
-                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=20#/trips">My trips</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=21#/">Stays</a></li>
+                                    <li><a href="/sukoon_booking/static/frontend/index.html?v=21#/trips">My trips</a></li>
                                     <li t-if="request.env.user.has_group('sukoon_core.group_owner')"><a href="/sukoon/register-property">List your property</a></li>
                                     <li t-if="request.env.user._is_public()"><a href="/web/login?redirect=/sukoon/report">Report an issue</a></li>
                                     <li t-else=""><a href="/sukoon/report">Report an issue</a></li>

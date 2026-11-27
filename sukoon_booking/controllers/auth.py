@@ -8,8 +8,12 @@ class SukoonLogin(Website):
         if user._is_internal():
             return super()._login_redirect(uid, redirect='/odoo')
         note = request.session.pop('sk_post_signup_redirect', None)
+        # a guest or owner sent to the back office (e.g. by opening localhost:8069/odoo) would land on Odoo's
+        # "My account" page instead; send them to the Sukoon Home page (the doors) instead
+        back_office = (redirect or '').split('?')[0].rstrip('/') in ('/odoo', '/web') or \
+            (redirect or '').startswith(('/odoo/', '/web#', '/web?'))
         if note:
             redirect = note
-        elif not redirect:
+        elif not redirect or back_office:
             redirect = '/'
         return super()._login_redirect(uid, redirect=redirect)

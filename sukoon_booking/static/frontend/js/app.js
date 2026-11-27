@@ -100,6 +100,7 @@ const meReady = (async function authLink() {
     a.href = '/web/session/logout?redirect=' + encodeURIComponent(location.pathname);
   } catch (e) { forgetOldDeviceTrips(); showTabs('visitor'); signInFirst($('#reportlink')); /* not signed in or unreachable: keep the Sign in button */ }
 })();
+window.SukoonWho = meReady.then(() => ME.role);       // hero.js: staff opening Stays skip the guests' walk animation
 
 /* ---------- router ---------- */
 async function route() {

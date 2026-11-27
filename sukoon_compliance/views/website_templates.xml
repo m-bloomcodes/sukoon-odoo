@@ -62,6 +62,10 @@
                             <div class="col-12"><label>Property photo <span style="color:#d6336c">*</span></label>
                                 <input name="image" type="file" accept=".jpg,.jpeg,.png" class="form-control" required="required"/>
                                 <small class="sk-hint">JPG or PNG · max 10 MB. This is the photo guests will see on the listing.</small></div>
+                            <div class="col-12"><label>More photos (optional)</label>
+                                <input name="gallery" type="file" accept=".jpg,.jpeg,.png" class="form-control" multiple="multiple"/>
+                                <small class="sk-hint">Up to 6 photos of the rooms, pool, garden… (JPG or PNG · max 10 MB each).
+                                    They play as a slideshow on your listing; our team adds a label to each one (Kitchen, Bedroom, Pool…).</small></div>
                             <div class="col-12"><label>Description</label><textarea name="description" class="form-control" rows="3"/></div>
                         </div>
                     </div>

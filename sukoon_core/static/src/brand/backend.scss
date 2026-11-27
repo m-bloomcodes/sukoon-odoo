@@ -29,19 +29,29 @@ $skb-petal-sm: 0 var(--skb-r-sm) 0 var(--skb-r-sm);
 }
 
 // ============================================================================================
+// 0. The top bar in the brand's deep plum in EVERY app (Website, Settings, Discuss too), so staff
+//    looking at the website never see Odoo's default purple bar. Only the colour: nothing else changes there.
+// ============================================================================================
+body .o_main_navbar {
+    background: var(--skb-plum); border-bottom-color: var(--skb-plum);
+    --NavBar-entry-backgroundColor: var(--skb-plum);
+    --NavBar-entry-backgroundColor--hover: #4f2244;
+    --NavBar-entry-backgroundColor--focus: #4f2244;
+    --NavBar-entry-backgroundColor--active: #5a2a4e;
+    .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle { background: var(--skb-plum);
+        &:hover, &:focus, &.show, &.active { background: #4f2244; } }
+    // Website app: its "New" button was Odoo purple too (the teal "Edit" button is left as it is)
+    .o-website-btn-custo-secondary { background: #5a2a4e; color: #fff;
+        &:hover, &:focus, &.show { background: #6d3560; color: #fff; } }
+}
+
+// ============================================================================================
 // 1. Odoo's own screens inside the Sukoon app (lists, forms, calendar, dialogs)
 // ============================================================================================
 body.o_sukoon_app {
-    // top bar in the brand's deep plum
+    // top bar: the brand fonts (its plum colour is set for every app above)
     .o_main_navbar {
-        background: var(--skb-plum); border-bottom-color: var(--skb-plum);
         font-family: var(--skb-sans);
-        --NavBar-entry-backgroundColor: var(--skb-plum);
-        --NavBar-entry-backgroundColor--hover: #4f2244;
-        --NavBar-entry-backgroundColor--focus: #4f2244;
-        --NavBar-entry-backgroundColor--active: #5a2a4e;
-        .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle { background: var(--skb-plum);
-            &:hover, &:focus, &.show, &.active { background: #4f2244; } }
         .o_menu_brand { font-family: var(--skb-serif); font-size: 1.15rem; letter-spacing: .01em; }
     }
 

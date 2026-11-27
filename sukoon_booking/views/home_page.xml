@@ -41,7 +41,7 @@
                     <div class="sk-platform" aria-hidden="true"></div>
                     <!-- the public-facing doors. Staff see neither door; they get a plain note and a workplace link instead. -->
                     <div class="sk-doors" id="roles" role="group" aria-labelledby="roles-title">
-                        <a t-if="sk_show_guest_door" class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=20" aria-label="I'm a guest">
+                        <a t-if="sk_show_guest_door" class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=21" aria-label="I'm a guest">
                             <span class="sk-door-body" aria-hidden="true">
                                 <span class="sk-door-shadow"></span>
                                 <span class="sk-door-frame">
@@ -96,7 +96,7 @@
                     </div>
                 </section>
 
-                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=33"></script>
+                <script src="/sukoon_booking/static/frontend/js/welcome.js?v=34"></script>
             </div>
         </t>
     </template>
