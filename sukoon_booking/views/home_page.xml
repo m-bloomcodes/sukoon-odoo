@@ -8,6 +8,10 @@
     <template id="home_page" name="Sukoon - Home">
         <t t-call="website.layout">
             <t t-set="pageName" t-value="'sukoon_home'"/>
+            <t t-set="sk_user" t-value="request.env.user"/>
+            <t t-set="sk_is_staff" t-value="sk_user.has_group('base.group_user')"/>
+            <t t-set="sk_show_guest_door" t-value="not sk_is_staff"/>
+            <t t-set="sk_show_owner_door" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner')"/>
             <div id="wrap" class="sk-welcome">
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&amp;family=Instrument+Serif&amp;family=Jost:wght@400;500;600&amp;family=Tenor+Sans&amp;display=swap"/>
@@ -31,16 +35,12 @@
                     <div class="sk-arch-top">
                         <h1 id="sk-welcome-title">Welcome to Sukoon</h1>
                         <p class="sk-sub">More than a booking platform: one calm home for the guests who stay and the owners who host.</p>
-                        <p class="sk-label" id="roles-title">Who are you today?</p>
+                        <p t-if="not sk_is_staff" class="sk-label" id="roles-title">Who are you today?</p>
                     </div>
                     <!-- the stone platform the doors stand on -->
                     <div class="sk-platform" aria-hidden="true"></div>
                     <!-- the public-facing doors. Staff see neither door; they get a plain note and a workplace link instead. -->
                     <div class="sk-doors" id="roles" role="group" aria-labelledby="roles-title">
-                        <t t-set="sk_user" t-value="request.env.user"/>
-                        <t t-set="sk_is_staff" t-value="sk_user.has_group('base.group_user')"/>
-                        <t t-set="sk_show_guest_door" t-value="not sk_is_staff"/>
-                        <t t-set="sk_show_owner_door" t-value="sk_user._is_public() or sk_user.has_group('sukoon_core.group_owner')"/>
                         <a t-if="sk_show_guest_door" class="sk-door sk-door-guest" data-walk="1" href="/sukoon_booking/static/frontend/index.html?v=20" aria-label="I'm a guest">
                             <span class="sk-door-body" aria-hidden="true">
                                 <span class="sk-door-shadow"></span>
