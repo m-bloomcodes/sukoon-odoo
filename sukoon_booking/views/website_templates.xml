@@ -13,7 +13,7 @@
                 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
                 <t t-call="sukoon_booking.sukoon_style"/>
                 <div class="container py-4">
-                    <h1>Find your calm</h1>
+                    <h1>Find Your Calm</h1>
                     <form method="get" action="/sukoon/search" class="row g-2 sk-box mb-4">
                         <div class="col-md-3">
                             <label class="form-label">Destination</label>
@@ -178,7 +178,7 @@
                         <form method="post" t-attf-action="/sukoon/reservation/#{res.id}/confirm" class="sk-box mb-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
-                            <h4>Confirm booking</h4>
+                            <h4>Confirm Booking</h4>
                             <div class="small border rounded p-2 mb-2 bg-white">
                                 <strong>Rental agreement.</strong> The guest agrees to respect the house rules, to leave the property in good
                                 condition, and to pay the full amount shown above. Cancellation requests are possible up to
@@ -222,7 +222,7 @@
                         <form method="post" t-attf-action="/sukoon/booking/#{b.id}/pay" class="sk-box mb-3">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
-                            <h4>Payment due</h4>
+                            <h4>Payment Due</h4>
                             <p>Your change was approved. The new stay costs <strong><t t-out="b.amount_due"/> <t t-out="b.currency_id.name"/></strong> more.</p>
                             <button class="btn btn-sk" type="submit">Pay the difference</button>
                         </form>
@@ -232,7 +232,7 @@
                         <form method="post" t-attf-action="/sukoon/booking/#{b.id}/modify" class="sk-box mb-3 row g-2">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
-                            <h4>Modify booking</h4>
+                            <h4>Modify Booking</h4>
                             <div class="col-md-4"><input type="date" name="check_in" class="form-control" t-att-value="b.date_from" t-att-min="today" required="required"/></div>
                             <div class="col-md-4"><input type="date" name="check_out" class="form-control" t-att-value="b.date_to" t-att-min="today" required="required"/></div>
                             <div class="col-md-2"><input type="number" name="guests" min="1" t-att-max="b.property_id.max_guests" class="form-control" t-att-value="b.guests"/></div>
@@ -242,7 +242,7 @@
                         <form t-if="b.check_cancellation_eligibility()" method="post" t-attf-action="/sukoon/booking/#{b.id}/cancel" class="sk-box">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="access_token" t-att-value="token"/>
-                            <h4>Request cancellation</h4>
+                            <h4>Request Cancellation</h4>
                             <p class="small text-muted">You can request a cancellation until <t t-out="last_cancel"/>.</p>
                             <textarea name="reason" class="form-control mb-2" placeholder="Reason for cancelling"></textarea>
                             <div class="form-check mb-2">
