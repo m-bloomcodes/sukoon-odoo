@@ -29,6 +29,7 @@ class SukoonSignup(AuthSignupHome):
             user = request.env['res.users'].sudo().search([('login', '=', login)], limit=1)
             if user and not user._is_internal():
                 user._sukoon_make_owner()
+                request.session['sk_post_signup_redirect'] = '/sukoon/register-property'
 
     @http.route('/sukoon/become-owner', type='http', auth='user', website=True, methods=['GET', 'POST'], csrf=True)
     def sukoon_become_owner(self, **post):
