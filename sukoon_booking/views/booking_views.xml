@@ -54,7 +54,7 @@
                             <field name="refund_amount" invisible="refund_amount == 0"/>
                         </group>
                     </group>
-                    <group string="Modification request" invisible="state not in ('modification_requested','payment_due')">
+                    <group string="Modification Request" invisible="state not in ('modification_requested','payment_due')">
                         <field name="mod_date_from"/>
                         <field name="mod_date_to"/>
                         <field name="mod_guests"/>
