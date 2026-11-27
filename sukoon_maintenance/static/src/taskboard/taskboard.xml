@@ -87,7 +87,7 @@
                             </div>
                         </t>
                         <div class="sk-empty" t-if="!rows.length">
-                            <div class="sk-empty-title">Nothing here</div>
+                            <div class="sk-empty-title">Nothing Here</div>
                             <div class="sk-muted">No tasks match this filter.</div>
                         </div>
                     </div>
@@ -98,8 +98,8 @@
             <div class="sk-overlay" t-if="state.dialog" t-on-click="closeDialog">
                 <div class="sk-dialog" t-on-click.stop="">
                     <div class="sk-eyebrow"><t t-esc="state.dialog.row.name"/></div>
-                    <h2 t-if="state.dialog.kind == 'assign'">Assign task</h2>
-                    <h2 t-else="">Resolve task</h2>
+                    <h2 t-if="state.dialog.kind == 'assign'">Assign Task</h2>
+                    <h2 t-else="">Resolve Task</h2>
                     <p class="sk-muted"><b t-esc="state.dialog.row.title"/> at <t t-esc="state.dialog.row.property"/></p>
 
                     <t t-if="state.dialog.kind == 'assign'">
