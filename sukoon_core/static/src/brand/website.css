@@ -65,3 +65,21 @@ footer#bottom .sk-footer h5 { font-size: 1.35rem; color: #93346a; }   /* Wishful
 footer#bottom a { color: #3a1530; text-decoration: none; }
 footer#bottom a:hover { color: #93346a; }
 footer#bottom .sk-footer li { margin-bottom: 6px; }
+
+
+/* ---------- role buttons: Become an owner / Access your workplace ---------- */
+header#top .sk-become-owner-form { display: inline-block; margin: 0; }
+header#top .sk-become-owner, header#top .sk-workplace {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; font-size: 0.85rem; font-weight: 600;
+    border-radius: 0 18px 0 18px; border: none; cursor: pointer;
+    background: var(--skb-honey); color: #3a1530; text-decoration: none; margin-right: 10px;
+}
+header#top .sk-become-owner:hover, header#top .sk-workplace:hover { filter: brightness(.95); }
+header#top .sk-workplace-short { display: none; }
+@media (max-width: 576px) {
+    header#top .sk-workplace-full { display: none; }
+    header#top .sk-workplace-short { display: inline; }
+}
+.sk-staff-note { text-align: center; margin-top: 18px; font-size: 0.95rem; color: #3a1530; }
+.sk-staff-note .sk-workplace-inline { color: #93346a; font-weight: 600; text-decoration: underline; }

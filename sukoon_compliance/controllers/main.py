@@ -23,9 +23,22 @@ def _read(upload):
 
 class SukoonRegister(http.Controller):
 
+    def _sukoon_require_owner(self):
+        """Blocks owner-only pages for anyone not in the Property Owner group. Server-side, so the URL itself is protected,
+        not just the links to it."""
+        user = request.env.user
+        if not user.has_group('sukoon_core.group_owner'):
+            if user.has_group('base.group_user'):
+                return request.redirect('/odoo')
+            return request.redirect('/')
+        return None
+
     # ---------------------------------------------------------------- register
     @http.route('/sukoon/register-property', type='http', auth='user', website=True)
     def register_form(self, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         partner = request.env.user.partner_id
         return request.render('sukoon_compliance.register_page', {
             'error': kw.get('error'), 'msg': kw.get('msg'),
@@ -36,6 +49,9 @@ class SukoonRegister(http.Controller):
     @http.route('/sukoon/register-property/submit', type='http', auth='user', website=True,
                 methods=['POST'], csrf=True)
     def register_submit(self, **post):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         partner = request.env.user.partner_id
         Doc = request.env['sukoon.document']
         back = lambda m: request.redirect('/sukoon/register-property?error=' + quote_plus(m))
@@ -49,6 +65,11 @@ class SukoonRegister(http.Controller):
         if not deed:
             return back('Please upload the title deed.')
         noc, noc_name = _read(post.get('noc'))
+        photo, photo_name = _read(post.get('image'))
+        if not photo:
+            return back('Please upload a photo of the property.')
+        if file_kind(photo) not in ('png', 'jpg') or len(photo) > 10 * 1024 * 1024:
+            return back('The property photo must be a JPG or PNG under 10 MB.')
         id_raw, id_name = _read(post.get('id_file'))
         id_type = post.get('id_type') if post.get('id_type') in ID_LABELS else 'emirates_id'
         if not id_raw and not partner.sukoon_valid_id():
@@ -60,7 +81,7 @@ class SukoonRegister(http.Controller):
                     return back('%s: %s' % (label, err))
 
         try:
-            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type)
+            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo)
         except Exception as exc:  # show the reason on the page instead of a blank "500" error
             request.env.cr.rollback()
             _logger.exception('Sukoon: property registration failed')
@@ -68,7 +89,7 @@ class SukoonRegister(http.Controller):
         return request.redirect('/sukoon/my-properties?msg=' + quote_plus(
             'Property registered. Our compliance team will apply for the DTCM permit.'))
 
-    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type):
+    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo=None):
         Doc = request.env['sukoon.document']
         prop = request.env['sukoon.property'].sudo().create({
             'name': (post.get('name') or '').strip(), 'owner_id': partner.id, 'area': post.get('area'),
@@ -77,6 +98,7 @@ class SukoonRegister(http.Controller):
             'base_price': float(post.get('base_price') or 0), 'description': post.get('description'),
             'latitude': float(post.get('latitude') or 0), 'longitude': float(post.get('longitude') or 0),
             'state': 'pending_review',
+            'image': base64.b64encode(photo) if photo else False,
         })  # creating the property also creates its "New" DTCM permit for the compliance admin
         Doc.store('title_deed', deed, deed_name, prop=prop)
         if noc:
@@ -90,6 +112,9 @@ class SukoonRegister(http.Controller):
     @http.route('/sukoon/read-title-deed', type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def read_title_deed(self, **post):
         """Called by the registration form as soon as a title deed is chosen: returns what the AI read."""
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         raw, filename = _read(post.get('file'))
         if not raw or request.env['sukoon.document'].check_upload(raw):
             return request.make_json_response({})
@@ -109,6 +134,9 @@ class SukoonRegister(http.Controller):
     # ---------------------------------------------------------------- owner board
     @http.route('/sukoon/my-properties', type='http', auth='user', website=True)
     def my_properties(self, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         partner = request.env.user.partner_id
         props = request.env['sukoon.property'].sudo().search([('owner_id', '=', partner.id)])
         notices = request.env['sukoon.owner.notice'].sudo().search([('partner_id', '=', partner.id)], limit=20)
@@ -120,6 +148,9 @@ class SukoonRegister(http.Controller):
 
     @http.route('/sukoon/notices/read', type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def notices_read(self, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         request.env['sukoon.owner.notice'].sudo().search([
             ('partner_id', '=', request.env.user.partner_id.id), ('is_read', '=', False)]).write({'is_read': True})
         return request.redirect('/sukoon/my-properties')
@@ -127,12 +158,18 @@ class SukoonRegister(http.Controller):
     @http.route('/sukoon/notices/<int:notice_id>/delete', type='http', auth='user', website=True,
                 methods=['POST'], csrf=True)
     def notice_delete(self, notice_id, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         request.env['sukoon.owner.notice'].sudo().search([
             ('id', '=', notice_id), ('partner_id', '=', request.env.user.partner_id.id)]).unlink()
         return request.redirect('/sukoon/my-properties')
 
     @http.route('/sukoon/notices/clear', type='http', auth='user', website=True, methods=['POST'], csrf=True)
     def notices_clear(self, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         request.env['sukoon.owner.notice'].sudo().search([
             ('partner_id', '=', request.env.user.partner_id.id)]).unlink()
         return request.redirect('/sukoon/my-properties')
@@ -146,6 +183,9 @@ class SukoonRegister(http.Controller):
 
     @http.route('/sukoon/my-properties/<int:prop_id>', type='http', auth='user', website=True)
     def my_property(self, prop_id, **kw):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         prop = self._my_property(prop_id)
         if not prop:
             return request.not_found()
@@ -163,6 +203,9 @@ class SukoonRegister(http.Controller):
     @http.route('/sukoon/my-properties/<int:prop_id>/save', type='http', auth='user', website=True,
                 methods=['POST'], csrf=True)
     def my_property_save(self, prop_id, **post):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         prop = self._my_property(prop_id)
         if not prop:
             return request.not_found()
@@ -195,6 +238,9 @@ class SukoonRegister(http.Controller):
     @http.route('/sukoon/my-properties/<int:prop_id>/document', type='http', auth='user', website=True,
                 methods=['POST'], csrf=True)
     def my_property_document(self, prop_id, **post):
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         prop = self._my_property(prop_id)
         if not prop:
             return request.not_found()
@@ -217,6 +263,9 @@ class SukoonRegister(http.Controller):
                 methods=['POST'], csrf=True)
     def my_property_id(self, prop_id, **post):
         """Upload / replace the owner's Emirates ID or passport (saved on the account)."""
+        guard = self._sukoon_require_owner()
+        if guard:
+            return guard
         prop = self._my_property(prop_id)
         if not prop:
             return request.not_found()
@@ -236,10 +285,13 @@ class SukoonRegister(http.Controller):
     # ---------------------------------------------------------------- admin: download all as zip
     @http.route('/sukoon/permit/<int:permit_id>/documents.zip', type='http', auth='user')
     def permit_documents_zip(self, permit_id, **kw):
-        if not request.env.user.has_group('sukoon_core.group_compliance'):
-            return request.not_found()
-        permit = request.env['sukoon.permit'].browse(permit_id).exists()
+        user = request.env.user
+        permit = request.env['sukoon.permit'].sudo().browse(permit_id).exists()
         if not permit:
+            return request.not_found()
+        is_compliance = user.has_group('sukoon_core.group_compliance')
+        is_property_owner = permit.property_id.owner_id == user.partner_id
+        if not (is_compliance or is_property_owner):
             return request.not_found()
         buf = io.BytesIO()
         labels = dict(request.env['sukoon.document']._fields['doc_type'].selection)

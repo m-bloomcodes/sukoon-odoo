@@ -1,0 +1,13 @@
+<odoo>
+    <template id="sukoon_signup_role" inherit_id="auth_signup.signup" name="Sukoon sign-up role">
+        <xpath expr="//div[hasclass('field-name')]" position="after">
+            <div class="mb-3 field-role">
+                <label for="role" class="form-label">I am a&#8230;</label>
+                <select name="role" id="role" class="form-select" required="required">
+                    <option value="guest" t-att-selected="sukoon_role != 'owner'">Guest &#8211; I want to book stays</option>
+                    <option value="owner" t-att-selected="sukoon_role == 'owner'">Property Owner &#8211; I want to list my property</option>
+                </select>
+            </div>
+        </xpath>
+    </template>
+</odoo>

@@ -131,11 +131,15 @@ class SukoonApi(http.Controller):
         if user._is_public():
             return _ok({'role': 'visitor'})
         staff = user.has_group('base.group_user')
-        owner = user.has_group('sukoon_core.group_owner') or bool(request.env['sukoon.property'].sudo().search_count(
-            [('owner_id', '=', user.partner_id.id)], limit=1))
-        return _ok({'role': 'owner' if owner else ('staff' if staff else 'guest'), 'staff': staff,
-                    'name': (user.name or '').split(' ')[0], 'full_name': user.name or '',
-                    'email': user.email or '', 'phone': user.partner_id.phone or ''})
+        owner = (not staff) and user.has_group('sukoon_core.group_owner')
+        role = 'staff' if staff else ('owner' if owner else 'guest')
+        data = {'role': role, 'staff': staff, 'name': (user.name or '').split(' ')[0],
+                'full_name': user.name or '', 'email': user.email or '', 'phone': user.partner_id.phone or ''}
+        if role == 'guest':
+            data['can_become_owner'] = True
+        if staff:
+            data['workplace_url'] = '/odoo'
+        return _ok(data)
 
     @http.route('/sukoon/api/my_trips', type='http', auth='public', methods=['GET'], cors=CORS)
     def my_trips(self, **kw):

@@ -4,7 +4,7 @@
     'summary': 'Sukoon by pixelPetals - shared base: properties, availability calendar, roles, settings',
     'author': 'Pixel Petals',
     'category': 'Services',
-    'depends': ['base', 'mail', 'portal', 'website'],
+    'depends': ['base', 'mail', 'portal', 'website', 'auth_signup'],
     'data': [
         'security/sukoon_security.xml',
         'security/ir.model.access.csv',
@@ -14,6 +14,7 @@
         'views/settings_views.xml',
         'views/website_theme.xml',
         'views/website_header.xml',
+        'views/signup_views.xml',
         'views/menus.xml',
         'data/company.xml',
         'data/sukoon_seed.xml',
