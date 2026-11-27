@@ -32,7 +32,7 @@
                    · Priority: <t t-out="issue.priority"/></p>
                 <p t-if="issue.assignee_id">Assigned to: <t t-out="issue.assignee_id.name"/></p>
                 <p t-if="issue.resolution_notes">Resolution: <t t-out="issue.resolution_notes"/></p>
-                <form t-if="issue.state == 'resolved'" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
+                <form t-if="issue.state in ('resolved', 'closed') and not issue.rating" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="access_token" t-att-value="token"/>
                     <h4>How did we do?</h4>
@@ -41,7 +41,7 @@
                     <textarea name="comment" class="form-control mb-2" placeholder="Comments"/>
                     <button class="btn btn-primary">Submit feedback</button>
                 </form>
-                <p t-if="issue.state == 'closed'">Your rating: <t t-out="'★' * int(issue.rating or 0)"/></p>
+                <p t-if="issue.rating">Your rating: <t t-out="'★' * int(issue.rating or 0)"/></p>
             </div></div>
         </t>
     </template>
@@ -86,8 +86,7 @@
                         <span class="badge text-bg-primary"><t t-out="dict(i._fields['state'].selection).get(i.state)"/></span>
                     </div>
                     <div class="text-muted"><t t-out="i.property_id.name"/></div>
-                    <div t-if="i.state == 'resolved'" class="alert alert-success mt-2 mb-0">
-                        Your issue has been resolved.
+                    <div t-if="i.state in ('resolved', 'closed') and not i.rating" class="alert alert-success mt-2 mb-0">                        Your issue has been resolved.
                         <a t-attf-href="/sukoon/issue/#{i.id}?access_token=#{i.access_token}">Rate the fix</a>
                     </div>
                     <div t-if="i.state == 'dismissed'" class="alert alert-warning mt-2 mb-0">

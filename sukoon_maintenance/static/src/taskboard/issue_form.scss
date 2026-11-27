@@ -1,0 +1,98 @@
+// Sukoon issue form: same plum, cream & petal pink look as the Taskboard.
+
+.o_sk_issue,
+.o_form_view:has(.o_sk_issue) {
+    --sk-plum-900: #3a1530;
+    --sk-plum: #93346a;
+    --sk-plum-d: #7a2858;
+    --sk-cream: #fffaf0;
+    --sk-pink: #ffe3ef;
+    --sk-pink-line: #f2c9dc;
+    --sk-muted: #7d5a70;
+    --sk-shadow: 0 10px 30px rgba(58, 21, 48, 0.08);
+    --sk-serif: 'Cormorant Garamond', Georgia, serif;
+    --sk-sans: 'Karla', system-ui, sans-serif;
+
+    font-family: var(--sk-sans);
+    color: var(--sk-plum-900);
+
+    // page background and the white "paper"
+    .o_form_sheet_bg { background: var(--sk-cream) !important; }
+    .o_form_sheet {
+        background: #fff !important;
+        border: 0 !important;
+        border-top: 5px solid var(--sk-plum) !important;
+        border-radius: 0 !important;
+        box-shadow: var(--sk-shadow) !important;
+        padding: 28px 36px 36px;
+    }
+
+    // title block
+    .sk-eyebrow {
+        font-size: 11px; font-weight: 700; letter-spacing: .28em;
+        text-transform: uppercase; color: var(--sk-plum); margin-bottom: 4px;
+    }
+    h1, h1 .o_field_widget, h1 .o_input {
+        font-family: var(--sk-serif) !important; font-weight: 500; font-size: 44px;
+        line-height: 1.05; color: var(--sk-plum-900) !important;
+    }
+
+    // field labels look like the board's small caps labels
+    .o_form_label, .o_td_label label {
+        font-family: var(--sk-sans); font-size: 10.5px; font-weight: 700;
+        letter-spacing: .2em; text-transform: uppercase; color: var(--sk-plum) !important;
+    }
+
+    // inputs
+    .o_input, .o_field_widget .o_input, textarea.o_input {
+        font-family: var(--sk-sans); color: var(--sk-plum-900);
+    }
+    .o_field_widget:not(.o_readonly_modifier) .o_input {
+        border-bottom: 1.5px solid var(--sk-pink-line);
+        &:focus { border-bottom-color: var(--sk-plum); box-shadow: none; }
+    }
+
+    // status bar: button row
+    .o_form_statusbar {
+        background: #fffcf6;
+        border-bottom: 1px solid #f6e6ee;
+    }
+    .o_statusbar_buttons .btn {
+        border-radius: 0; border: 2px solid var(--sk-plum);
+        font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+        background: #fff; color: var(--sk-plum);
+        &:hover { background: var(--sk-pink); border-color: var(--sk-plum-d); color: var(--sk-plum-d); }
+        &.btn-primary { background: var(--sk-plum); color: #fff;
+            &:hover { background: var(--sk-plum-d); border-color: var(--sk-plum-d); } }
+    }
+
+    // ---- status bar arrows: pink theme ----
+    .o_statusbar_status { background: transparent !important; }
+
+    .o_statusbar_status .o_arrow_button {
+        background: var(--sk-pink) !important;
+        color: var(--sk-plum-d) !important;
+        font-family: var(--sk-sans);
+        font-weight: 500;
+
+        // the little arrow tip is drawn with pseudo-elements; colour them to match
+        &::after { border-left-color: var(--sk-pink) !important; }
+        &::before { border-left-color: #fff !important; }
+
+        // the current stage
+        &.o_arrow_button_current,
+        &.o_arrow_button_current.disabled {
+            background: var(--sk-plum) !important;
+            color: #fff !important;
+            &::after { border-left-color: var(--sk-plum) !important; }
+        }
+
+        &:hover:not(.o_arrow_button_current) {
+            background: var(--sk-pink-line) !important;
+            &::after { border-left-color: var(--sk-pink-line) !important; }
+        }
+    }
+
+    // chatter
+    .o-mail-Form-chatter { background: #fff; font-family: var(--sk-sans); }
+}

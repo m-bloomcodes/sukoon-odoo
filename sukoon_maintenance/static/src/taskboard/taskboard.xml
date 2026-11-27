@@ -8,14 +8,20 @@
                     <div>
                         <div class="sk-eyebrow">Maintenance</div>
                         <h1>Taskboard</h1>
-                        <p class="sk-sub">Approved repairs wait here to be assigned. Once resolved, an issue closes when the guest leaves feedback.</p>
+                        <p class="sk-sub">New reports, owner approvals, assignments and resolutions, all in one place.</p>                    
                     </div>
                     <div class="sk-user">
                         <span class="sk-avatar" t-esc="initials"/>
                         <div><b t-esc="state.data.user"/><small t-esc="state.data.role"/></div>
                     </div>
                 </header>
-
+                <div class="sk-banner" t-if="state.data.counts.review and state.data.staff.length">
+                    <span class="sk-pulse"/>
+                    <div class="sk-banner-text">
+                        <b><t t-esc="state.data.counts.review"/> issue<t t-if="state.data.counts.review != 1">s</t> need<t t-if="state.data.counts.review == 1">s</t> review.</b>
+                    </div>
+                    <button class="sk-btn sk-btn--light" t-on-click="() => this.setFilter('review')">Show them</button>
+                </div>
                 <div class="sk-banner" t-if="state.data.counts.approved and state.data.staff.length">
                     <span class="sk-pulse"/>
                     <div class="sk-banner-text">
@@ -31,7 +37,7 @@
                                 t-on-click="() => this.setFilter(state.filter == f.key ? 'all' : f.key)">
                             <span class="sk-stat-label" t-esc="f.label"/>
                             <span class="sk-stat-num" t-esc="state.data.counts[f.key]"/>
-                            <span class="sk-stat-dot" t-if="f.key == 'approved' and state.data.counts.approved and state.data.staff.length"/>
+                            <span class="sk-stat-dot" t-if="(f.key == 'review' or f.key == 'approved') and state.data.counts[f.key] and state.data.staff.length"/>
                         </button>
                     </t>
                 </section>
@@ -63,7 +69,7 @@
                             <div>Issue</div><div>Property</div><div>Priority</div><div>Assignee</div><div>Status</div><div/>
                         </div>
                         <t t-foreach="rows" t-as="row" t-key="row.id">
-                            <div t-attf-class="sk-tr sk-row {{row.state == 'approved' ? 'is-new' : ''}} {{row.priority == 'urgent' and row.state != 'closed' ? 'is-alert' : ''}}"
+                            <div t-attf-class="sk-tr sk-row {{row.state == 'approved' or row.state == 'reported' ? 'is-new' : ''}} {{row.priority == 'urgent' and row.state != 'closed' ? 'is-alert' : ''}}"
                                  t-on-click="() => this.open(row)">
                                 <div>
                                     <div class="sk-prop"><t t-esc="row.title"/></div>
@@ -78,11 +84,21 @@
                                 <div>
                                     <span t-attf-class="sk-pill sk-pill--{{row.state}}" t-esc="row.state_label"/>
                                     <div class="sk-ok-tag" t-if="row.state == 'closed' and row.rating"><t t-esc="stars(row.rating)"/> guest rating</div>
-                                    <div class="sk-muted" t-if="row.state == 'resolved'">Waiting for guest feedback</div>
+                                    <div class="sk-muted" t-if="row.state == 'resolved'">Completed – check the property is ready</div>
+                                    <div class="sk-warn-tag" t-if="row.state == 'escalated'">Escalated: <t t-esc="row.escalation_reason"/></div>
+                                    <div class="sk-muted" t-if="row.state == 'awaiting_owner'">Pending – owner approval</div>
+                                    <div class="sk-muted" t-if="row.state == 'owner_rejected'">Owner declined – revise the estimate</div>
                                 </div>
                                 <div class="sk-actions">
                                     <button t-if="row.can_assign" class="sk-btn" t-on-click.stop="() => this.openAssign(row)">Assign</button>
-                                    <button t-if="row.can_resolve" class="sk-btn" t-on-click.stop="() => this.openResolve(row)">Resolve</button>
+                                    <button t-if="row.can_start" class="sk-btn" t-on-click.stop="() => this.quick(row, 'start', 'work started.')">Start work</button>
+                                    <button t-if="row.can_wait" class="sk-btn sk-btn--ghost" t-on-click.stop="() => this.quick(row, 'wait', 'waiting for parts.')">Waiting for parts</button>
+                                    <button t-if="row.can_parts" class="sk-btn" t-on-click.stop="() => this.quick(row, 'parts', 'parts arrived, work resumed.')">Parts arrived</button>
+                                    <button t-if="row.can_resolve" class="sk-btn" t-on-click.stop="() => this.openResolve(row)">Complete</button>
+                                    <button t-if="row.can_escalate" class="sk-btn sk-btn--ghost-danger" t-on-click.stop="() => this.openEscalate(row)">Escalate</button>
+                                    <button t-if="row.can_check" class="sk-btn" t-on-click.stop="() => this.quick(row, 'ready', 'closed. Property is ready.')">Property ready</button>
+                                    <button t-if="row.can_check" class="sk-btn sk-btn--ghost-danger" t-on-click.stop="() => this.openNotReady(row)">Not ready</button>
+                                    <button t-if="row.can_review" class="sk-btn" t-on-click.stop="() => this.open(row)">Review</button>
                                 </div>
                             </div>
                         </t>
@@ -99,7 +115,9 @@
                 <div class="sk-dialog" t-on-click.stop="">
                     <div class="sk-eyebrow"><t t-esc="state.dialog.row.name"/></div>
                     <h2 t-if="state.dialog.kind == 'assign'">Assign task</h2>
-                    <h2 t-else="">Resolve task</h2>
+                    <h2 t-elif="state.dialog.kind == 'resolve'">Mark task completed</h2>
+                    <h2 t-elif="state.dialog.kind == 'escalate'">Escalate task</h2>
+                    <h2 t-else="">Property not ready</h2>
                     <p class="sk-muted"><b t-esc="state.dialog.row.title"/> at <t t-esc="state.dialog.row.property"/></p>
 
                     <t t-if="state.dialog.kind == 'assign'">
@@ -112,16 +130,23 @@
                         </select>
                     </t>
                     <t t-else="">
-                        <label class="sk-label">What was done? (required)</label>
-                        <textarea class="sk-field" rows="4" placeholder="e.g. Replaced the AC capacitor and tested cooling."
+                        <label class="sk-label">
+                            <t t-if="state.dialog.kind == 'resolve'">What was done? (required)</t>
+                            <t t-elif="state.dialog.kind == 'escalate'">Why can't you finish this? (required)</t>
+                            <t t-else="">What still needs doing? (required)</t>
+                        </label>
+                        <textarea class="sk-field" rows="4"
                                   t-att-value="state.dialog.notes" t-on-input="(ev) => state.dialog.notes = ev.target.value"/>
-                        <p class="sk-muted">The guest will be sent a link to rate the fix.</p>
+                        <p class="sk-muted" t-if="state.dialog.kind == 'resolve'">The supervisor will check the property, then the guest can rate the fix.</p>
                     </t>
 
                     <div class="sk-dialog-actions">
                         <button class="sk-btn sk-btn--ghost-danger" t-on-click="closeDialog">Cancel</button>
                         <button class="sk-btn" t-att-disabled="!canConfirm" t-on-click="confirm">
-                            <t t-if="state.dialog.kind == 'assign'">Assign</t><t t-else="">Mark resolved</t>
+                            <t t-if="state.dialog.kind == 'assign'">Assign</t>
+                            <t t-elif="state.dialog.kind == 'resolve'">Mark completed</t>
+                            <t t-elif="state.dialog.kind == 'escalate'">Escalate</t>
+                            <t t-else="">Not ready</t>
                         </button>
                     </div>
                 </div>
