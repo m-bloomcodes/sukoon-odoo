@@ -65,6 +65,11 @@ class SukoonRegister(http.Controller):
         if not deed:
             return back('Please upload the title deed.')
         noc, noc_name = _read(post.get('noc'))
+        photo, photo_name = _read(post.get('image'))
+        if not photo:
+            return back('Please upload a photo of the property.')
+        if file_kind(photo) not in ('png', 'jpg') or len(photo) > 10 * 1024 * 1024:
+            return back('The property photo must be a JPG or PNG under 10 MB.')
         id_raw, id_name = _read(post.get('id_file'))
         id_type = post.get('id_type') if post.get('id_type') in ID_LABELS else 'emirates_id'
         if not id_raw and not partner.sukoon_valid_id():
@@ -76,7 +81,7 @@ class SukoonRegister(http.Controller):
                     return back('%s: %s' % (label, err))
 
         try:
-            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type)
+            prop = self._create_registration(partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo)
         except Exception as exc:  # show the reason on the page instead of a blank "500" error
             request.env.cr.rollback()
             _logger.exception('Sukoon: property registration failed')
@@ -84,7 +89,7 @@ class SukoonRegister(http.Controller):
         return request.redirect('/sukoon/my-properties?msg=' + quote_plus(
             'Property registered. Our compliance team will apply for the DTCM permit.'))
 
-    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type):
+    def _create_registration(self, partner, post, deed, deed_name, noc, noc_name, id_raw, id_name, id_type, photo=None):
         Doc = request.env['sukoon.document']
         prop = request.env['sukoon.property'].sudo().create({
             'name': (post.get('name') or '').strip(), 'owner_id': partner.id, 'area': post.get('area'),
@@ -93,6 +98,7 @@ class SukoonRegister(http.Controller):
             'base_price': float(post.get('base_price') or 0), 'description': post.get('description'),
             'latitude': float(post.get('latitude') or 0), 'longitude': float(post.get('longitude') or 0),
             'state': 'pending_review',
+            'image': base64.b64encode(photo) if photo else False,
         })  # creating the property also creates its "New" DTCM permit for the compliance admin
         Doc.store('title_deed', deed, deed_name, prop=prop)
         if noc:
