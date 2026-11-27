@@ -14,15 +14,19 @@ if (!document.getElementById("sk-fonts")) {
 }
 
 const initials = (name) => (name || "?").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
-
 const FILTERS = [
     { key: "all", label: "All", states: null },
+    { key: "review", label: "To review", states: ["reported", "in_review", "owner_rejected", "escalated"] },
+    { key: "waiting", label: "Waiting for owner", states: ["awaiting_owner"] },
     { key: "approved", label: "To assign", states: ["approved"] },
-    { key: "assigned", label: "In progress", states: ["assigned"] },
-    { key: "resolved", label: "Awaiting feedback", states: ["resolved"] },
+    { key: "progress", label: "In progress", states: ["assigned", "working", "waiting_parts"] },
+    { key: "resolved", label: "Supervisor check", states: ["resolved"] },
     { key: "closed", label: "Closed", states: ["closed"] },
 ];
-const STATE_WEIGHT = { approved: 0, assigned: 1, resolved: 2, closed: 3 };
+const STATE_WEIGHT = {
+    escalated: 0, reported: 1, in_review: 2, owner_rejected: 3, approved: 4, resolved: 5,
+    assigned: 6, working: 7, waiting_parts: 8, awaiting_owner: 9, closed: 10,
+};
 
 export class TaskBoard extends Component {
     static template = "sukoon_maintenance.TaskBoard";
@@ -92,6 +96,25 @@ export class TaskBoard extends Component {
         this.state.dialog = { kind: "resolve", row, userId: "", notes: "" };
     }
 
+    openEscalate(row) {
+        this.state.dialog = { kind: "escalate", row, userId: "", notes: "" };
+    }
+
+    openNotReady(row) {
+        this.state.dialog = { kind: "not_ready", row, userId: "", notes: "" };
+    }
+
+    async quick(row, action, message) {
+        if (this.state.busy) return;
+        this.state.busy = true;
+        try {
+            await this.orm.call("sukoon.issue", "taskboard_do", [[row.id], action, ""]);
+            this.notification.add(`${row.name}: ${message}`, { type: "success" });
+            await this.load();
+        } finally {
+            this.state.busy = false;
+        }
+    }
     closeDialog() {
         this.state.dialog = null;
     }
@@ -111,8 +134,14 @@ export class TaskBoard extends Component {
                 await this.orm.call("sukoon.issue", "taskboard_assign", [[d.row.id], parseInt(d.userId)]);
                 this.notification.add(`${d.row.name} assigned.`, { type: "success" });
             } else {
-                await this.orm.call("sukoon.issue", "taskboard_resolve", [[d.row.id], d.notes]);
-                this.notification.add(`${d.row.name} marked as resolved. The guest can now leave feedback.`, { type: "success" });
+                // dialog kinds (resolve / escalate / not_ready) match the taskboard_do action names
+                await this.orm.call("sukoon.issue", "taskboard_do", [[d.row.id], d.kind, d.notes]);
+                const messages = {
+                    resolve: "marked completed. The supervisor will check the property.",
+                    escalate: "escalated to the supervisor.",
+                    not_ready: "sent back to the staff member.",
+                };
+                this.notification.add(`${d.row.name} ${messages[d.kind]}`, { type: "success" });
             }
             this.state.dialog = null;
             await this.load();
