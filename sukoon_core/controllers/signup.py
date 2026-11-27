@@ -5,24 +5,27 @@ from odoo.addons.auth_signup.controllers.main import AuthSignupHome
 ALLOWED_ROLES = ('guest', 'owner')
 
 
+def _sukoon_role():
+    role = request.params.get('role')
+    return role if role in ALLOWED_ROLES else 'guest'
+
+
 class SukoonSignup(AuthSignupHome):
 
     def get_auth_signup_qcontext(self):
         qcontext = super().get_auth_signup_qcontext()
         redirect = request.params.get('redirect') or ''
-        posted_role = request.params.get('role')
-        if posted_role in ALLOWED_ROLES:
-            role = posted_role
+        if request.params.get('role') in ALLOWED_ROLES:
+            default_role = request.params.get('role')
         elif redirect.startswith('/sukoon/register-property') or redirect.startswith('/sukoon/my-properties'):
-            role = 'owner'
+            default_role = 'owner'
         else:
-            role = 'guest'
-        qcontext['sukoon_role'] = qcontext.get('role') if qcontext.get('role') in ALLOWED_ROLES else role
+            default_role = 'guest'
+        qcontext['sukoon_role'] = default_role
         return qcontext
 
     def do_signup(self, qcontext):
-        role = qcontext.get('role')
-        role = role if role in ALLOWED_ROLES else 'guest'
+        role = _sukoon_role()
         super().do_signup(qcontext)
         login = qcontext.get('login')
         if role == 'owner' and login:
