@@ -21,7 +21,7 @@ $skb-petal-sm: 0 var(--skb-r-sm) 0 var(--skb-r-sm);
 // Wishful Regular for every heading: as drawn, no ligatures or alternates, never faked bold
 @mixin skb-heading {
     font-family: var(--skb-display); font-weight: 400; font-style: normal; font-synthesis: none;
-    font-variant-ligatures: none; font-feature-settings: var(--skb-wishful-regular); letter-spacing: .005em; text-transform: none;
+    font-variant-ligatures: none; font-feature-settings: var(--skb-wishful-regular); letter-spacing: .005em; text-transform: none !important;   // beats Odoo's text-uppercase on form group titles
 }
 
 @mixin skb-pill($bg, $fg) {
