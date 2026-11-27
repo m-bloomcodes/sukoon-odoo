@@ -28,11 +28,14 @@ class SukoonSignup(AuthSignupHome):
         role = _sukoon_role()
         super().do_signup(qcontext)
         login = qcontext.get('login')
-        if role == 'owner' and login:
+        if login:
             user = request.env['res.users'].sudo().search([('login', '=', login)], limit=1)
             if user and not user._is_internal():
-                user._sukoon_make_owner()
-                request.session['sk_post_signup_redirect'] = '/sukoon/register-property'
+                if role == 'owner':
+                    user._sukoon_make_owner()
+                    request.session['sk_post_signup_redirect'] = '/sukoon/register-property'
+                else:
+                    request.session['sk_post_signup_redirect'] = '/sukoon/welcome'
 
     @http.route('/sukoon/become-owner', type='http', auth='user', website=True, methods=['GET', 'POST'], csrf=True)
     def sukoon_become_owner(self, **post):
