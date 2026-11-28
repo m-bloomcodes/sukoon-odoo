@@ -180,6 +180,7 @@
                             <div>
                                 <div class="sk-notice-title"><t t-out="n.title"/></div>
                                 <div><t t-out="n.body"/></div>
+                                <a t-if="n.url" t-att-href="n.url" class="btn btn-sm btn-primary mt-2">Review &amp; approve</a>
                             </div>
                             <span class="sk-notice-date"><t t-out="n.create_date.strftime('%d %b %Y')"/></span>
                             <form t-attf-action="/sukoon/notices/#{n.id}/delete" method="post" class="ms-1">
