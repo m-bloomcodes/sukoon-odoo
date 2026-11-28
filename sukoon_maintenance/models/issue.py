@@ -131,9 +131,10 @@ class SukoonIssue(models.Model):
             'partner_id': self.owner_id.id,
             'property_id': self.property_id.id,
             'title': _('Repair approval needed: %s', self.name),
-            'body': _('%(t)s at %(p)s. Estimated cost: %(cur)s %(c)s. Approve or decline here: %(l)s',
+            'body': _('%(t)s at %(p)s. Estimated cost: %(cur)s %(c)s.',
                       t=self.title, p=self.property_id.name, cur=self.currency_id.name or '',
-                      c=self.estimated_cost, l=link),
+                      c=self.estimated_cost),
+            'url': '/sukoon/issue/%s/owner?token=%s' % (self.id, self.owner_token),
             'level': 'warning',   # shows as "Action needed"
         })    
     # ---- workflow --------------------------------------------------------
