@@ -10,8 +10,8 @@
     --sk-red: #d6336c;
     --sk-red-bg: #fff1f5;
     --sk-shadow: 0 10px 30px rgba(58, 21, 48, 0.08);
-    --sk-serif: 'Cormorant Garamond', Georgia, serif;
-    --sk-sans: 'Karla', system-ui, sans-serif;
+    --sk-serif: var(--skb-display);
+    --sk-sans: var(--skb-sans);
 
     height: 100%;
     overflow: auto;
@@ -98,15 +98,16 @@
 
     // ---- rows ----
     .sk-tr {
-        display: grid; grid-template-columns: 2.4fr 1.5fr 1fr 1.3fr 1.5fr 1.6fr;
+        display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.5fr) minmax(0, 1.6fr);
         align-items: center; gap: 14px; padding: 14px 18px; border-bottom: 1px solid #f6e6ee;
+        border-left: 5px solid transparent;
     }
     .sk-th {
         font-size: 10.5px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--sk-plum);
         background: #fffcf6; padding-top: 11px; padding-bottom: 11px;
     }
     .sk-row {
-        cursor: pointer; border-left: 5px solid transparent; transition: background .12s;
+        cursor: pointer; transition: background .12s;
         &:hover { background: #fff8fb; }
         &.is-new { background: var(--sk-red-bg); border-left-color: var(--sk-red); }
         &.is-new:hover { background: #ffe8ef; }

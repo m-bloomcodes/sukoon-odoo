@@ -71,6 +71,7 @@ class SukoonOwnerNotice(models.Model):
     permit_id = fields.Many2one('sukoon.permit', ondelete='cascade')
     title = fields.Char(required=True)
     body = fields.Text()
+    url = fields.Char(string='Link')
     level = fields.Selection([('success', 'Good news'), ('info', 'Info'), ('warning', 'Action needed'),
                               ('danger', 'Problem')], default='info', required=True)
     is_read = fields.Boolean(default=False)

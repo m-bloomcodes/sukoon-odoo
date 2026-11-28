@@ -10,8 +10,8 @@
     --sk-pink-line: #f2c9dc;
     --sk-muted: #7d5a70;
     --sk-shadow: 0 10px 30px rgba(58, 21, 48, 0.08);
-    --sk-serif: 'Cormorant Garamond', Georgia, serif;
-    --sk-sans: 'Karla', system-ui, sans-serif;
+    --sk-serif: var(--skb-display);
+    --sk-sans: var(--skb-sans);
 
     font-family: var(--sk-sans);
     color: var(--sk-plum-900);
