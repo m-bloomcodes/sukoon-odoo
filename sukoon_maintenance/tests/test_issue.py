@@ -30,6 +30,7 @@ class TestIssue(TransactionCase):
         i = self._issue()
         self.assertTrue(i.name.startswith('ISS-'))
         i.action_start_review()
+        i.check_issue_valid(True)
         with self.assertRaises(UserError):
             i.submit_estimate(0)
         i.submit_estimate(450)
@@ -41,22 +42,35 @@ class TestIssue(TransactionCase):
         self.assertEqual(i.state, 'approved')
         i.action_assign(self.staff)
         self.assertEqual(i.state, 'assigned')
+        i.start_work()
+        self.assertEqual(i.state, 'working')
         with self.assertRaises(UserError):
             i.resolve('')
         i.resolve('Recharged gas')
         self.assertEqual(i.state, 'resolved')
         i.submit_feedback(5, 'great')
-        self.assertEqual((i.state, i.rating), ('closed', '5'))
+        self.assertEqual(i.rating, '5')
+        i.review_work()
+        self.assertEqual(i.state, 'under_review')
+        i.property_ready()
+        self.assertEqual(i.state, 'closed')
+        self.assertEqual(self.prop.readiness_status, 'ready')
 
     def test_03_housekeeping_skips_owner(self):
         i = self._issue(title='Dirty sheets')
+        i.action_start_review()
+        i.check_issue_valid(True)
         i.submit_estimate(0)
         self.assertEqual(i.state, 'approved')
 
     def test_04_dismiss_and_guards(self):
         i = self._issue()
+        i.action_start_review()
         with self.assertRaises(UserError):
             i.dismiss('')
+        with self.assertRaises(UserError):
+            i.dismiss('duplicate')
+        i.check_issue_valid(False)
         i.dismiss('duplicate')
         self.assertEqual(i.state, 'dismissed')
         with self.assertRaises(UserError):
