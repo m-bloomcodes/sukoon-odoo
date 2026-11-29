@@ -139,6 +139,7 @@
     .sk-pill--working { background: #fdecc8; color: #8a5a00; }
     .sk-pill--waiting_parts { background: #e6e1f5; color: #4a3a8b; }
     .sk-pill--escalated { background: var(--sk-red); color: #fff; }
+    .sk-pill--under_review { background: #e6e1f5; color: #4a3a8b; }
 
     // ---- buttons ----
     .sk-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
