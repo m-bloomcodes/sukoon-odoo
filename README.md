@@ -30,7 +30,7 @@ maintenance@, housekeeping@, staff@ -- all `@sukoon.test`. Back-office login: `l
 - /sukoon/search (map, availability), /sukoon/property/<id>, reservation + booking pages (UC1)
 - /sukoon/register-property, /sukoon/my-properties, /sukoon/my-properties/<id> (UC2, owner login)
 - /sukoon/report?property=<id>, /sukoon/property/<id>/qr (print the QR) (UC3)
-- Back office: Sukoon menu (Properties, DTCM Permits, Reminder log, Inspections, Taskboard, Reservations, Bookings).
+- Back office: Sukoon menu (Properties, DTCM Permits, Reminder log, Taskboard, Reservations, Bookings).
 - Calendar sync: /sukoon/ical/<token>.ics (export); paste an external .ics URL on the property to import.
 
 ## Team workflow

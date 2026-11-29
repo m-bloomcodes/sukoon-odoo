@@ -42,7 +42,6 @@ Sukoon has two kinds of screens. The **Sukoon-themed site** is for guests, owner
 | Properties list and form | Sukoon → Properties | Manager, receptionist | UC1, UC2 |
 | DTCM permit tracker (Mark as submitted, Record DTCM decision, Resubmit, Renew, Revoke, download documents) | Sukoon → DTCM Permits | Compliance admin | UC2 |
 | Renewal reminder log (sent / failed, Resend) | Sukoon → Reminder log | Compliance admin | UC2 |
-| Inspections | Sukoon → Inspections | Manager | UC2 |
 | Maintenance taskboard (assign, resolve, close) | Sukoon → Taskboard | Maintenance staff | UC3 |
 | Settings (Gemini key, Stripe key, Telegram) | Sukoon → Configuration → Settings | Manager | All |
 
