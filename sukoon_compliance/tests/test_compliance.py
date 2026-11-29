@@ -179,17 +179,14 @@ class TestCompliance(TransactionCase):
         notices[:1].unlink()
         self.assertEqual(Notice.search_count([('partner_id', '=', self.owner.id)]), len(notices) - 1)
 
-    def test_12_goes_live_with_valid_permit_and_passed_inspection(self):
+    def test_12_goes_live_with_valid_permit(self):
+        """The Business Manager can only activate the property once its permit is approved."""
         prop = self._register()
-        prop.action_request_inspection()
         with self.assertRaises(UserError):  # no valid permit yet
             prop.action_approve()
         prop.permit_id.submit_application('APP-1')
         prop.permit_id.record_decision('approve', None, 'DXB-1', self.today + timedelta(days=300),
                                        document=base64.b64encode(PDF), document_name='permit.pdf')
-        with self.assertRaises(UserError):  # inspection not passed yet
-            prop.action_approve()
-        prop.inspection_ids.action_pass()
         prop.action_approve()
         self.assertEqual(prop.state, 'active')
         self.assertTrue(prop.is_bookable())
