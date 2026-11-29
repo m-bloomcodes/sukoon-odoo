@@ -20,11 +20,11 @@ const FILTERS = [
     { key: "waiting", label: "Waiting for owner", states: ["awaiting_owner"] },
     { key: "approved", label: "To assign", states: ["approved"] },
     { key: "progress", label: "In progress", states: ["assigned", "working", "waiting_parts"] },
-    { key: "resolved", label: "Supervisor check", states: ["resolved"] },
+    { key: "resolved", label: "Supervisor check", states: ["resolved", "under_review"] },
     { key: "closed", label: "Closed", states: ["closed"] },
 ];
 const STATE_WEIGHT = {
-    escalated: 0, reported: 1, in_review: 2, owner_rejected: 3, approved: 4, resolved: 5,
+    escalated: 0, reported: 1, in_review: 2, owner_rejected: 3, approved: 4, resolved: 5, under_review: 5,
     assigned: 6, working: 7, waiting_parts: 8, awaiting_owner: 9, closed: 10,
 };
 

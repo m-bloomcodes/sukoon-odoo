@@ -32,8 +32,7 @@
                    · Priority: <t t-out="issue.priority"/></p>
                 <p t-if="issue.assignee_id">Assigned to: <t t-out="issue.assignee_id.name"/></p>
                 <p t-if="issue.resolution_notes">Resolution: <t t-out="issue.resolution_notes"/></p>
-                <form t-if="issue.state in ('resolved', 'closed') and not issue.rating" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">
-                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <form t-if="issue.state in ('resolved', 'under_review', 'closed') and not issue.rating" t-attf-action="/sukoon/issue/#{issue.id}/feedback" method="post">                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                     <input type="hidden" name="access_token" t-att-value="token"/>
                     <h4>How did we do?</h4>
                     <select name="rating" class="form-select mb-2"><option value="5">★★★★★</option><option value="4">★★★★</option>

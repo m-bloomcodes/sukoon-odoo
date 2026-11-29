@@ -7,6 +7,8 @@ class SukoonProperty(models.Model):
     issue_ids = fields.One2many('sukoon.issue', 'property_id')
     issue_count = fields.Integer(compute='_compute_issue_count')
     report_url = fields.Char(compute='_compute_report_url', help='Encoded in the property QR code')
+    readiness_status = fields.Selection([('ready', 'Ready'), ('not_ready', 'Not ready')],
+                                        string='Readiness', default='ready')
 
     def _compute_issue_count(self):
         for rec in self:

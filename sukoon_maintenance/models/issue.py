@@ -16,7 +16,7 @@ KEYWORDS = {
     'high': ['ac ', 'a/c', 'air condition', 'no water', 'broken lock', 'heater', 'fridge', 'door'],
 }
 BOARD_STATES = ['reported', 'in_review', 'awaiting_owner', 'owner_rejected', 'approved',
-                'assigned', 'working', 'waiting_parts', 'escalated', 'resolved', 'closed']
+                'assigned', 'working', 'waiting_parts', 'escalated', 'resolved', 'under_review', 'closed']
 CLEANING_STEPS = [
     ('cleaning', 'Cleaning'), ('bedding', 'Bedding restocked'), ('supplies', 'Supplies replaced'),
     ('waste', 'Waste removed'), ('readiness', 'Readiness updated'),]
@@ -47,7 +47,7 @@ class SukoonIssue(models.Model):
         ('awaiting_owner', 'Awaiting owner approval'), ('owner_rejected', 'Cost rejected by owner'),
         ('approved', 'Approved'), ('assigned', 'Assigned'), ('working', 'Working'),
         ('waiting_parts', 'Waiting for parts'), ('escalated', 'Escalated'),
-        ('resolved', 'Completed'), ('closed', 'Closed'),
+        ('resolved', 'Completed'), ('under_review', 'Under review'), ('closed', 'Closed'),
     ], default='reported', tracking=True)
     estimated_cost = fields.Monetary(currency_field='currency_id', tracking=True)
     approved_budget = fields.Monetary(currency_field='currency_id', readonly=True, tracking=True)
@@ -162,6 +162,9 @@ class SukoonIssue(models.Model):
         self._check(['reported', 'in_review'])
         if not reason:
             raise UserError(_('A reason is required to dismiss an issue.'))
+        for rec in self:
+            if rec.is_issue_valid != 'invalid':
+                raise UserError(_('Mark the issue as not valid before dismissing it.'))
         self.write({'state': 'dismissed', 'dismiss_reason': reason})
         for rec in self:
             if rec.reporter_partner_id:
@@ -178,6 +181,8 @@ class SukoonIssue(models.Model):
         """Approve the issue + cost estimate. Housekeeping needs no owner approval."""
         self._check(['reported', 'in_review', 'owner_rejected'])
         for rec in self:
+            if rec.state != 'owner_rejected' and rec.is_issue_valid != 'valid':
+                raise UserError(_('Check the issue and mark it valid before approving.'))
             if rec.category == 'housekeeping':
                 rec.write({'state': 'approved', 'estimated_cost': cost})
                 continue
@@ -249,17 +254,24 @@ class SukoonIssue(models.Model):
                                                _('Please rate the fix: %s', link), record=rec) if partner else None
 
     def submit_feedback(self, rating, comment=None):
-        self._check(['resolved', 'closed'])
+        self._check(['resolved', 'under_review', 'closed'])
         if str(rating) not in ('1', '2', '3', '4', '5'):
             raise UserError(_('Rating must be 1-5.'))
         self.write({'rating': str(rating), 'feedback': comment})
+        
     # ---- staff progress: assigned -> working <-> waiting_parts (change 7) --
     def start_work(self):
         self._check(['assigned'])
         self.write({'state': 'working'})
+        for rec in self:
+            if rec.category == 'housekeeping':
+                rec.cleaning_step = 'cleaning'
 
     def wait_for_parts(self):
         self._check(['working'])
+        for rec in self:
+            if rec.category == 'housekeeping':
+                raise UserError(_('Housekeeping tasks have no waiting-for-parts step.'))
         self.write({'state': 'waiting_parts'})
 
     def parts_arrived(self):
@@ -303,12 +315,13 @@ class SukoonIssue(models.Model):
     # ---- supervisor check after completion (change 5) ----------------------
     def property_ready(self):
         self._require_supervisor()
-        self._check(['resolved'])
+        self._check(['under_review'])
         self.write({'state': 'closed'})
-
+        self.mapped('property_id').sudo().write({'readiness_status': 'ready'})
+        
     def property_not_ready(self, note):
         self._require_supervisor()
-        self._check(['resolved'])
+        self._check(['under_review'])
         if not note:
             raise UserError(_('Tell the staff member what still needs doing.'))
         for rec in self:
@@ -317,7 +330,8 @@ class SukoonIssue(models.Model):
                                   summary=_('Redo %s', rec.name))
             self.env['sukoon.notify'].send(rec.assignee_id.partner_id, _('Not ready: %s', rec.name),
                                            note, record=rec)
-
+        self.mapped('property_id').sudo().write({'readiness_status': 'not_ready'})
+        
     # button wrappers (back-office)
     def action_approve_btn(self):
         self.submit_estimate(self.estimated_cost)
@@ -388,11 +402,11 @@ class SukoonIssue(models.Model):
                 'can_resolve': r.state == 'working' and own,
                 'can_review': is_sup and r.state in REVIEW_STATES,
                 'can_start': r.state == 'assigned' and own,
-                'can_wait': r.state == 'working' and own,
-                'can_parts': r.state == 'waiting_parts' and own,
+                'can_wait': r.state == 'working' and own and r.category == 'maintenance',                'can_parts': r.state == 'waiting_parts' and own,
                 'can_escalate': r.state in ('assigned', 'working', 'waiting_parts') and own,
                 'can_check': is_sup and r.state == 'resolved',
-                'escalation_reason': r.escalation_reason or '',               
+                'escalation_reason': r.escalation_reason or '',
+                'can_review_work': is_sup and r.state == 'under_review',               
             })
         counts = {k: 0 for k in BOARD_STATES}
         for row in rows:
@@ -401,6 +415,7 @@ class SukoonIssue(models.Model):
         counts['waiting'] = counts['awaiting_owner']
         counts['progress'] = counts['assigned'] + counts['working'] + counts['waiting_parts']
         counts['all'] = len(rows)
+        counts['resolved'] += counts['under_review']
         staff = []
         if is_sup:
             group = self.env.ref('sukoon_core.group_staff')
@@ -452,7 +467,16 @@ class SukoonIssue(models.Model):
             self.property_not_ready(text)
         elif action == 'reassign':
             self.review_escalation()
+        elif action == 'review_work': self.review_work()            
         else:
             raise UserError(_('Unknown action.'))
         return True
-    
+
+    def review_work(self):
+        """Supervisor opens a completed task to inspect it (Completed -> UnderReview)."""
+        self._require_supervisor()
+        self._check(['resolved'])
+        self.write({'state': 'under_review'})
+
+    def action_review_work_btn(self):
+        self.review_work()

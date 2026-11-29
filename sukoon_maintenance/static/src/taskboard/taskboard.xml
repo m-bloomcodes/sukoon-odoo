@@ -84,8 +84,8 @@
                                 <div>
                                     <span t-attf-class="sk-pill sk-pill--{{row.state}}" t-esc="row.state_label"/>
                                     <div class="sk-ok-tag" t-if="row.state == 'closed' and row.rating"><t t-esc="stars(row.rating)"/> guest rating</div>
-                                    <div class="sk-muted" t-if="row.state == 'resolved'">Completed – check the property is ready</div>
-                                    <div class="sk-warn-tag" t-if="row.state == 'escalated'">Escalated: <t t-esc="row.escalation_reason"/></div>
+                                    <div class="sk-muted" t-if="row.state == 'resolved'">Completed – waiting for supervisor review</div>
+                                    <div class="sk-muted" t-if="row.state == 'under_review'">Under review – check the property is ready</div>                                    <div class="sk-warn-tag" t-if="row.state == 'escalated'">Escalated: <t t-esc="row.escalation_reason"/></div>
                                     <div class="sk-muted" t-if="row.state == 'awaiting_owner'">Pending – owner approval</div>
                                     <div class="sk-muted" t-if="row.state == 'owner_rejected'">Owner declined – revise the estimate</div>
                                 </div>
@@ -96,9 +96,10 @@
                                     <button t-if="row.can_parts" class="sk-btn" t-on-click.stop="() => this.quick(row, 'parts', 'parts arrived, work resumed.')">Parts arrived</button>
                                     <button t-if="row.can_resolve" class="sk-btn" t-on-click.stop="() => this.openResolve(row)">Complete</button>
                                     <button t-if="row.can_escalate" class="sk-btn sk-btn--ghost-danger" t-on-click.stop="() => this.openEscalate(row)">Escalate</button>
+                                    <button t-if="row.can_review_work" class="sk-btn" t-on-click.stop="() => this.quick(row, 'review_work', 'is under review.')">Review</button>
                                     <button t-if="row.can_check" class="sk-btn" t-on-click.stop="() => this.quick(row, 'ready', 'closed. Property is ready.')">Property ready</button>
                                     <button t-if="row.can_check" class="sk-btn sk-btn--ghost-danger" t-on-click.stop="() => this.openNotReady(row)">Not ready</button>
-                                    <button t-if="row.can_review" class="sk-btn" t-on-click.stop="() => this.open(row)">Review</button>
+                                    <button t-if="row.can_review" class="sk-btn" t-on-click.stop="() => this.open(row)">Open</button>
                                 </div>
                             </div>
                         </t>

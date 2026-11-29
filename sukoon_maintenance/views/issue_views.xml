@@ -25,17 +25,17 @@
                     <button name="action_owner_reject_btn" type="object" string="Owner rejects (manual)" invisible="state != 'awaiting_owner'"/>
                     <button name="action_assign_btn" type="object" string="Assign" class="btn-primary" invisible="state != 'approved'"/>
                     <button name="start_work" type="object" string="Start work" class="btn-primary" invisible="state != 'assigned'"/>
-                    <button name="wait_for_parts" type="object" string="Waiting for parts" invisible="state != 'working'"/>
+                    <button name="wait_for_parts" type="object" string="Waiting for parts" invisible="state != 'working' or category == 'housekeeping'"/>
                     <button name="parts_arrived" type="object" string="Parts arrived" class="btn-primary" invisible="state != 'waiting_parts'"/>
                     <button name="advance_cleaning_step" type="object" string="Next cleaning step"
                             invisible="category != 'housekeeping' or state != 'working' or cleaning_step == 'readiness'"/>
                     <button name="action_resolve_btn" type="object" string="Mark completed" class="btn-primary" invisible="state != 'working'"/>
                     <button name="action_escalate_btn" type="object" string="Escalate" invisible="state not in ('assigned','working','waiting_parts')"/>
                     <button name="action_review_escalation_btn" type="object" string="Send back to Approved (reassign)" class="btn-primary" invisible="state != 'escalated'"/>
-                    <button name="action_property_ready_btn" type="object" string="Property ready" class="btn-primary" invisible="state != 'resolved'"/>
-                    <button name="action_not_ready_btn" type="object" string="Not ready" invisible="state != 'resolved'"/>
-                    <field name="state" widget="statusbar" statusbar_visible="reported,awaiting_owner,approved,assigned,working,resolved,closed"/>
-                </header>
+                    <button name="action_review_work_btn" type="object" string="Review" class="btn-primary" invisible="state != 'resolved'"/>
+                    <button name="action_property_ready_btn" type="object" string="Property ready" class="btn-primary" invisible="state != 'under_review'"/>
+                    <button name="action_not_ready_btn" type="object" string="Not ready" invisible="state != 'under_review'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="reported,awaiting_owner,approved,assigned,working,resolved,under_review,closed"/>                </header>
                 <sheet class="o_sk_issue">
                     <div class="sk-eyebrow">Maintenance issue</div>
                     <h1><field name="name"/></h1>
@@ -50,7 +50,8 @@
                         <field name="resolution_notes"/><field name="rating"/><field name="feedback"/>
                         <field name="cleaning_step" invisible="category != 'housekeeping'"/>
                         <field name="escalation_reason" invisible="state not in ('assigned','working','waiting_parts','escalated')"/>
-                        <field name="review_note" invisible="state != 'resolved'"/></group>
+                        <field name="review_note" invisible="state != 'under_review'"/>
+                    </group>
                 </sheet>
                 <chatter/>
             </form>
