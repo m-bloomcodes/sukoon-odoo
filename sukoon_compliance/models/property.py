@@ -36,12 +36,10 @@ class SukoonProperty(models.Model):
         return props
 
     def action_approve(self):
-        """Listing review: needs a valid DTCM permit and a passed inspection."""
+        """Listing review: the Business Manager can only activate a property with a valid DTCM permit."""
         for rec in self:
             if not rec.has_valid_permit:
                 raise UserError(_('"%s" has no valid DTCM permit yet.', rec.name))
-            if rec.inspection_ids and not any(i.result == 'pass' for i in rec.inspection_ids):
-                raise UserError(_('"%s" has no passed inspection.', rec.name))
         return super().action_approve()
 
     def sukoon_details_locked(self):

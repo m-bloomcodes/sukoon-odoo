@@ -8,10 +8,6 @@
                     <page string="DTCM permits">
                         <field name="permit_ids" readonly="1"/>
                     </page>
-                    <page string="Inspections">
-                        <button name="action_request_inspection" type="object" string="Request inspection"/>
-                        <field name="inspection_ids"/>
-                    </page>
             </xpath>
         </field>
     </record>

@@ -95,6 +95,10 @@ class SukoonRegister(http.Controller):
             request.env.cr.rollback()
             _logger.exception('Sukoon: property registration failed')
             return back('Registration failed: %s: %s' % (type(exc).__name__, exc))
+        # Telegram alert for the compliance team (does nothing if Telegram is not set up, never stops the registration)
+        request.env['sukoon.notify'].sudo()._telegram(
+            'New property registered\n%s registered "%s". Its DTCM permit is waiting on the DTCM Permits board.'
+            % (partner.name, prop.name))
         return request.redirect('/sukoon/my-properties?msg=' + quote_plus(
             'Property registered. Our compliance team will apply for the DTCM permit.'))
 
@@ -121,7 +125,6 @@ class SukoonRegister(http.Controller):
         if id_raw:
             Doc.store(id_type, id_raw, id_name, partner=partner,
                       expiry_date=post.get('id_expiry') or False)
-        prop.action_request_inspection()
         return prop
 
     @http.route('/sukoon/read-title-deed', type='http', auth='user', website=True, methods=['POST'], csrf=True)
