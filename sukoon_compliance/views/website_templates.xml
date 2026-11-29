@@ -45,7 +45,24 @@
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                     <div class="sk-section">
-                        <div class="sk-section-head"><h2>1. Property Details</h2></div>
+                        <div class="sk-section-head"><h2>1. Property Documents</h2></div>
+                        <p class="sk-hint">Start with your title deed. We read it and fill in the property details below for you.</p>
+                        <div class="row g-3">
+                            <div class="col-md-6"><div class="sk-upload">
+                                <label>Title deed <span style="color:#d6336c">*</span></label>
+                                <input name="title_deed" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required="required"/>
+                                <small>PDF, JPG or PNG · max 10 MB. We fill in the property details from it.</small>
+                                <small id="sk-deed-note" class="d-none"/></div></div>
+                            <div class="col-md-6"><div class="sk-upload">
+                                <label>Building NOC (if you have one)</label>
+                                <input name="noc" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control"/>
+                                <small>Optional</small></div></div>
+                        </div>
+                    </div>
+
+                    <div class="sk-section">
+                        <div class="sk-section-head"><h2>2. Property Details</h2></div>
+                        <p class="sk-hint">Filled in from your title deed where possible. Please check them and add the rest.</p>
                         <div class="row g-3">
                             <div class="col-12"><label>Property name</label><input name="name" class="form-control" required="required"/></div>
                             <div class="col-md-6"><label>Area</label><input name="area" class="form-control" placeholder="e.g. Dubai Marina"/></div>
@@ -67,21 +84,6 @@
                                 <small class="sk-hint">Up to 6 photos of the rooms, pool, garden… (JPG or PNG · max 10 MB each).
                                     They play as a slideshow on your listing; our team adds a label to each one (Kitchen, Bedroom, Pool…).</small></div>
                             <div class="col-12"><label>Description</label><textarea name="description" class="form-control" rows="3"/></div>
-                        </div>
-                    </div>
-
-                    <div class="sk-section">
-                        <div class="sk-section-head"><h2>2. Property Documents</h2></div>
-                        <div class="row g-3">
-                            <div class="col-md-6"><div class="sk-upload">
-                                <label>Title deed <span style="color:#d6336c">*</span></label>
-                                <input name="title_deed" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control" required="required"/>
-                                <small>PDF, JPG or PNG · max 10 MB. We fill in the property details from it.</small>
-                                <small id="sk-deed-note" class="d-none"/></div></div>
-                            <div class="col-md-6"><div class="sk-upload">
-                                <label>Building NOC (if you have one)</label>
-                                <input name="noc" type="file" accept=".pdf,.jpg,.jpeg,.png" class="form-control"/>
-                                <small>Optional</small></div></div>
                         </div>
                     </div>
 
