@@ -404,9 +404,9 @@ class SukoonIssue(models.Model):
                 'can_start': r.state == 'assigned' and own,
                 'can_wait': r.state == 'working' and own and r.category == 'maintenance',                'can_parts': r.state == 'waiting_parts' and own,
                 'can_escalate': r.state in ('assigned', 'working', 'waiting_parts') and own,
-                'can_check': is_sup and r.state == 'resolved',
+                'can_check': is_sup and r.state == 'under_review',
                 'escalation_reason': r.escalation_reason or '',
-                'can_review_work': is_sup and r.state == 'under_review',               
+                'can_review_work': is_sup and r.state == 'resolved',               
             })
         counts = {k: 0 for k in BOARD_STATES}
         for row in rows:
