@@ -15,26 +15,26 @@
         <field name="arch" type="xml">
             <form class="o_sk_issue">
                 <header>
-                    <button name="action_start_review" type="object" string="Start review" invisible="state != 'reported'"/>
-                    <button name="action_mark_valid_btn" type="object" string="Valid issue" invisible="state != 'in_review' or is_issue_valid"/>
-                    <button name="action_mark_invalid_btn" type="object" string="Not valid" invisible="state != 'in_review' or is_issue_valid"/>
-                    <button name="action_dismiss_btn" type="object" string="Dismiss issue" invisible="state != 'in_review' or is_issue_valid != 'invalid'"/>
-                    <button name="action_approve_btn" type="object" string="Approve / send estimate to owner" class="btn-primary"
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_start_review" type="object" string="Start review" invisible="state != 'reported'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_mark_valid_btn" type="object" string="Valid issue" invisible="state != 'in_review' or is_issue_valid"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_mark_invalid_btn" type="object" string="Not valid" invisible="state != 'in_review' or is_issue_valid"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_dismiss_btn" type="object" string="Dismiss issue" invisible="state != 'in_review' or is_issue_valid != 'invalid'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_approve_btn" type="object" string="Approve / send estimate to owner" class="btn-primary"
                             invisible="not ((state == 'in_review' and is_issue_valid == 'valid') or state == 'owner_rejected')"/>
-                    <button name="action_owner_approve_btn" type="object" string="Owner approves (manual)" invisible="state != 'awaiting_owner'"/>
-                    <button name="action_owner_reject_btn" type="object" string="Owner rejects (manual)" invisible="state != 'awaiting_owner'"/>
-                    <button name="action_assign_btn" type="object" string="Assign" class="btn-primary" invisible="state != 'approved'"/>
-                    <button name="start_work" type="object" string="Start work" class="btn-primary" invisible="state != 'assigned'"/>
-                    <button name="wait_for_parts" type="object" string="Waiting for parts" invisible="state != 'working' or category == 'housekeeping'"/>
-                    <button name="parts_arrived" type="object" string="Parts arrived" class="btn-primary" invisible="state != 'waiting_parts'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_owner_approve_btn" type="object" string="Owner approves (manual)" invisible="state != 'awaiting_owner'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_owner_reject_btn" type="object" string="Owner rejects (manual)" invisible="state != 'awaiting_owner'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_assign_btn" type="object" string="Assign" class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="start_work" type="object" string="Start work" class="btn-primary" invisible="state != 'assigned' or assignee_id != uid"/>
+                    <button name="wait_for_parts" type="object" string="Waiting for parts" invisible="state != 'working' or category == 'housekeeping' or assignee_id != uid"/>
+                    <button name="parts_arrived" type="object" string="Parts arrived" class="btn-primary" invisible="state != 'waiting_parts' or assignee_id != uid"/>
                     <button name="advance_cleaning_step" type="object" string="Next cleaning step"
-                            invisible="category != 'housekeeping' or state != 'working' or cleaning_step == 'readiness'"/>
-                    <button name="action_resolve_btn" type="object" string="Mark completed" class="btn-primary" invisible="state != 'working'"/>
-                    <button name="action_escalate_btn" type="object" string="Escalate" invisible="state not in ('assigned','working','waiting_parts')"/>
-                    <button name="action_review_escalation_btn" type="object" string="Send back to Approved (reassign)" class="btn-primary" invisible="state != 'escalated'"/>
-                    <button name="action_review_work_btn" type="object" string="Review" class="btn-primary" invisible="state != 'resolved'"/>
-                    <button name="action_property_ready_btn" type="object" string="Property ready" class="btn-primary" invisible="state != 'under_review'"/>
-                    <button name="action_not_ready_btn" type="object" string="Not ready" invisible="state != 'under_review'"/>
+                            invisible="category != 'housekeeping' or state != 'working' or cleaning_step == 'readiness' or assignee_id != uid"/>
+                    <button name="action_resolve_btn" type="object" string="Mark completed" class="btn-primary" invisible="state != 'working' or assignee_id != uid"/>
+                    <button name="action_escalate_btn" type="object" string="Escalate" invisible="state not in ('assigned','working','waiting_parts') or assignee_id != uid"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_review_escalation_btn" type="object" string="Send back to Approved (reassign)" class="btn-primary" invisible="state != 'escalated'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_review_work_btn" type="object" string="Review" class="btn-primary" invisible="state != 'resolved'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_property_ready_btn" type="object" string="Property ready" class="btn-primary" invisible="state != 'under_review'"/>
+                    <button groups="sukoon_core.group_maintenance_supervisor,sukoon_core.group_housekeeping_supervisor" name="action_not_ready_btn" type="object" string="Not ready" invisible="state != 'under_review'"/>
                     <field name="state" widget="statusbar" statusbar_visible="reported,awaiting_owner,approved,assigned,working,resolved,under_review,closed"/>                </header>
                 <sheet class="o_sk_issue">
                     <div class="sk-eyebrow">Maintenance issue</div>
