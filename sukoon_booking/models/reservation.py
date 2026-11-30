@@ -96,7 +96,12 @@ class SukoonReservation(models.Model):
                 'property_id': prop.id, 'guest_id': guest.id, 'date_from': date_from, 'date_to': date_to,
                 'guests': guests, 'total_price': q['total'], 'deposit_amount': q['deposit'], 'state': 'cancelled'})
             declined.message_post(body=_('Deposit declined: %s', exc))
-            raise UserError(_('The deposit could not be placed on your card, so the dates were not held.'))
+            reason = str(exc.args[0]) if exc.args else ''
+            if reason.startswith('Payment service unreachable'):
+                raise UserError(_('Payment service unreachable. The deposit could not be placed, '
+                                  'so the dates were not held. Please try again later.'))
+            raise UserError(_('Payment failed: %s. The deposit could not be placed, so the dates were not held.',
+                              reason.split(':', 1)[-1].strip()))
         res = self.sudo().create({
             'property_id': prop.id, 'guest_id': guest.id,
             'date_from': date_from, 'date_to': date_to, 'guests': guests,
