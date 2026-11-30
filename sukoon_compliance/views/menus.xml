@@ -12,10 +12,6 @@
               action="action_permits_dashboard" groups="sukoon_core.group_compliance,sukoon_core.group_manager"/>
     <menuitem id="menu_reminder_log" name="Reminder log" parent="sukoon_core.menu_sukoon_root" sequence="32"
               action="action_reminder_log" groups="sukoon_core.group_compliance,sukoon_core.group_manager"/>
-    <!-- Inspections are not the compliance admin's job: only Business Managers see this menu.
-         The "-" removes the compliance group that older versions added (an upgrade only adds groups otherwise). -->
-    <menuitem id="menu_inspections" name="Inspections" parent="sukoon_core.menu_sukoon_root" sequence="35"
-              action="action_inspections" groups="-sukoon_core.group_compliance,sukoon_core.group_manager"/>
     <!-- Compliance admins work from the DTCM Permits page, so they do not need the Properties menu.
          (Every other Sukoon role keeps it; Business Managers keep it too.) -->
     <menuitem id="sukoon_core.menu_sukoon_properties" name="Properties" parent="sukoon_core.menu_sukoon_root"

@@ -380,7 +380,7 @@ class SukoonIssue(models.Model):
         prio_labels = dict(self._fields['priority'].selection)
         rows = []
         for r in self.search(domain):
-            own = is_sup or r.assignee_id == user            
+            own = r.assignee_id == user          
             rows.append({
                 'id': r.id,
                 'name': r.name,

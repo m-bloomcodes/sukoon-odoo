@@ -275,7 +275,6 @@ class SukoonPermit(models.Model):
                                    'sukoon_core.group_housekeeping_supervisor', 'sukoon_core.group_staff')]
         rules = {
             'sukoon_maintenance.menu_issues': others[1:] + [manager],   # Taskboard
-            'sukoon_compliance.menu_inspections': [manager],            # Inspections
             'sukoon_core.menu_sukoon_properties': others + [manager],   # Properties
         }
         for xmlid, groups in rules.items():
@@ -422,11 +421,6 @@ class SukoonPermit(models.Model):
             self._cancel_reminders()
             self.property_id.action_unflag()
             self._update_expiry_state()
-            if self.property_id.state == 'pending_review':
-                self.env['sukoon.notify'].send(
-                    self._partners('sukoon_core.group_manager'), _('Listing ready for review'),
-                    _('The DTCM permit for "%s" was approved. Please review the listing and approve it '
-                      'so it goes live.', self.property_id.name), record=self.property_id)
             subject = _('Permit renewed') if was_renewal else _('Permit approved')
             level = 'success'
             body = _('DTCM approved the permit for "%(p)s". Permit no. %(n)s, valid until %(e)s.',
@@ -452,6 +446,12 @@ class SukoonPermit(models.Model):
         else:
             raise UserError(_('Unknown decision.'))
         self._tell_owner(subject, body, level)
+        # sent after "Permit approved", so the Business Manager's message comes second
+        if decision == 'approve' and self.property_id.state == 'pending_review':
+            self.env['sukoon.notify'].send(
+                self._partners('sukoon_core.group_manager'), _('Listing ready for review'),
+                _('The DTCM permit for "%s" was approved. Please review the listing and approve it '
+                  'so it goes live.', self.property_id.name), record=self.property_id)
         return True
 
     # ---- revoke ------------------------------------------------------------------
