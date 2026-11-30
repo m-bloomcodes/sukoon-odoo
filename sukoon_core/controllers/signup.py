@@ -29,20 +29,21 @@ class SukoonSignup(AuthSignupHome):
             default_role = 'guest'
         qcontext['sukoon_role'] = default_role
         return qcontext
-
-    def do_signup(self, qcontext):
+      
+    def do_signup(self, qcontext, do_login=True):
         role = _sukoon_role()
-        super().do_signup(qcontext)
+        super().do_signup(qcontext, do_login=do_login)
         login = qcontext.get('login')
         if role == 'owner' and login:
             user = request.env['res.users'].sudo().search([('login', '=', login)], limit=1)
             if user and not user._is_internal():
                 user._sukoon_make_owner()
         # guests and owners: go to the doors page after signing up (auth.py reads this note once)
+        # (only for a real sign-up, not a password reset)
         redirect = request.params.get('redirect') or ''
-        if not any(part in redirect for part in KEEP_REDIRECT):
+        if do_login and not any(part in redirect for part in KEEP_REDIRECT):
             request.session['sk_post_signup_redirect'] = DOORS_PAGE
-
+          
     @http.route('/sukoon/become-owner', type='http', auth='user', website=True, methods=['GET', 'POST'], csrf=True)
     def sukoon_become_owner(self, **post):
         user = request.env.user
