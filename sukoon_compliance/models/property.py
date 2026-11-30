@@ -42,6 +42,21 @@ class SukoonProperty(models.Model):
                 raise UserError(_('"%s" has no valid DTCM permit yet.', rec.name))
         return super().action_approve()
 
+    def action_reject(self, reason):
+        """Listing review: when the Business Manager rejects a listing, the owner also gets a
+        notice on their "My properties" board (not only an email)."""
+        res = super().action_reject(reason)
+        for rec in self:
+            self.env['sukoon.owner.notice'].sudo().create({
+                'partner_id': rec.owner_id.id,
+                'property_id': rec.id,
+                'permit_id': rec.permit_id.id or False,
+                'title': _('Listing rejected'),
+                'body': _('"%(name)s" was rejected: %(reason)s', name=rec.name, reason=reason),
+                'level': 'danger',
+            })
+        return res
+
     def sukoon_details_locked(self):
         """Name / address / area / type are what DTCM issues the permit for: the owner can only
         change them while the permit is New or Rejected."""
