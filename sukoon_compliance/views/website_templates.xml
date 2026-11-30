@@ -41,7 +41,8 @@
                 <p class="sk-hint">Upload your documents and we take care of the DTCM holiday home permit for you.
                     Your property goes live once the permit is approved and the listing is approved.</p>
                 <div t-if="error" class="alert alert-danger"><t t-out="error"/></div>
-                <form action="/sukoon/register-property/submit" method="post" enctype="multipart/form-data">
+                <form action="/sukoon/register-property/submit" method="post" enctype="multipart/form-data"
+                    onsubmit="var b=this.querySelector('button.btn-primary'); if(b){b.disabled=true; b.textContent='Registering…';}">
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
 
                     <div class="sk-section">
